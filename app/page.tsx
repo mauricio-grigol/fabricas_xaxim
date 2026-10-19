@@ -1,25 +1,26 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import { Plus, BarChart3, Database } from "lucide-react";
 import { AppHeader } from "@/components/navigation/app-header";
 import { KpiSummary } from "@/components/dashboard/kpi-summary";
 import { AnalyticsCharts } from "@/components/dashboard/analytics-charts";
+import { WasteMatrixTable } from "@/components/dashboard/waste-matrix-table";
+import { TimelineChart } from "@/components/dashboard/timeline-chart";
+import { ParetoAnalysis } from "@/components/dashboard/pareto-analysis";
 import { WasteHistoryTable } from "@/components/dashboard/waste-history-table";
-import { MachineSelector } from "@/components/waste/machine-selector";
-import { WasteEntryForm } from "@/components/waste/waste-entry-form";
+import { WasteEntryModal } from "@/components/waste/waste-entry-modal";
+import { PowerBiModal } from "@/components/dashboard/powerbi-modal";
 import { SupabaseConfigModal } from "@/components/waste/supabase-config-modal";
 import { DEFAULT_MACHINES, WasteRecord, WasteType } from "@/types/waste";
-import {
-  fetchWasteRecords,
-  createWasteRecord,
-  deleteWasteRecord,
-} from "@/lib/supabase/waste-service";
+import { fetchWasteRecords, createWasteRecord, deleteWasteRecord } from "@/lib/supabase/waste-service";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function DashboardPage() {
   const [machines] = useState(DEFAULT_MACHINES);
-  const [selectedMachineId, setSelectedMachineId] = useState<string>("m1");
   const [records, setRecords] = useState<WasteRecord[]>([]);
+  const [isEntryModalOpen, setIsEntryModalOpen] = useState(false);
+  const [isPowerBiModalOpen, setIsPowerBiModalOpen] = useState(false);
   const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
   const [isCloud, setIsCloud] = useState(false);
 
@@ -32,18 +33,13 @@ export default function DashboardPage() {
   useEffect(() => {
     loadData();
 
-    // Supabase Realtime Subscription se conectado
     const client = getSupabaseClient();
     if (client && isSupabaseConfigured()) {
       const channel = client
         .channel("realtime-waste-records")
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "waste_records" },
-          () => {
-            loadData();
-          }
-        )
+        .on("postgres_changes", { event: "*", schema: "public", table: "waste_records" }, () => {
+          loadData();
+        })
         .subscribe();
 
       return () => {
@@ -51,9 +47,6 @@ export default function DashboardPage() {
       };
     }
   }, [loadData]);
-
-  const selectedMachine =
-    machines.find((m) => m.id === selectedMachineId) || machines[0];
 
   const handleCreateRecord = async (data: {
     machineId: string;
@@ -77,37 +70,37 @@ export default function DashboardPage() {
       <AppHeader
         isCloudConnected={isCloud}
         onOpenConfig={() => setIsConfigModalOpen(true)}
+        onOpenEntryModal={() => setIsEntryModalOpen(true)}
+        onOpenPowerBiModal={() => setIsPowerBiModalOpen(true)}
       />
 
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8 flex-1">
-        {/* Seletor Rapido de Maquina */}
-        <section className="glow-card p-4 sm:p-5">
-          <MachineSelector
-            machines={machines}
-            selectedMachineId={selectedMachineId}
-            onSelectMachine={setSelectedMachineId}
-          />
-        </section>
-
-        {/* Totalizadores e KPIs Operacionais */}
+        {/* Totalizadores e KPIs Principais */}
         <section>
           <KpiSummary records={records} isRealtimeActive={true} />
         </section>
 
-        {/* Grade de Entrada e Analise */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-5 w-full">
-            <WasteEntryForm
-              selectedMachine={selectedMachine}
-              onSubmit={handleCreateRecord}
-            />
+        {/* Nivel 1: Matriz Cruzada Postos x Defeitos & Analise de Pareto */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div className="lg:col-span-7 w-full flex">
+            <WasteMatrixTable records={records} machines={machines} className="w-full" />
           </div>
-          <div className="lg:col-span-7 w-full">
+          <div className="lg:col-span-5 w-full flex">
+            <ParetoAnalysis records={records} machines={machines} className="w-full" />
+          </div>
+        </section>
+
+        {/* Nivel 2: Evolucao Diaria & Desempenho Comparativo */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div className="lg:col-span-6 w-full flex">
+            <TimelineChart records={records} className="w-full" />
+          </div>
+          <div className="lg:col-span-6 w-full flex">
             <AnalyticsCharts records={records} machines={machines} />
           </div>
         </section>
 
-        {/* Tabela de Historico em Tempo Real */}
+        {/* Nivel 3: Tabela de Auditoria e Historico em Tempo Real */}
         <section>
           <WasteHistoryTable
             records={records}
@@ -117,21 +110,40 @@ export default function DashboardPage() {
         </section>
       </main>
 
+      {/* Floating Action Button (Mobile) */}
+      <div className="sm:hidden fixed bottom-6 right-6 z-40">
+        <button
+          type="button"
+          onClick={() => setIsEntryModalOpen(true)}
+          className="w-14 h-14 rounded-full bg-cyan-600 dark:bg-cyan-500 text-white dark:text-slate-950 shadow-xl shadow-cyan-500/30 flex items-center justify-center cursor-pointer active:scale-95"
+          aria-label="Novo Apontamento"
+        >
+          <Plus className="w-6 h-6 stroke-[3]" />
+        </button>
+      </div>
+
       {/* Rodape Institucional */}
       <footer className="border-t border-slate-200/80 dark:border-slate-800/80 py-6 text-center text-xs text-slate-500">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <span>ResíduoBag F1 • Sistema de Controle Industrial de Perdas</span>
           <div className="flex items-center gap-4">
-            <a href="/legal/termos" className="hover:text-cyan-600 transition-colors">
-              Termos de Uso
-            </a>
-            <a href="/legal/privacidade" className="hover:text-cyan-600 transition-colors">
-              Política de Privacidade (LGPD)
-            </a>
+            <a href="/legal/termos" className="hover:text-cyan-600 transition-colors">Termos de Uso</a>
+            <a href="/legal/privacidade" className="hover:text-cyan-600 transition-colors">Privacidade LGPD</a>
           </div>
         </div>
       </footer>
 
+      {/* Modais Operacionais */}
+      <WasteEntryModal
+        isOpen={isEntryModalOpen}
+        onClose={() => setIsEntryModalOpen(false)}
+        machines={machines}
+        onSubmit={handleCreateRecord}
+      />
+      <PowerBiModal
+        isOpen={isPowerBiModalOpen}
+        onClose={() => setIsPowerBiModalOpen(false)}
+      />
       <SupabaseConfigModal
         isOpen={isConfigModalOpen}
         onClose={() => setIsConfigModalOpen(false)}

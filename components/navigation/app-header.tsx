@@ -1,21 +1,28 @@
 "use client";
 
 import React from "react";
-import { Activity, Database, Sparkles } from "lucide-react";
+import { Activity, Database, Plus, BarChart3 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 interface AppHeaderProps {
   isCloudConnected: boolean;
   onOpenConfig?: () => void;
+  onOpenEntryModal?: () => void;
+  onOpenPowerBiModal?: () => void;
 }
 
-export function AppHeader({ isCloudConnected, onOpenConfig }: AppHeaderProps) {
+export function AppHeader({
+  isCloudConnected,
+  onOpenConfig,
+  onOpenEntryModal,
+  onOpenPowerBiModal,
+}: AppHeaderProps) {
   return (
     <header className="glass-panel sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 backdrop-blur-xl">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
         {/* Logo e Titulo */}
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-cyan-700 flex items-center justify-center text-white shadow-md shadow-cyan-500/20">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-cyan-700 flex items-center justify-center text-white shadow-md shadow-cyan-500/20 shrink-0">
             <Activity className="w-5 h-5 stroke-[2.5]" />
           </div>
           <div>
@@ -28,24 +35,45 @@ export function AppHeader({ isCloudConnected, onOpenConfig }: AppHeaderProps) {
                 Tempo Real
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">
-              Controle Operacional • Tecelagem, Corte e Emenda
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden md:block">
+              Tecelagem • Corte • Emenda
             </p>
           </div>
         </div>
 
-        {/* Status e Acoes do Cabecalho */}
-        <div className="flex items-center gap-2.5">
+        {/* Botoes de Acao Principais */}
+        <div className="flex items-center gap-2">
+          {/* Botao Power BI */}
+          <button
+            type="button"
+            onClick={onOpenPowerBiModal}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 transition-all cursor-pointer"
+            title="Conectar ao Power BI"
+          >
+            <BarChart3 className="w-4 h-4" />
+            <span className="hidden sm:inline">Power BI</span>
+          </button>
+
+          {/* Botao Primario: Novo Apontamento */}
+          <button
+            type="button"
+            onClick={onOpenEntryModal}
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold font-heading bg-cyan-600 hover:bg-cyan-500 text-white dark:bg-cyan-500 dark:hover:bg-cyan-400 dark:text-slate-950 shadow-md shadow-cyan-500/20 active:scale-95 transition-all cursor-pointer"
+          >
+            <Plus className="w-4 h-4 stroke-[3]" />
+            <span>Novo Lançamento</span>
+          </button>
+
+          {/* Status Supabase */}
           <button
             type="button"
             onClick={onOpenConfig}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-all duration-200 cursor-pointer bg-white/60 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 hover:border-cyan-500 text-slate-700 dark:text-slate-300"
+            className="hidden lg:flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-medium bg-white/60 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 hover:border-cyan-500 text-slate-700 dark:text-slate-300 cursor-pointer"
             title="Configurações e Conexão Supabase"
           >
             <Database className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-            <span className="hidden md:inline">Supabase:</span>
-            <span className="font-bold">
-              {isCloudConnected ? "Cloud F1 Ativo" : "Modo Local / Demo"}
+            <span className="font-semibold">
+              {isCloudConnected ? "Cloud F1" : "Modo Local"}
             </span>
           </button>
 

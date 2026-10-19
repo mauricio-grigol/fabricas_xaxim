@@ -40,19 +40,19 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **3.5 h** *(sessão inaugural de bootstrapping)* |
+| **Total de Horas Trabalhadas** | **5.0 h** *(3.5h setup + 1.5h modal & Power BI)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 525,00** |
-| **Última Sessão Contabilizada** | 2026-10-19 (+3.5 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 750,00** |
+| **Última Sessão Contabilizada** | 2026-10-19 (+1.5 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
 | :--- | :--- | :--- | :--- |
-| **Arquitetura & Setup Inicial** (`start`) | 1.0 h | 29% | R$ 150,00 |
-| **Design, UI & UX Writing** (`designer` + `copywriter`) | 1.0 h | 29% | R$ 150,00 |
-| **Engenharia de Software Lean** (`cleancod`) | 0.5 h | 14% | R$ 75,00 |
-| **Segurança & Supabase RLS** (`security-expert`) | 0.5 h | 14% | R$ 75,00 |
-| **Compliance Jurídico & DEVLOG** (`legal-counsel` + `chronicler`) | 0.5 h | 14% | R$ 75,00 |
+| **Arquitetura & Setup Inicial** (`start`) | 1.0 h | 20% | R$ 150,00 |
+| **Design, UI & UX Writing** (`designer` + `copywriter`) | 1.8 h | 36% | R$ 270,00 |
+| **Engenharia de Software Lean** (`cleancod`) | 1.2 h | 24% | R$ 180,00 |
+| **Segurança & Supabase RLS** (`security-expert`) | 0.5 h | 10% | R$ 75,00 |
+| **Compliance Jurídico & DEVLOG** (`legal-counsel` + `chronicler`) | 0.5 h | 10% | R$ 75,00 |
 
 ---
 
@@ -72,4 +72,21 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
   - Conformidade jurídica LGPD com Termos de Uso e Política de Privacidade.
 - **Status do Provisionamento Cloud:**
   - Operação de criação remota no Supabase pausada a pedido do usuário para emissão de novo token de integração com escopo estendido para todas as organizações (`F1` - slug `suvvhpqmkpsthxyjnlxy`).
-  - Aplicação 100% pronta, compilada e funcional em modo local/híbrido. Aguardando decisão do usuário.
+  - Aplicação 100% pronta, compilada e funcional em modo local/híbrido.
+
+### Entrada #002 — Modal de Apontamento, Dashboard Expandido e Integração Power BI
+- **Demanda do Usuário:**
+  > *"quero deichar uma maneira de pegar os dados e criar power bi, como podemos implementar isso?... outra coisa a seleção de maquina e inseção de apontamento devem ficar juntos, e abrir na forma de pop-up liberando a página pra daschboard mais elaborado"*
+- **Decisões Técnicas:**
+  - **Modal Unificado:** `WasteEntryModal` unindo escolha de máquina (3 postos), categoria do defeito, teclado rápido (+1, +5, +10, +25, +50), observações e fechamento automático.
+  - **Power BI em 3 Modalidades:**
+    1. Endpoint REST nativo em `/api/export/powerbi` com campos desnormalizados para o conector Web do Power BI.
+    2. Exportação de dataset CSV com codificação UTF-8 e delimitador ponto e vírgula.
+    3. Conexão direta PostgreSQL com o Supabase via porta 5432 (DirectQuery).
+    4. View SQL analítica `vw_powerbi_waste_records` criada em `supabase/migrations/20261019_create_bi_view.sql`.
+    5. Script Power Query M gerado e disponibilizado para cópia com 1 clique no modal `PowerBiModal`.
+  - **Dashboard Fabril Expandido de Tela Cheia:**
+    - `WasteMatrixTable`: Matriz cruzada Postos de Trabalho x Tipos de Defeito com mapa de calor cromático.
+    - `TimelineChart`: Evolução temporal diária dos últimos 14 dias com destaque para o dia atual.
+    - `ParetoAnalysis`: Identificação da causa raiz e concentração de perdas (Regra 80/20).
+    - Floating Action Button (FAB) para disparo ergonômico no mobile.

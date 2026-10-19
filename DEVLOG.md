@@ -70,3 +70,6 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
   - Fallback offline transparente com localStorage + Realtime WebSockets.
   - Banimento integral de emojis em favor de SVGs Lucide React.
   - Conformidade jurídica LGPD com Termos de Uso e Política de Privacidade.
+- **Status do Provisionamento Cloud:**
+  - Operação de criação remota no Supabase pausada a pedido do usuário para emissão de novo token de integração com escopo estendido para todas as organizações (`F1` - slug `suvvhpqmkpsthxyjnlxy`).
+  - Aplicação 100% pronta, compilada e funcional em modo local/híbrido. Aguardando decisão do usuário.

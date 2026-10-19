@@ -1,26 +1,107 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --font-outfit: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-inter: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Modo Claro Zenital */
+  --bg-base: #f8fafc;
+  --text-primary: #090d16;
+  --text-muted: #475569;
+  --border-subtle: rgba(226, 232, 240, 0.95);
+  --card-bg: rgba(255, 255, 255, 0.92);
+  --card-hover-border: rgba(8, 145, 178, 0.45);
+  --panel-bg: rgba(255, 255, 255, 0.95);
+  --scroll-track: rgba(241, 245, 249, 0.8);
+  --scroll-thumb: rgba(148, 163, 184, 0.35);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.dark {
+  /* Modo Escuro Obsidian */
+  --bg-base: #060a13;
+  --text-primary: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border-subtle: rgba(51, 65, 85, 0.45);
+  --card-bg: rgba(15, 23, 42, 0.65);
+  --card-hover-border: rgba(6, 182, 212, 0.35);
+  --panel-bg: rgba(10, 15, 29, 0.8);
+  --scroll-track: rgba(15, 23, 42, 0.5);
+  --scroll-thumb: rgba(148, 163, 184, 0.25);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-base);
+  background-attachment: fixed;
+  font-family: var(--font-inter), sans-serif;
+  color: var(--text-primary);
+  min-height: 100vh;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  background-image: 
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(6, 182, 212, 0.05), transparent 100%),
+    radial-gradient(ellipse 70% 50% at 85% -15%, rgba(99, 102, 241, 0.04), transparent 100%),
+    radial-gradient(ellipse 60% 40% at 50% 105%, rgba(16, 185, 129, 0.03), transparent 100%);
+}
+
+.dark body, body.dark {
+  background-image: 
+    radial-gradient(at 5% 5%, rgba(6, 182, 212, 0.10) 0px, transparent 45%),
+    radial-gradient(at 95% 95%, rgba(139, 92, 246, 0.09) 0px, transparent 45%),
+    radial-gradient(at 50% 50%, rgba(16, 185, 129, 0.03) 0px, transparent 60%);
+}
+
+h1, h2, h3, h4, h5, h6, .font-heading {
+  font-family: var(--font-outfit), sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Glow Card com Efeito de Vidro e Hover Ciano */
+.glow-card {
+  background: var(--card-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glow-card:hover {
+  border-color: var(--card-hover-border);
+  box-shadow: 0 10px 30px -10px rgba(6, 182, 212, 0.18);
+}
+
+/* Painel de Vidro Fixo */
+.glass-panel {
+  background: var(--panel-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Barra de Rolagem Minimalista */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+  border-radius: 999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(6, 182, 212, 0.6);
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.9; }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 3s infinite ease-in-out;
 }

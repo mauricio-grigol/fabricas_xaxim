@@ -40,19 +40,19 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **8.5 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark Mode)* |
+| **Total de Horas Trabalhadas** | **8.8 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light Exclusivo)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 1.275,00** |
-| **Última Sessão Contabilizada** | 2026-10-20 (+0.5 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 1.320,00** |
+| **Última Sessão Contabilizada** | 2026-10-20 (+0.3 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
 | :--- | :--- | :--- | :--- |
-| **Arquitetura & Setup Inicial** (`start`) | 1.0 h | 12% | R$ 150,00 |
-| **Design, UI & UX Writing** (`designer` + `copywriter`) | 3.7 h | 43% | R$ 555,00 |
-| **Engenharia de Software Lean** (`cleancod`) | 2.5 h | 29% | R$ 375,00 |
+| **Arquitetura & Setup Inicial** (`start`) | 1.0 h | 11% | R$ 150,00 |
+| **Design, UI & UX Writing** (`designer` + `copywriter`) | 3.9 h | 44% | R$ 585,00 |
+| **Engenharia de Software Lean** (`cleancod`) | 2.6 h | 30% | R$ 390,00 |
 | **Segurança & Supabase RLS** (`security-expert`) | 0.6 h | 7% | R$ 90,00 |
-| **Compliance Jurídico & DEVLOG** (`legal-counsel` + `chronicler`) | 0.7 h | 9% | R$ 105,00 |
+| **Compliance Jurídico & DEVLOG** (`legal-counsel` + `chronicler`) | 0.7 h | 8% | R$ 105,00 |
 
 ---
 
@@ -154,3 +154,18 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
     - `CalculatorCounterCard`: Visor numérico digital com fundo contrastante e dígitos gigantes brancos luminosos.
     - Modais (`WasteEntryModal`, `PowerBiModal`, `SupabaseConfigModal`, `BarcodeScannerModal`): Planos de fundo elevados e legibilidade imediata em formulários.
   - **Validação de Build:** `npx tsc --noEmit` e `npm run build` executados com sucesso em 2.4s com 0 erros.
+
+### Entrada #008 — Remoção do Modo Escuro e Adoção Exclusiva do Modo Claro
+- **Demanda do Usuário:**
+  > *"retire o modo escuro deixe apenas o modo claro"*
+- **Decisões Técnicas:**
+  - **Desativação Completa do Suporte a Tema Escuro:**
+    - Removido o `ThemeProvider` do Next-Themes em `app/layout.tsx`.
+    - Eliminados os botões de alternância de tema (`ThemeToggle`) do cabeçalho da aplicação (`components/navigation/app-header.tsx`) e da barra unificada do terminal tablet (`app/terminal/page.tsx`).
+    - Eliminadas do arquivo `app/globals.css` todas as regras `.dark`, variantes `@custom-variant dark` e gradientes escuros.
+  - **Design System Fixado no Modo Claro Zenital Fabril:**
+    - Fundo base neutro, limpo e profissional em `#f8fafc`.
+    - Tipografia com contraste e legibilidade imediata em `#0f172a` (slate-900) e `#475569` (slate-600).
+    - Cards com fundo branco puro (`#ffffff`), contorno sutil (`#e2e8f0`) e sombras discretas anti-fadiga.
+    - Visores gigantes do terminal tablet estilizados com fundos suaves correspondentes a cada falha (Rose, Amber, Cyan) e números pretos profundos em fonte mono para visibilidade à distância.
+  - **Validação de Build:** `npm run build` finalizado com sucesso com páginas estáticas/dinâmicas 100% otimizadas.

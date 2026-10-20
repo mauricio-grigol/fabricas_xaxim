@@ -157,7 +157,7 @@ export default function DashboardPage() {
         <button
           type="button"
           onClick={() => setIsEntryModalOpen(true)}
-          className="w-14 h-14 rounded-full bg-cyan-600 dark:bg-cyan-500 text-white dark:text-slate-950 shadow-xl shadow-cyan-500/30 flex items-center justify-center cursor-pointer active:scale-95"
+          className="w-14 h-14 rounded-full bg-cyan-600 text-white shadow-xl shadow-cyan-500/30 flex items-center justify-center cursor-pointer active:scale-95"
           aria-label="Novo Apontamento"
         >
           <Plus className="w-6 h-6 stroke-[3]" />
@@ -165,7 +165,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Rodape Institucional */}
-      <footer className="border-t border-slate-200/80 dark:border-slate-800/80 py-5 text-center text-xs text-slate-500">
+      <footer className="border-t border-slate-200 py-5 text-center text-xs text-slate-500">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <span>ResíduoBag F1 • Sistema de Controle Industrial de Perdas</span>
           <div className="flex items-center gap-4">

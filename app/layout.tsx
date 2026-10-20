@@ -1,6 +1,5 @@
 import "./globals.css";
 import { Outfit, Inter } from "next/font/google";
-import { ThemeProvider } from "@/components/providers/theme-provider";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -31,17 +30,9 @@ export default function RootLayout({
     <html
       lang="pt-BR"
       className={`${outfit.variable} ${inter.variable}`}
-      suppressHydrationWarning
     >
-      <body className="antialiased min-h-screen custom-scrollbar">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem
-          disableTransitionOnChange
-        >
-          {children}
-        </ThemeProvider>
+      <body className="antialiased min-h-screen custom-scrollbar bg-slate-50 text-slate-900">
+        {children}
       </body>
     </html>
   );

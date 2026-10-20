@@ -40,17 +40,17 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **9.2 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Ciclo Bobina)* |
+| **Total de Horas Trabalhadas** | **9.4 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 1.380,00** |
-| **Última Sessão Contabilizada** | 2026-10-20 (+0.4 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 1.410,00** |
+| **Última Sessão Contabilizada** | 2026-10-20 (+0.2 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
 | :--- | :--- | :--- | :--- |
 | **Arquitetura & Setup Inicial** (`start`) | 1.0 h | 11% | R$ 150,00 |
-| **Design, UI & UX Writing** (`designer` + `copywriter`) | 4.0 h | 43% | R$ 600,00 |
-| **Engenharia de Software Lean** (`cleancod`) | 2.9 h | 32% | R$ 435,00 |
+| **Design, UI & UX Writing** (`designer` + `copywriter`) | 4.0 h | 42% | R$ 600,00 |
+| **Engenharia de Software Lean** (`cleancod`) | 3.1 h | 33% | R$ 465,00 |
 | **Segurança & Supabase RLS** (`security-expert`) | 0.6 h | 6% | R$ 90,00 |
 | **Compliance Jurídico & DEVLOG** (`legal-counsel` + `chronicler`) | 0.7 h | 8% | R$ 105,00 |
 
@@ -188,3 +188,11 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
   - **Feedback Visual na Interface:**
     - Inserido toast flutuante no topo do tablet confirmando o início do novo ciclo: *"Nova bobina iniciada: BOB-XXXX • Contagem zerada"*.
   - **Validação de Build:** `npx tsc --noEmit` e `npm run build` aprovados com zero erros.
+
+### Entrada #010 — Criação do Repositório Privado no GitHub e Publicação da Branch Main
+- **Demanda do Usuário:**
+  > *"crie um novo repositório privado no github com este projeto"*
+- **Decisões Técnicas:**
+  - **Criação do Repositório Remoto:** Provisionado o repositório privado `Mauthope/residuoBagF1` no GitHub via MCP Server com descrição técnica oficial.
+  - **Vinculação do Remote:** Configurado o remote `origin` apontando para `https://github.com/Mauthope/residuoBagF1.git`.
+  - **Sincronização & Push:** Publicada com sucesso a branch `main` com 100% dos commits e histórico preservado.

@@ -40,19 +40,19 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **7.5 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.0h Ajustes Tablet e Filtros)* |
+| **Total de Horas Trabalhadas** | **8.0 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 1.125,00** |
-| **Última Sessão Contabilizada** | 2026-10-20 (+1.0 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 1.200,00** |
+| **Última Sessão Contabilizada** | 2026-10-20 (+0.5 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
 | :--- | :--- | :--- | :--- |
-| **Arquitetura & Setup Inicial** (`start`) | 1.0 h | 13% | R$ 150,00 |
-| **Design, UI & UX Writing** (`designer` + `copywriter`) | 3.0 h | 40% | R$ 450,00 |
-| **Engenharia de Software Lean** (`cleancod`) | 2.2 h | 29% | R$ 330,00 |
+| **Arquitetura & Setup Inicial** (`start`) | 1.0 h | 12% | R$ 150,00 |
+| **Design, UI & UX Writing** (`designer` + `copywriter`) | 3.3 h | 41% | R$ 495,00 |
+| **Engenharia de Software Lean** (`cleancod`) | 2.4 h | 30% | R$ 360,00 |
 | **Segurança & Supabase RLS** (`security-expert`) | 0.6 h | 8% | R$ 90,00 |
-| **Compliance Jurídico & DEVLOG** (`legal-counsel` + `chronicler`) | 0.7 h | 10% | R$ 105,00 |
+| **Compliance Jurídico & DEVLOG** (`legal-counsel` + `chronicler`) | 0.7 h | 9% | R$ 105,00 |
 
 ---
 
@@ -124,3 +124,12 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
     - Inserida barra superior de filtro global por código de bobina no dashboard principal (`app/page.tsx`), recalculando KPIs, matriz cruzada, Pareto e timeline dinamicamente.
     - Adicionado dropdown de seleção de bobina e campo de busca textual no histórico em tempo real (`components/dashboard/waste-history-table.tsx`).
   - **Build & Validação:** Compilação 100% concluída com código 0 e sem avisos.
+
+### Entrada #006 — Limite de Altura da Tabela e Gráfico Dinâmico no Histórico
+- **Demanda do Usuário:**
+  > *"ótimo, vamos fazer um pequeno ajuste em Histórico de Lançamentos em Tempo Real, limite o tamanho do form, e também crie um grafico disto conforme selecionado os filtros"*
+- **Decisões Técnicas:**
+  - **Limite de Altura do Histórico:** Container da tabela limitado a `max-h-[300px]` com rolagem suave (`custom-scrollbar`) e cabeçalho `<thead>` fixo (`sticky top-0 bg-slate-100/95 dark:bg-slate-800/95 backdrop-blur`), evitando crescimento vertical excessivo da página.
+  - **Gráfico Dinâmico Integrado (`WasteHistoryChart`):** Componente visual conectado diretamente aos filtros do histórico (período, máquina e bobina), recalculando em tempo real o volume de peças e barras de distribuição das 3 falhas (Tecelagem, Corte e Emenda).
+  - **Modularidade & Tipagem:** Criado `components/dashboard/waste-history-chart.tsx` mantendo arquivos abaixo de 150 linhas per `cleancod.md`.
+  - **Build & Validação:** Compilação 100% aprovada com código 0.

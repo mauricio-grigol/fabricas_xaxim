@@ -91,8 +91,8 @@ ON CONFLICT (id) DO NOTHING;`;
           </p>
 
           <pre className="p-3 rounded-xl bg-slate-900 text-slate-200 font-mono text-[11px] overflow-x-auto">
-            NEXT_PUBLIC_SUPABASE_URL=https://seu-projeto.supabase.co{"\n"}
-            NEXT_PUBLIC_SUPABASE_ANON_KEY=sua-chave-anon-aqui
+            SUPABASE_URL=https://seu-projeto.supabase.co{"\n"}
+            SUPABASE_ANON_KEY=sua-chave-anon-aqui
           </pre>
 
           <div className="flex items-center justify-between pt-2">

@@ -2,9 +2,21 @@ import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
 let clientInstance: SupabaseClient | null = null;
 
+function getEnvUrl(): string | undefined {
+  return process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+}
+
+function getEnvKey(): string | undefined {
+  return (
+    process.env.SUPABASE_ANON_KEY ||
+    process.env.SUPABASE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  );
+}
+
 export function getSupabaseClient(): SupabaseClient | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const url = getEnvUrl();
+  const anonKey = getEnvKey();
 
   if (!url || !anonKey) {
     return null;
@@ -20,7 +32,7 @@ export function getSupabaseClient(): SupabaseClient | null {
 }
 
 export function isSupabaseConfigured(): boolean {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const url = getEnvUrl();
+  const anonKey = getEnvKey();
   return Boolean(url && anonKey && !url.includes("your-project"));
 }

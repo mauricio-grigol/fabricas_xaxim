@@ -90,3 +90,12 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
     - `TimelineChart`: Evolução temporal diária dos últimos 14 dias com destaque para o dia atual.
     - `ParetoAnalysis`: Identificação da causa raiz e concentração de perdas (Regra 80/20).
     - Floating Action Button (FAB) para disparo ergonômico no mobile.
+
+### Entrada #003 — Simplificação das Variáveis de Ambiente para Vercel
+- **Demanda do Usuário:**
+  > *"tire o public no nome da variavel"*
+- **Decisões Técnicas:**
+  - Configuração do `next.config.ts` com a propriedade `env` para mapear `SUPABASE_URL` e `SUPABASE_ANON_KEY` diretamente no build.
+  - Atualização do cliente Supabase (`lib/supabase/client.ts`) para aceitar tanto `SUPABASE_URL` e `SUPABASE_ANON_KEY` quanto as versões legadas com fallback automático.
+  - Atualização de `.env.example`, `.env.local` e do modal de instruções.
+  - Build validado com sucesso sem avisos.

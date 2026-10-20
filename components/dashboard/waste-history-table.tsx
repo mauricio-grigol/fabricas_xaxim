@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Trash2, Inbox, Clock, QrCode } from "lucide-react";
+import { Trash2, Inbox, Clock, QrCode, Layers } from "lucide-react";
 import { WasteRecord, WASTE_TYPES, Machine } from "@/types/waste";
 import { WasteHistoryChart } from "./waste-history-chart";
 import { cn } from "@/lib/utils";
@@ -10,6 +10,7 @@ interface WasteHistoryTableProps {
   records: WasteRecord[];
   machines: Machine[];
   onDeleteRecord: (id: string) => Promise<void>;
+  onConsolidateRecords?: () => void;
   className?: string;
 }
 
@@ -17,6 +18,7 @@ export function WasteHistoryTable({
   records,
   machines,
   onDeleteRecord,
+  onConsolidateRecords,
   className,
 }: WasteHistoryTableProps) {
   const [periodFilter, setPeriodFilter] = useState<"today" | "month" | "all">("today");
@@ -131,6 +133,19 @@ export function WasteHistoryTable({
             />
             <QrCode className="w-3.5 h-3.5 absolute left-2 top-2 text-slate-400 dark:text-slate-400 pointer-events-none" />
           </div>
+
+          {/* Botao de Agrupamento de Lancamentos Fragmentados */}
+          {onConsolidateRecords && (
+            <button
+              type="button"
+              onClick={onConsolidateRecords}
+              className="text-xs px-2.5 py-1.5 rounded-lg border border-cyan-500/30 bg-cyan-50 text-cyan-800 hover:bg-cyan-100 font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
+              title="Agrupar e totalizar apontamentos fragmentados"
+            >
+              <Layers className="w-3.5 h-3.5 text-cyan-600" />
+              <span className="hidden sm:inline">Agrupar Histórico</span>
+            </button>
+          )}
         </div>
       </div>
 

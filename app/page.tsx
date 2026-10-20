@@ -13,7 +13,7 @@ import { WasteEntryModal } from "@/components/waste/waste-entry-modal";
 import { PowerBiModal } from "@/components/dashboard/powerbi-modal";
 import { SupabaseConfigModal } from "@/components/waste/supabase-config-modal";
 import { DEFAULT_MACHINES, WasteRecord, WasteType } from "@/types/waste";
-import { fetchWasteRecords, createWasteRecord, deleteWasteRecord } from "@/lib/supabase/waste-service";
+import { fetchWasteRecords, createWasteRecord, deleteWasteRecord, consolidateLocalRecords } from "@/lib/supabase/waste-service";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function DashboardPage() {
@@ -65,6 +65,11 @@ export default function DashboardPage() {
     if (success) {
       setRecords((prev) => prev.filter((r) => r.id !== id));
     }
+  };
+
+  const handleConsolidateRecords = () => {
+    consolidateLocalRecords();
+    loadData();
   };
 
   const distinctBobinas = Array.from(
@@ -148,6 +153,7 @@ export default function DashboardPage() {
             records={records}
             machines={machines}
             onDeleteRecord={handleDeleteRecord}
+            onConsolidateRecords={handleConsolidateRecords}
           />
         </section>
       </main>

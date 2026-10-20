@@ -40,19 +40,19 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **9.4 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub)* |
+| **Total de Horas Trabalhadas** | **9.8 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 1.410,00** |
-| **Última Sessão Contabilizada** | 2026-10-20 (+0.2 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 1.470,00** |
+| **Última Sessão Contabilizada** | 2026-10-20 (+0.4 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
 | :--- | :--- | :--- | :--- |
-| **Arquitetura & Setup Inicial** (`start`) | 1.0 h | 11% | R$ 150,00 |
-| **Design, UI & UX Writing** (`designer` + `copywriter`) | 4.0 h | 42% | R$ 600,00 |
-| **Engenharia de Software Lean** (`cleancod`) | 3.1 h | 33% | R$ 465,00 |
+| **Arquitetura & Setup Inicial** (`start`) | 1.0 h | 10% | R$ 150,00 |
+| **Design, UI & UX Writing** (`designer` + `copywriter`) | 4.1 h | 42% | R$ 615,00 |
+| **Engenharia de Software Lean** (`cleancod`) | 3.4 h | 35% | R$ 510,00 |
 | **Segurança & Supabase RLS** (`security-expert`) | 0.6 h | 6% | R$ 90,00 |
-| **Compliance Jurídico & DEVLOG** (`legal-counsel` + `chronicler`) | 0.7 h | 8% | R$ 105,00 |
+| **Compliance Jurídico & DEVLOG** (`legal-counsel` + `chronicler`) | 0.7 h | 7% | R$ 105,00 |
 
 ---
 
@@ -196,3 +196,20 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
   - **Criação do Repositório Remoto:** Provisionado o repositório privado `Mauthope/residuoBagF1` no GitHub via MCP Server com descrição técnica oficial.
   - **Vinculação do Remote:** Configurado o remote `origin` apontando para `https://github.com/Mauthope/residuoBagF1.git`.
   - **Sincronização & Push:** Publicada com sucesso a branch `main` com 100% dos commits e histórico preservado.
+
+### Entrada #011 — Consolidação em Lote por Bobina (Batch Totalizado)
+- **Demanda do Usuário:**
+  > *"outra coisa que precisamos ajustar é que parece que a cada inserção está criando uma informação, e isto ocasiona um emaranhado de informação e agrupamento posterior que não é necessario, poderia salvar no banco de dados posteriormente a partir do momento que encera a operação da bobina, pipando uma nova bobina ou seja envia a quantidade totalizada já ao invés de uma em uma"*
+- **Decisões Técnicas:**
+  - **Eliminação do Lançamento Unitário Fragmentado (`qtd = 1`):**
+    - Desacoplada a gravação no banco de dados do evento de clique nos botões `+1` e `-1` no terminal do tablet (`/terminal`).
+    - Os toques em `+` e `-` passam a acumular estritamente no estado reativo do tablet e na persistência de sessão de segurança (`f1_tablet_pending_counts`), tornando a interface instantânea e imune a instabilidades de rede durante o turno.
+  - **Gravação em Lote Consolidado no Fechamento da Bobina (`commitBobinaSession`):**
+    - A gravação das perdas é consolidada e disparada apenas quando a operação da bobina é encerrada:
+      1. Ao bipar ou digitar uma nova bobina (via câmera, leitor físico USB/Bluetooth ou modal).
+      2. Ao tocar no botão "Nova Bobina".
+      3. Ao tocar no novo botão explícito "Salvar ({total} pçs)".
+    - O sistema agrupa a contagem acumulada e insere **apenas 1 registro totalizado por categoria de resíduo que teve defeitos** (`falha_tecelagem`, `falha_corte`, `emenda`), com a identificação clara da máquina e da bobina.
+  - **Agrupamento Histórico de Lançamentos Fragmentados:**
+    - Implementada a função `consolidateLocalRecords` no serviço de resíduos e adicionado o botão "Agrupar Histórico" no painel de lançamentos em tempo real, permitindo unificar apontamentos prévios de 1 em 1 em linhas totalizadas limpas.
+  - **Validação de Build:** `npx tsc --noEmit` e `npm run build` aprovados com zero erros.

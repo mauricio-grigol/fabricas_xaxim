@@ -138,6 +138,90 @@ export async function createWasteRecord(
   };
 }
 
+export async function createBatchWasteRecords(
+  inputs: WasteRecordInput[]
+): Promise<WasteRecord[]> {
+  if (inputs.length === 0) return [];
+
+  const client = getSupabaseClient();
+  const timestamp = new Date().toISOString();
+
+  if (!isSupabaseConfigured() || !client) {
+    const newRecords: WasteRecord[] = inputs.map((input) => ({
+      id: "rec-" + Math.random().toString(36).substring(2, 9),
+      machineId: input.machineId,
+      wasteType: input.wasteType,
+      quantity: input.quantity,
+      bobinaNumero: input.bobinaNumero ?? null,
+      notes: input.notes ?? null,
+      loggedAt: input.loggedAt || timestamp,
+      createdAt: timestamp,
+    }));
+    const current = getLocalRecords();
+    saveLocalRecords([...newRecords, ...current]);
+    return newRecords;
+  }
+
+  const rows = inputs.map((input) => ({
+    machine_id: input.machineId,
+    waste_type: input.wasteType,
+    quantity: input.quantity,
+    bobina_numero: input.bobinaNumero ?? null,
+    notes: input.notes ?? null,
+    logged_at: input.loggedAt || timestamp,
+  }));
+
+  const { data, error } = await client
+    .from("waste_records")
+    .insert(rows)
+    .select();
+
+  if (error || !data) {
+    throw new Error(error?.message || "Erro ao salvar lote de resíduos");
+  }
+
+  return data.map((row) => ({
+    id: row.id,
+    machineId: row.machine_id,
+    wasteType: row.waste_type,
+    quantity: row.quantity,
+    bobinaNumero: row.bobina_numero,
+    notes: row.notes,
+    loggedAt: row.logged_at,
+    createdAt: row.created_at,
+  }));
+}
+
+export function consolidateLocalRecords(): { beforeCount: number; afterCount: number } {
+  if (typeof window === "undefined") return { beforeCount: 0, afterCount: 0 };
+  const records = getLocalRecords();
+  const beforeCount = records.length;
+
+  const map: Record<string, WasteRecord> = {};
+
+  records.forEach((r) => {
+    const bobinaKey = r.bobinaNumero ? r.bobinaNumero.trim().toLowerCase() : "sem-bobina";
+    const dateKey = r.loggedAt ? r.loggedAt.slice(0, 13) : "sem-data";
+    const groupKey = `${r.machineId}-${r.wasteType}-${bobinaKey}-${dateKey}`;
+
+    if (!map[groupKey]) {
+      map[groupKey] = { ...r };
+    } else {
+      map[groupKey].quantity += r.quantity;
+      if (!map[groupKey].notes && r.notes) {
+        map[groupKey].notes = r.notes;
+      }
+    }
+  });
+
+  const consolidated = Object.values(map).sort(
+    (a, b) => new Date(b.loggedAt).getTime() - new Date(a.loggedAt).getTime()
+  );
+
+  saveLocalRecords(consolidated);
+  return { beforeCount, afterCount: consolidated.length };
+}
+
 export async function decrementLastWasteRecord(
   machineId: string,
   wasteType: WasteType,

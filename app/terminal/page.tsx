@@ -2,20 +2,23 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { ArrowLeft, QrCode, ShieldAlert, Scissors, Layers, RefreshCw, Check } from "lucide-react";
+import { ArrowLeft, QrCode, ShieldAlert, Scissors, Layers, RefreshCw, Check, Send } from "lucide-react";
 import { BarcodeScannerModal } from "@/components/terminal/barcode-scanner-modal";
 import { CalculatorCounterCard } from "@/components/terminal/calculator-counter-card";
 import { DEFAULT_MACHINES, WasteType } from "@/types/waste";
-import { fetchWasteRecords, createWasteRecord, decrementLastWasteRecord } from "@/lib/supabase/waste-service";
+import { WasteRecordInput } from "@/lib/validation/waste";
+import { createBatchWasteRecords } from "@/lib/supabase/waste-service";
 import { cn } from "@/lib/utils";
 
 const STORAGE_MACHINE_KEY = "f1_tablet_machine_id";
 const STORAGE_BOBINA_KEY = "f1_tablet_active_bobina";
+const STORAGE_PENDING_COUNTS_KEY = "f1_tablet_pending_counts";
 
 export default function TabletTerminalPage() {
   const [selectedMachineId, setSelectedMachineId] = useState<string>("m1");
   const [activeBobina, setActiveBobina] = useState<string>("");
   const [isScannerOpen, setIsScannerOpen] = useState(false);
+  const [isCommitting, setIsCommitting] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [counts, setCounts] = useState<Record<WasteType, number>>({
     falha_tecelagem: 0,
@@ -23,78 +26,145 @@ export default function TabletTerminalPage() {
     emenda: 0,
   });
 
-  const loadSessionCounts = useCallback(async (machineId: string, bobina: string) => {
-    // Se não há bobina ativa selecionada, a contagem da sessão é estritamente 0
-    if (!bobina || !bobina.trim()) {
-      setCounts({
-        falha_tecelagem: 0,
-        falha_corte: 0,
-        emenda: 0,
-      });
-      return;
-    }
-
-    const all = await fetchWasteRecords();
-    const cleanBobina = bobina.trim().toLowerCase();
-    const filtered = all.filter(
-      (r) =>
-        r.machineId === machineId &&
-        r.bobinaNumero?.trim().toLowerCase() === cleanBobina
-    );
-
-    const newCounts: Record<WasteType, number> = {
-      falha_tecelagem: 0,
-      falha_corte: 0,
-      emenda: 0,
-    };
-    filtered.forEach((r) => {
-      if (newCounts[r.wasteType] !== undefined) {
-        newCounts[r.wasteType] += r.quantity;
-      }
-    });
-    setCounts(newCounts);
-  }, []);
-
+  // Carrega estado inicial persistido da sessão do tablet
   useEffect(() => {
     const savedMachine = localStorage.getItem(STORAGE_MACHINE_KEY) || "m1";
     const savedBobina = localStorage.getItem(STORAGE_BOBINA_KEY) || "";
     setSelectedMachineId(savedMachine);
     setActiveBobina(savedBobina);
-    loadSessionCounts(savedMachine, savedBobina);
-  }, [loadSessionCounts]);
 
-  const handleSelectMachine = (id: string) => {
+    // Restaura contadores em andamento caso a página tenha sido recarregada
+    const pending = localStorage.getItem(STORAGE_PENDING_COUNTS_KEY);
+    if (pending) {
+      try {
+        const parsed = JSON.parse(pending);
+        if (parsed && typeof parsed === "object") {
+          setCounts({
+            falha_tecelagem: Number(parsed.falha_tecelagem) || 0,
+            falha_corte: Number(parsed.falha_corte) || 0,
+            emenda: Number(parsed.emenda) || 0,
+          });
+        }
+      } catch {
+        // Ignora erro de parse
+      }
+    }
+  }, []);
+
+  // Grava o lote acumulado no banco de dados e limpa a sessão para o próximo ciclo
+  const commitBobinaSession = useCallback(
+    async (
+      targetMachineId: string,
+      currentBobina: string,
+      currentCounts: Record<WasteType, number>,
+      nextBobinaCode?: string
+    ) => {
+      const total =
+        currentCounts.falha_tecelagem +
+        currentCounts.falha_corte +
+        currentCounts.emenda;
+      const cleanBobina = currentBobina.trim();
+
+      // Salva no banco de dados apenas se houve peças apontadas
+      if (total > 0) {
+        setIsCommitting(true);
+        try {
+          const toSave: WasteRecordInput[] = [];
+          if (currentCounts.falha_tecelagem > 0) {
+            toSave.push({
+              machineId: targetMachineId,
+              wasteType: "falha_tecelagem",
+              quantity: currentCounts.falha_tecelagem,
+              bobinaNumero: cleanBobina || undefined,
+              notes: cleanBobina ? `Lote finalizado Bobina ${cleanBobina}` : "Lote finalizado",
+            });
+          }
+          if (currentCounts.falha_corte > 0) {
+            toSave.push({
+              machineId: targetMachineId,
+              wasteType: "falha_corte",
+              quantity: currentCounts.falha_corte,
+              bobinaNumero: cleanBobina || undefined,
+              notes: cleanBobina ? `Lote finalizado Bobina ${cleanBobina}` : "Lote finalizado",
+            });
+          }
+          if (currentCounts.emenda > 0) {
+            toSave.push({
+              machineId: targetMachineId,
+              wasteType: "emenda",
+              quantity: currentCounts.emenda,
+              bobinaNumero: cleanBobina || undefined,
+              notes: cleanBobina ? `Lote finalizado Bobina ${cleanBobina}` : "Lote finalizado",
+            });
+          }
+
+          await createBatchWasteRecords(toSave);
+          setToastMessage(
+            cleanBobina
+              ? `Bobina ${cleanBobina} salva com sucesso (${total} pçs totalizadas)`
+              : `Lote de ${total} peças salvo com sucesso!`
+          );
+        } catch (err) {
+          console.error("Erro ao salvar lote da bobina:", err);
+          setToastMessage("Erro ao gravar no banco. Tente novamente.");
+        } finally {
+          setIsCommitting(false);
+        }
+      }
+
+      // Zera imediatamente os contadores locais da tela
+      const zeroCounts: Record<WasteType, number> = {
+        falha_tecelagem: 0,
+        falha_corte: 0,
+        emenda: 0,
+      };
+      setCounts(zeroCounts);
+      localStorage.removeItem(STORAGE_PENDING_COUNTS_KEY);
+
+      // Atualiza para a nova bobina se fornecida
+      if (nextBobinaCode !== undefined) {
+        setActiveBobina(nextBobinaCode);
+        localStorage.setItem(STORAGE_BOBINA_KEY, nextBobinaCode);
+        if (nextBobinaCode) {
+          setToastMessage(`Nova bobina iniciada: ${nextBobinaCode} • Contagem zerada`);
+        }
+      }
+
+      setTimeout(() => setToastMessage(null), 3500);
+    },
+    []
+  );
+
+  // Troca de maquina: se houver pecas pendentes, salva antes de mudar
+  const handleSelectMachine = async (id: string) => {
+    if (id === selectedMachineId) return;
+    const total = counts.falha_tecelagem + counts.falha_corte + counts.emenda;
+    if (total > 0) {
+      await commitBobinaSession(selectedMachineId, activeBobina, counts);
+    }
     setSelectedMachineId(id);
     localStorage.setItem(STORAGE_MACHINE_KEY, id);
-    if (activeBobina) {
-      setCounts({ falha_tecelagem: 0, falha_corte: 0, emenda: 0 });
-      loadSessionCounts(id, activeBobina);
-    }
   };
 
-  const handleScanSuccess = useCallback((code: string) => {
-    const cleanCode = code.trim();
-    if (!cleanCode) return;
+  // Sucesso de leitura/digitacao de nova bobina
+  const handleScanSuccess = useCallback(
+    async (code: string) => {
+      const cleanCode = code.trim();
+      if (!cleanCode) return;
+      // Salva a bobina anterior com o total acumulado e inicializa a nova zerada
+      await commitBobinaSession(selectedMachineId, activeBobina, counts, cleanCode);
+      setIsScannerOpen(false);
+    },
+    [activeBobina, commitBobinaSession, counts, selectedMachineId]
+  );
 
-    // 1. Zera imediatamente os contadores visuais da tela para a nova bobina
-    setCounts({
-      falha_tecelagem: 0,
-      falha_corte: 0,
-      emenda: 0,
-    });
-    // 2. Define e persiste a nova bobina
-    setActiveBobina(cleanCode);
-    localStorage.setItem(STORAGE_BOBINA_KEY, cleanCode);
+  // Concluir e iniciar nova bobina
+  const handleClearBobina = async () => {
+    await commitBobinaSession(selectedMachineId, activeBobina, counts, "");
+    setIsScannerOpen(true);
+  };
 
-    // 3. Carrega registros caso esta mesma bobina específica já tenha tido apontamento prévio
-    loadSessionCounts(selectedMachineId, cleanCode);
-
-    // 4. Feedback visual temporário de contagem zerada e nova bobina iniciada
-    setToastMessage(`Nova bobina iniciada: ${cleanCode} • Contagem zerada`);
-    setTimeout(() => setToastMessage(null), 3500);
-  }, [loadSessionCounts, selectedMachineId]);
-
-  // Listener para leitores de código de barras USB/Bluetooth direto na tela
+  // Listener para leitores oticos de codigo de barras USB/Bluetooth direto na tela
   useEffect(() => {
     let buffer = "";
     let lastKeyTime = Date.now();
@@ -129,32 +199,23 @@ export default function TabletTerminalPage() {
     };
   }, [handleScanSuccess]);
 
-  const handleClearBobina = () => {
-    // Zera contadores imediatamente ao concluir/trocar a bobina atual
-    setCounts({
-      falha_tecelagem: 0,
-      falha_corte: 0,
-      emenda: 0,
-    });
-    setActiveBobina("");
-    localStorage.removeItem(STORAGE_BOBINA_KEY);
-    setIsScannerOpen(true);
-  };
-
-  const handleIncrement = async (wasteType: WasteType) => {
-    setCounts((prev) => ({ ...prev, [wasteType]: prev[wasteType] + 1 }));
-    await createWasteRecord({
-      machineId: selectedMachineId,
-      wasteType,
-      quantity: 1,
-      bobinaNumero: activeBobina || undefined,
+  // Incremento local (NÃO grava no banco a cada clique)
+  const handleIncrement = (wasteType: WasteType) => {
+    setCounts((prev) => {
+      const next = { ...prev, [wasteType]: prev[wasteType] + 1 };
+      localStorage.setItem(STORAGE_PENDING_COUNTS_KEY, JSON.stringify(next));
+      return next;
     });
   };
 
-  const handleDecrement = async (wasteType: WasteType) => {
-    if (counts[wasteType] <= 0) return;
-    setCounts((prev) => ({ ...prev, [wasteType]: Math.max(0, prev[wasteType] - 1) }));
-    await decrementLastWasteRecord(selectedMachineId, wasteType, activeBobina || undefined);
+  // Decremento local
+  const handleDecrement = (wasteType: WasteType) => {
+    setCounts((prev) => {
+      if (prev[wasteType] <= 0) return prev;
+      const next = { ...prev, [wasteType]: prev[wasteType] - 1 };
+      localStorage.setItem(STORAGE_PENDING_COUNTS_KEY, JSON.stringify(next));
+      return next;
+    });
   };
 
   const totalBobina = counts.falha_tecelagem + counts.falha_corte + counts.emenda;
@@ -202,7 +263,7 @@ export default function TabletTerminalPage() {
           })}
         </div>
 
-        {/* Direita: Bobina Ativa + Botao Nova Bobina + Total */}
+        {/* Direita: Bobina Ativa + Botoes de Acao + Total */}
         <div className="flex items-center gap-2 shrink-0">
           {activeBobina ? (
             <div className="flex items-center gap-1.5">
@@ -210,7 +271,7 @@ export default function TabletTerminalPage() {
                 type="button"
                 onClick={() => setIsScannerOpen(true)}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-cyan-500/30 bg-cyan-50 hover:bg-cyan-100 text-cyan-800 transition-colors cursor-pointer"
-                title="Alterar ou bipar código de bobina"
+                title="Bipar ou alterar código da bobina"
               >
                 <QrCode className="w-4 h-4 text-cyan-600" />
                 <span className="font-mono font-bold text-xs max-w-[120px] truncate">
@@ -218,11 +279,25 @@ export default function TabletTerminalPage() {
                 </span>
               </button>
 
+              {/* Botao de Finalizar Bobina quando houver pecas acumuladas */}
+              {totalBobina > 0 && (
+                <button
+                  type="button"
+                  onClick={() => commitBobinaSession(selectedMachineId, activeBobina, counts)}
+                  disabled={isCommitting}
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 cursor-pointer text-xs font-bold transition-all shadow-sm active:scale-95"
+                  title="Salvar quantidade totalizada no banco e encerrar bobina"
+                >
+                  <Send className="w-3.5 h-3.5 text-emerald-600" />
+                  <span className="hidden md:inline">Salvar ({totalBobina} pçs)</span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={handleClearBobina}
                 className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer text-xs font-semibold transition-colors shadow-sm"
-                title="Finalizar esta bobina e zerar contagem para a próxima"
+                title="Concluir esta bobina e iniciar nova"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span className="hidden md:inline">Nova Bobina</span>
@@ -246,7 +321,7 @@ export default function TabletTerminalPage() {
         </div>
       </header>
 
-      {/* Feedback Toast Flutuante de Bobina Iniciada */}
+      {/* Feedback Toast Flutuante de Acao */}
       {toastMessage && (
         <div className="fixed top-16 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-xl bg-emerald-600 text-white font-heading font-bold text-xs shadow-xl flex items-center gap-2 animate-in fade-in slide-in-from-top-3 duration-200 pointer-events-none">
           <Check className="w-4 h-4 stroke-[3]" />
@@ -263,6 +338,7 @@ export default function TabletTerminalPage() {
           icon={ShieldAlert}
           onIncrement={() => handleIncrement("falha_tecelagem")}
           onDecrement={() => handleDecrement("falha_tecelagem")}
+          isLoading={isCommitting}
         />
 
         <CalculatorCounterCard
@@ -272,6 +348,7 @@ export default function TabletTerminalPage() {
           icon={Scissors}
           onIncrement={() => handleIncrement("falha_corte")}
           onDecrement={() => handleDecrement("falha_corte")}
+          isLoading={isCommitting}
         />
 
         <CalculatorCounterCard
@@ -281,6 +358,7 @@ export default function TabletTerminalPage() {
           icon={Layers}
           onIncrement={() => handleIncrement("emenda")}
           onDecrement={() => handleDecrement("emenda")}
+          isLoading={isCommitting}
         />
       </main>
 

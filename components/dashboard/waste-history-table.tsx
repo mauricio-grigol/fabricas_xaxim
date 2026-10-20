@@ -67,14 +67,14 @@ export function WasteHistoryTable({
             <Clock className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
             <span>Histórico de Lançamentos em Tempo Real</span>
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             {filtered.length} registro(s) no filtro selecionado
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Periodo */}
-          <div className="flex rounded-lg border border-slate-200 dark:border-slate-800 p-0.5 bg-slate-100/70 dark:bg-slate-900/70 text-xs">
+          <div className="flex rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-100/70 dark:bg-slate-800/80 text-xs">
             {(["today", "month", "all"] as const).map((p) => (
               <button
                 key={p}
@@ -83,8 +83,8 @@ export function WasteHistoryTable({
                 className={cn(
                   "px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer capitalize",
                   periodFilter === p
-                    ? "bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 shadow-sm"
-                    : "text-slate-600 dark:text-slate-400"
+                    ? "bg-white dark:bg-cyan-500 text-cyan-700 dark:text-slate-950 font-bold shadow-sm"
+                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                 )}
               >
                 {p === "today" ? "Hoje" : p === "month" ? "Mês" : "Todos"}
@@ -96,7 +96,7 @@ export function WasteHistoryTable({
           <select
             value={machineFilter}
             onChange={(e) => setMachineFilter(e.target.value)}
-            className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200"
+            className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-cyan-500"
           >
             <option value="all">Todas as Máquinas</option>
             {machines.map((m) => (
@@ -110,7 +110,7 @@ export function WasteHistoryTable({
           <select
             value={bobinaFilter}
             onChange={(e) => setBobinaFilter(e.target.value)}
-            className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-mono"
+            className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 font-mono focus:outline-none focus:ring-1 focus:ring-cyan-500"
           >
             <option value="all">Todas as Bobinas</option>
             {distinctBobinas.map((b) => (
@@ -127,9 +127,9 @@ export function WasteHistoryTable({
               value={bobinaSearch}
               onChange={(e) => setBobinaSearch(e.target.value)}
               placeholder="Buscar Bobina..."
-              className="text-xs pl-7 pr-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 w-32 focus:w-40 transition-all font-mono"
+              className="text-xs pl-7 pr-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 w-32 focus:w-40 transition-all font-mono focus:outline-none focus:ring-1 focus:ring-cyan-500"
             />
-            <QrCode className="w-3.5 h-3.5 absolute left-2 top-2 text-slate-400 pointer-events-none" />
+            <QrCode className="w-3.5 h-3.5 absolute left-2 top-2 text-slate-400 dark:text-slate-400 pointer-events-none" />
           </div>
         </div>
       </div>
@@ -142,55 +142,55 @@ export function WasteHistoryTable({
         </div>
 
         {/* Tabela com Tamanho Limitado e Rolagem Interna */}
-        <div className="lg:col-span-8 w-full border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden bg-white/40 dark:bg-slate-900/40">
+        <div className="lg:col-span-8 w-full border border-slate-200 dark:border-slate-700/80 rounded-xl overflow-hidden bg-white/40 dark:bg-slate-900/60 shadow-sm">
           <div className="max-h-[300px] overflow-y-auto custom-scrollbar">
             {filtered.length === 0 ? (
-              <div className="py-12 flex flex-col items-center justify-center text-center text-slate-500">
-                <Inbox className="w-8 h-8 mb-2 stroke-1 text-slate-400" />
+              <div className="py-12 flex flex-col items-center justify-center text-center text-slate-500 dark:text-slate-400">
+                <Inbox className="w-8 h-8 mb-2 stroke-1 text-slate-400 dark:text-slate-500" />
                 <p className="text-sm font-medium">Nenhum lançamento no filtro</p>
-                <span className="text-xs">Altere os filtros acima para ver outros registros</span>
+                <span className="text-xs text-slate-400 dark:text-slate-500">Altere os filtros acima para ver outros registros</span>
               </div>
             ) : (
               <table className="w-full text-left text-xs">
                 <thead className="sticky top-0 bg-slate-100/95 dark:bg-slate-800/95 backdrop-blur z-10 border-b border-slate-200 dark:border-slate-700">
-                  <tr className="text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">
-                    <th className="py-2 px-3">Horário</th>
-                    <th className="py-2 px-3">Máquina</th>
-                    <th className="py-2 px-3">Bobina</th>
-                    <th className="py-2 px-3">Tipo de Resíduo</th>
-                    <th className="py-2 px-3 text-right">Qtd</th>
-                    <th className="py-2 px-3">Observações</th>
-                    <th className="py-2 px-3 text-right">Ação</th>
+                  <tr className="text-slate-600 dark:text-slate-200 uppercase tracking-wider font-semibold">
+                    <th className="py-2.5 px-3">Horário</th>
+                    <th className="py-2.5 px-3">Máquina</th>
+                    <th className="py-2.5 px-3">Bobina</th>
+                    <th className="py-2.5 px-3">Tipo de Resíduo</th>
+                    <th className="py-2.5 px-3 text-right">Qtd</th>
+                    <th className="py-2.5 px-3">Observações</th>
+                    <th className="py-2.5 px-3 text-right">Ação</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {filtered.map((item) => (
-                    <tr key={item.id} className="hover:bg-cyan-500/5 transition-colors">
-                      <td className="py-2 px-3 font-mono text-slate-500">
+                    <tr key={item.id} className="hover:bg-cyan-500/5 dark:hover:bg-cyan-500/10 transition-colors">
+                      <td className="py-2.5 px-3 font-mono text-slate-600 dark:text-slate-300">
                         {formatDate(item.loggedAt)}
                       </td>
-                      <td className="py-2 px-3 font-semibold text-slate-800 dark:text-slate-200">
+                      <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-slate-100">
                         {getMachineName(item.machineId)}
                       </td>
-                      <td className="py-2 px-3 font-mono text-[11px] text-slate-600 dark:text-slate-400 font-bold">
+                      <td className="py-2.5 px-3 font-mono text-[11px] text-slate-700 dark:text-cyan-300 font-bold">
                         {item.bobinaNumero || "-"}
                       </td>
-                      <td className="py-2 px-3">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                      <td className="py-2.5 px-3">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
                           {WASTE_TYPES[item.wasteType]?.label}
                         </span>
                       </td>
-                      <td className="py-2 px-3 text-right font-bold font-heading text-slate-900 dark:text-slate-100">
+                      <td className="py-2.5 px-3 text-right font-bold font-heading text-slate-900 dark:text-white">
                         {item.quantity}
                       </td>
-                      <td className="py-2 px-3 text-slate-500 truncate max-w-[140px]">
+                      <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300 truncate max-w-[140px]">
                         {item.notes || "-"}
                       </td>
-                      <td className="py-2 px-3 text-right">
+                      <td className="py-2.5 px-3 text-right">
                         <button
                           type="button"
                           onClick={() => onDeleteRecord(item.id)}
-                          className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                          className="p-1 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
                           title="Excluir lançamento"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -202,9 +202,9 @@ export function WasteHistoryTable({
               </table>
             )}
           </div>
-          <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-900/80 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-[10px] text-slate-500">
+          <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-700/80 flex justify-between items-center text-[10px] text-slate-500 dark:text-slate-400">
             <span>Visualização limitada com rolagem interna suave</span>
-            <span>Total: {filtered.length} registro(s)</span>
+            <span className="font-semibold text-slate-700 dark:text-slate-300">Total: {filtered.length} registro(s)</span>
           </div>
         </div>
       </div>

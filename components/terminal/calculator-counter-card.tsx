@@ -25,25 +25,25 @@ export function CalculatorCounterCard({
 }: CalculatorCounterCardProps) {
   const themeStyles = {
     rose: {
-      border: "border-rose-500/40 dark:border-rose-500/30",
-      bgBadge: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30",
-      displayBg: "bg-rose-950/10 dark:bg-rose-950/30 border-rose-500/30",
+      border: "border-rose-500/40 dark:border-rose-500/60",
+      bgBadge: "bg-rose-500/15 text-rose-700 dark:text-rose-200 border-rose-500/30 dark:border-rose-500/50",
+      displayBg: "bg-rose-950/10 dark:bg-slate-950/90 border-rose-500/40 dark:border-rose-500/60 shadow-[0_0_20px_rgba(244,63,94,0.15)]",
       btnPlus: "bg-rose-600 hover:bg-rose-500 text-white shadow-rose-600/30 active:scale-95",
-      btnMinus: "bg-white/80 dark:bg-slate-900 border-rose-500/40 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40",
+      btnMinus: "bg-white/80 dark:bg-slate-900 border-rose-500/40 dark:border-rose-500/60 text-rose-700 dark:text-rose-200 hover:bg-rose-50 dark:hover:bg-rose-950/40",
     },
     amber: {
-      border: "border-amber-500/40 dark:border-amber-500/30",
-      bgBadge: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
-      displayBg: "bg-amber-950/10 dark:bg-amber-950/30 border-amber-500/30",
+      border: "border-amber-500/40 dark:border-amber-500/60",
+      bgBadge: "bg-amber-500/15 text-amber-700 dark:text-amber-200 border-amber-500/30 dark:border-amber-500/50",
+      displayBg: "bg-amber-950/10 dark:bg-slate-950/90 border-amber-500/40 dark:border-amber-500/60 shadow-[0_0_20px_rgba(245,158,11,0.15)]",
       btnPlus: "bg-amber-600 hover:bg-amber-500 text-white shadow-amber-600/30 active:scale-95",
-      btnMinus: "bg-white/80 dark:bg-slate-900 border-amber-500/40 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40",
+      btnMinus: "bg-white/80 dark:bg-slate-900 border-amber-500/40 dark:border-amber-500/60 text-amber-700 dark:text-amber-200 hover:bg-amber-50 dark:hover:bg-amber-950/40",
     },
     cyan: {
-      border: "border-cyan-500/40 dark:border-cyan-500/30",
-      bgBadge: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30",
-      displayBg: "bg-cyan-950/10 dark:bg-cyan-950/30 border-cyan-500/30",
+      border: "border-cyan-500/40 dark:border-cyan-500/60",
+      bgBadge: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-200 border-cyan-500/30 dark:border-cyan-500/50",
+      displayBg: "bg-cyan-950/10 dark:bg-slate-950/90 border-cyan-500/40 dark:border-cyan-500/60 shadow-[0_0_20px_rgba(6,182,212,0.15)]",
       btnPlus: "bg-cyan-600 hover:bg-cyan-500 text-white shadow-cyan-600/30 active:scale-95",
-      btnMinus: "bg-white/80 dark:bg-slate-900 border-cyan-500/40 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-50 dark:hover:bg-cyan-950/40",
+      btnMinus: "bg-white/80 dark:bg-slate-900 border-cyan-500/40 dark:border-cyan-500/60 text-cyan-700 dark:text-cyan-200 hover:bg-cyan-50 dark:hover:bg-cyan-950/40",
     },
   }[colorTheme];
 

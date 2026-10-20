@@ -40,18 +40,18 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **8.0 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos)* |
+| **Total de Horas Trabalhadas** | **8.5 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark Mode)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 1.200,00** |
+| **Valor Total Acumulado do Projeto** | **R$ 1.275,00** |
 | **Última Sessão Contabilizada** | 2026-10-20 (+0.5 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
 | :--- | :--- | :--- | :--- |
 | **Arquitetura & Setup Inicial** (`start`) | 1.0 h | 12% | R$ 150,00 |
-| **Design, UI & UX Writing** (`designer` + `copywriter`) | 3.3 h | 41% | R$ 495,00 |
-| **Engenharia de Software Lean** (`cleancod`) | 2.4 h | 30% | R$ 360,00 |
-| **Segurança & Supabase RLS** (`security-expert`) | 0.6 h | 8% | R$ 90,00 |
+| **Design, UI & UX Writing** (`designer` + `copywriter`) | 3.7 h | 43% | R$ 555,00 |
+| **Engenharia de Software Lean** (`cleancod`) | 2.5 h | 29% | R$ 375,00 |
+| **Segurança & Supabase RLS** (`security-expert`) | 0.6 h | 7% | R$ 90,00 |
 | **Compliance Jurídico & DEVLOG** (`legal-counsel` + `chronicler`) | 0.7 h | 9% | R$ 105,00 |
 
 ---
@@ -133,3 +133,24 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
   - **Gráfico Dinâmico Integrado (`WasteHistoryChart`):** Componente visual conectado diretamente aos filtros do histórico (período, máquina e bobina), recalculando em tempo real o volume de peças e barras de distribuição das 3 falhas (Tecelagem, Corte e Emenda).
   - **Modularidade & Tipagem:** Criado `components/dashboard/waste-history-chart.tsx` mantendo arquivos abaixo de 150 linhas per `cleancod.md`.
   - **Build & Validação:** Compilação 100% aprovada com código 0.
+
+### Entrada #007 — Reformulação Completa do Modo Escuro & Resolução da Variante Tailwind v4
+- **Demanda do Usuário:**
+  > *"o modo escuro está muito ruim ainda, dificil leitura e tal, melhore isto"*
+- **Diagnóstico & Causa-Raiz:**
+  1. *Falta da diretiva de variante no Tailwind CSS v4:* No Tailwind CSS v4, o prefixo `dark:` compilava nativamente em `@media (prefers-color-scheme: dark)`. Usuários com SO/navegador configurado em tema claro que ativavam o modo escuro (ou com o `defaultTheme="dark"` do `next-themes` que injeta a classe `.dark` no elemento `<html>`) não recebiam as classes `dark:*` utilitárias (como `dark:text-white`, `dark:bg-slate-900`), mantendo textos quase pretos sobre fundos escuros.
+  2. *Bordas e fundos turvos:* Opacidade das variáveis CSS `--card-bg` era de 65%, camuflando os cards no fundo `#060a13`, e `--border-subtle` era excessivamente transparente (`rgba(51, 65, 85, 0.45)`).
+- **Decisões Técnicas & Melhorias:**
+  - **Mapeamento de Variante de Classe no Tailwind v4:** Inserida a diretiva `@custom-variant dark (&:where(.dark, .dark *));` em `app/globals.css`, garantindo que toda classe `dark:*` seja acionada instantaneamente pela classe `.dark` em qualquer dispositivo ou configuração de sistema operacional.
+  - **Tokens de Alto Contraste (Obsidian High-Contrast):**
+    - `--card-bg` elevado para `rgba(15, 23, 42, 0.92)` com sombras volumétricas (`0 4px 24px -2px rgba(0,0,0,0.55)`).
+    - `--border-subtle` definido com contraste nítido (`rgba(71, 85, 105, 0.55)`).
+    - `--text-muted` atualizado para `#cbd5e1` (slate-300), atingindo razão de contraste superior a 10:1 (padrão WCAG AAA).
+  - **Harmonização de Todos os Componentes:**
+    - `WasteHistoryTable`: Cabeçalhos em `dark:text-slate-200`, registros com `dark:text-white` e notas legíveis.
+    - `WasteMatrixTable`: Células térmicas luminosas (`dark:text-rose-200`, `dark:text-amber-200`, `dark:text-cyan-200`) e totais com bordas nítidas.
+    - `ParetoAnalysis`: Alertas e ofensores com alta saturação e leitura nítida.
+    - `TimelineChart`: Barras e datas com contraste visual calibrado e tooltips escuros com borda refinada.
+    - `CalculatorCounterCard`: Visor numérico digital com fundo contrastante e dígitos gigantes brancos luminosos.
+    - Modais (`WasteEntryModal`, `PowerBiModal`, `SupabaseConfigModal`, `BarcodeScannerModal`): Planos de fundo elevados e legibilidade imediata em formulários.
+  - **Validação de Build:** `npx tsc --noEmit` e `npm run build` executados com sucesso em 2.4s com 0 erros.

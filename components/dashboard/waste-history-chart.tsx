@@ -38,26 +38,26 @@ export function WasteHistoryChart({ filteredRecords }: WasteHistoryChartProps) {
   };
 
   return (
-    <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-900/40 flex flex-col justify-between space-y-3">
-      <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-slate-800/80">
+    <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/40 dark:bg-slate-900/60 flex flex-col justify-between space-y-3">
+      <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-slate-800">
         <div className="flex items-center gap-2">
           <BarChart2 className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-          <span className="font-heading font-bold text-xs text-slate-800 dark:text-slate-200 uppercase tracking-wider">
-            Distribuição do Filtro Selecionado
+          <span className="font-heading font-bold text-xs text-slate-800 dark:text-slate-100 uppercase tracking-wider">
+            Distribuição do Filtro
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] text-slate-500 font-mono">
-            {filteredRecords.length} lançamentos
+          <span className="text-[11px] text-slate-500 dark:text-slate-300 font-mono">
+            {filteredRecords.length} logs
           </span>
-          <span className="text-xs font-heading font-extrabold px-2 py-0.5 rounded-lg bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20">
+          <span className="text-xs font-heading font-extrabold px-2 py-0.5 rounded-lg bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
             {totalQuantity} pçs
           </span>
         </div>
       </div>
 
       {totalQuantity === 0 ? (
-        <div className="py-6 text-center text-xs text-slate-400">
+        <div className="py-6 text-center text-xs text-slate-400 dark:text-slate-400">
           Nenhuma peça encontrada no filtro atual
         </div>
       ) : (
@@ -72,11 +72,11 @@ export function WasteHistoryChart({ filteredRecords }: WasteHistoryChartProps) {
             return (
               <div key={typeKey} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300 text-[11px]">
-                    <Icon className="w-3.5 h-3.5 text-slate-400" />
+                  <span className="flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-200 text-[11px]">
+                    <Icon className="w-3.5 h-3.5 text-slate-400 dark:text-slate-300" />
                     {meta.label}
                   </span>
-                  <span className="font-mono font-bold text-slate-800 dark:text-slate-200 text-[11px]">
+                  <span className="font-mono font-bold text-slate-800 dark:text-slate-100 text-[11px]">
                     {count} pçs ({pct}%)
                   </span>
                 </div>

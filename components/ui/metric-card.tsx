@@ -36,27 +36,27 @@ export function MetricCard({
   return (
     <div className={cn("glow-card p-5 relative overflow-hidden", className)}>
       <div className="flex items-center justify-between mb-3">
-        <span className="text-xs uppercase tracking-wider font-semibold text-slate-600 dark:text-slate-400">
+        <span className="text-xs uppercase tracking-wider font-semibold text-slate-600 dark:text-slate-300">
           {title}
         </span>
         <div className={cn("p-2.5 rounded-xl border transition-colors", colorMap[accentColor])}>
           <Icon className="w-5 h-5" />
         </div>
       </div>
-      <div className="text-3xl font-bold font-heading text-slate-900 dark:text-slate-50 mb-1 tracking-tight">
+      <div className="text-3xl font-bold font-heading text-slate-900 dark:text-white mb-1 tracking-tight">
         {value}
       </div>
       {(subtitle || trend) && (
-        <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 pt-1">
+        <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 pt-1">
           {trend && (
             <span
               className={cn(
                 "font-semibold px-1.5 py-0.5 rounded border text-[11px]",
                 trend.isNeutral
-                  ? "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700"
+                  ? "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700"
                   : trend.isPositive
-                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
-                  : "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30"
+                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 dark:border-emerald-500/50"
+                  : "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30 dark:border-rose-500/50"
               )}
             >
               {trend.value}

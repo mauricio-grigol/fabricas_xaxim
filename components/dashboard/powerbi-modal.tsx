@@ -62,9 +62,9 @@ in
         </div>
 
         {/* Metodo 1: Download Imediato CSV */}
-        <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 space-y-2">
+        <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/70 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="font-heading font-bold text-xs text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+            <span className="font-heading font-bold text-xs text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
               <Download className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
               Opção 1: Download Rápido do Dataset (CSV para Excel/Power BI)
             </span>
@@ -77,38 +77,38 @@ in
               <span>Baixar CSV</span>
             </a>
           </div>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-slate-500 dark:text-slate-300">
             Arquivo formatado com separador ponto e vírgula (;) e codificação UTF-8 com BOM para abertura direta.
           </p>
         </div>
 
         {/* Metodo 2: Conector Web / Power Query */}
-        <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 space-y-2">
+        <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/70 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="font-heading font-bold text-xs text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+            <span className="font-heading font-bold text-xs text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
               <Globe className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
               Opção 2: Conexão Web Automatizada (Endpoint REST)
             </span>
             <button
               type="button"
               onClick={() => copyToClipboard(apiUrl, setCopiedUrl)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
             >
               {copiedUrl ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
               <span>{copiedUrl ? "Copiado!" : "Copiar URL da API"}</span>
             </button>
           </div>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-slate-500 dark:text-slate-300">
             No Power BI Desktop: <strong>Obter Dados &gt; Da Web</strong> e cole a URL acima. Ou utilize o script Power Query M:
           </p>
           <div className="relative">
-            <pre className="p-2.5 rounded-lg bg-slate-900 text-slate-300 font-mono text-[10px] max-h-32 overflow-y-auto">
+            <pre className="p-2.5 rounded-lg bg-slate-950 text-slate-200 border border-slate-800 font-mono text-[10px] max-h-32 overflow-y-auto">
               {powerQueryCode}
             </pre>
             <button
               type="button"
               onClick={() => copyToClipboard(powerQueryCode, setCopiedM)}
-              className="absolute top-2 right-2 px-2 py-1 rounded text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-slate-700 cursor-pointer"
+              className="absolute top-2 right-2 px-2 py-1 rounded text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 cursor-pointer"
             >
               {copiedM ? "Copiado!" : "Copiar Script M"}
             </button>
@@ -116,12 +116,12 @@ in
         </div>
 
         {/* Metodo 3: Conexao Direta Postgres */}
-        <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 space-y-1.5">
-          <span className="font-heading font-bold text-xs text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+        <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/70 space-y-1.5">
+          <span className="font-heading font-bold text-xs text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
             <Database className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
             Opção 3: Conexão Nativa PostgreSQL (DirectQuery no Supabase)
           </span>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-slate-500 dark:text-slate-300">
             No Power BI: <strong>Obter Dados &gt; Banco de dados PostgreSQL</strong>. Servidor:{" "}
             <code className="text-cyan-600 dark:text-cyan-400 font-mono">db.suvvhpqmkpsthxyjnlxy.supabase.co:5432</code>, Banco:{" "}
             <code className="text-cyan-600 dark:text-cyan-400 font-mono">postgres</code>. Permite atualização em tempo real sem intermediários.

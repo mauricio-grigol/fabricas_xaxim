@@ -81,10 +81,10 @@ export function WasteEntryModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="glow-card max-w-xl w-full p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto">
         {/* Header do Modal */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-750">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center border border-cyan-500/20">
               <Plus className="w-4 h-4 stroke-[3]" />
@@ -93,7 +93,7 @@ export function WasteEntryModal({
               <h2 className="font-heading font-bold text-base sm:text-lg text-slate-900 dark:text-slate-100">
                 Lançamento Operacional de Resíduo
               </h2>
-              <p className="text-[11px] text-slate-500">Selecione o posto, o tipo e a quantidade</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Selecione o posto, o tipo e a quantidade</p>
             </div>
           </div>
           <button
@@ -108,7 +108,7 @@ export function WasteEntryModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* 1. Selecao da Maquina (3 Unidades) */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
               <Cpu className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
               <span>1. Máquina em Operação</span>
             </label>
@@ -123,12 +123,12 @@ export function WasteEntryModal({
                     className={cn(
                       "p-2.5 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center gap-1",
                       isSelected
-                        ? "bg-cyan-500/10 border-cyan-500 text-cyan-950 dark:text-cyan-200 shadow-sm ring-1 ring-cyan-500/40"
-                        : "bg-white/50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700"
+                        ? "bg-cyan-500/10 dark:bg-cyan-500/20 border-cyan-500 text-cyan-950 dark:text-cyan-200 shadow-sm ring-1 ring-cyan-500/40"
+                        : "bg-white/50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600"
                     )}
                   >
                     <span className="font-heading font-bold text-xs">{m.name}</span>
-                    <span className="text-[10px] text-slate-500">{m.code}</span>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400">{m.code}</span>
                   </button>
                 );
               })}
@@ -137,7 +137,7 @@ export function WasteEntryModal({
 
           {/* 2. Tipo de Residuo */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">
               2. Categoria do Resíduo
             </label>
             <div className="grid grid-cols-3 gap-2">
@@ -154,15 +154,15 @@ export function WasteEntryModal({
                     className={cn(
                       "p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col gap-1",
                       isSelected
-                        ? "bg-cyan-500/10 border-cyan-500 text-cyan-950 dark:text-cyan-200 ring-1 ring-cyan-500/40"
-                        : "bg-white/50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300"
+                        ? "bg-cyan-500/10 dark:bg-cyan-500/20 border-cyan-500 text-cyan-950 dark:text-cyan-200 ring-1 ring-cyan-500/40"
+                        : "bg-white/50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600"
                     )}
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold font-heading">{meta.label}</span>
                       <Icon className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
                     </div>
-                    <span className="text-[10px] text-slate-500 truncate">{meta.code}</span>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{meta.code}</span>
                   </button>
                 );
               })}
@@ -171,7 +171,7 @@ export function WasteEntryModal({
 
           {/* 3. Quantidade com Botoes Rapidos */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">
               3. Quantidade de Peças
             </label>
             <div className="flex flex-wrap items-center gap-2">
@@ -181,7 +181,7 @@ export function WasteEntryModal({
                 max={10000}
                 value={quantity}
                 onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                className="flex-1 min-w-[100px] px-3.5 py-2 text-lg font-bold font-heading rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                className="flex-1 min-w-[100px] px-3.5 py-2 text-lg font-bold font-heading rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
                 required
               />
               <div className="flex items-center gap-1">
@@ -190,7 +190,7 @@ export function WasteEntryModal({
                     key={n}
                     type="button"
                     onClick={() => setQuantity((prev) => prev + n)}
-                    className="px-2.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-300 hover:border-cyan-500 hover:text-cyan-600 transition-colors cursor-pointer"
+                    className="px-2.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-cyan-500 hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors cursor-pointer"
                   >
                     +{n}
                   </button>
@@ -201,7 +201,7 @@ export function WasteEntryModal({
 
           {/* 4. Codigo da Bobina */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">
               Etiqueta / Código da Bobina (Opcional)
             </label>
             <input
@@ -210,13 +210,13 @@ export function WasteEntryModal({
               onChange={(e) => setBobinaNumero(e.target.value)}
               placeholder="Ex: BOB-99214 ou lote..."
               maxLength={80}
-              className="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 font-mono"
+              className="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 font-mono"
             />
           </div>
 
           {/* 5. Observacoes */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">
               Observações (Opcional)
             </label>
             <input
@@ -225,7 +225,7 @@ export function WasteEntryModal({
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Ex: Quebra de urdume, desgaste da faca, lote..."
               maxLength={500}
-              className="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              className="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
             />
           </div>
 

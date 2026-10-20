@@ -58,7 +58,7 @@ export function AnalyticsCharts({ records, machines }: AnalyticsChartsProps) {
               <Cpu className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
               <span>Desempenho por Máquina (3 Postos)</span>
             </h3>
-            <span className="text-xs text-slate-500 font-medium">
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
               Total: {records.reduce((s, r) => s + r.quantity, 0)} peças
             </span>
           </div>
@@ -71,8 +71,8 @@ export function AnalyticsCharts({ records, machines }: AnalyticsChartsProps) {
                     {m.name} ({m.code})
                   </span>
                   <div className="flex items-center gap-2">
-                    <span className="text-slate-500 text-[11px]">{m.count} logs</span>
-                    <span className="font-bold font-heading text-slate-900 dark:text-slate-100">
+                    <span className="text-slate-500 dark:text-slate-400 text-[11px]">{m.count} logs</span>
+                    <span className="font-bold font-heading text-slate-900 dark:text-white">
                       {m.quantity} peças ({m.percentage}%)
                     </span>
                   </div>
@@ -97,7 +97,7 @@ export function AnalyticsCharts({ records, machines }: AnalyticsChartsProps) {
               <Layers className="w-4 h-4 text-violet-600 dark:text-violet-400" />
               <span>Incidência por Categoria de Defeito</span>
             </h3>
-            <span className="text-xs text-slate-500 font-medium">3 Categorias</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">3 Categorias</span>
           </div>
 
           <div className="space-y-4">
@@ -114,10 +114,10 @@ export function AnalyticsCharts({ records, machines }: AnalyticsChartsProps) {
                 <div key={w.id} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                      <Icon className="w-3.5 h-3.5 text-slate-500" />
+                      <Icon className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                       {w.label}
                     </span>
-                    <span className="font-bold font-heading text-slate-900 dark:text-slate-100">
+                    <span className="font-bold font-heading text-slate-900 dark:text-white">
                       {w.quantity} peças ({w.percentage}%)
                     </span>
                   </div>

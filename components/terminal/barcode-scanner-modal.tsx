@@ -106,7 +106,7 @@ export function BarcodeScannerModal({
               <h2 className="font-heading font-bold text-base sm:text-lg text-slate-900 dark:text-slate-100">
                 Leitor de Etiqueta da Bobina
               </h2>
-              <p className="text-[11px] text-slate-500">Aponte a câmera ou use o leitor de código de barras</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Aponte a câmera ou use o leitor de código de barras</p>
             </div>
           </div>
           <button
@@ -122,8 +122,8 @@ export function BarcodeScannerModal({
         <div className="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 min-h-[220px] flex items-center justify-center">
           <div id={scannerContainerId} className="w-full h-full" />
           {cameraError && (
-            <div className="absolute inset-0 p-4 flex flex-col items-center justify-center text-center bg-slate-900/90 text-slate-300 gap-2">
-              <AlertCircle className="w-8 h-8 text-amber-500" />
+            <div className="absolute inset-0 p-4 flex flex-col items-center justify-center text-center bg-slate-900/90 text-slate-200 gap-2">
+              <AlertCircle className="w-8 h-8 text-amber-400" />
               <p className="text-xs">{cameraError}</p>
             </div>
           )}
@@ -131,7 +131,7 @@ export function BarcodeScannerModal({
 
         {/* Entrada Manual ou Leitor USB / Bluetooth */}
         <form onSubmit={handleManualSubmit} className="space-y-2 pt-1">
-          <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+          <label className="text-xs font-semibold text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
             <QrCode className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
             <span>Código da Bobina (Bip ou Digitação)</span>
           </label>
@@ -142,7 +142,7 @@ export function BarcodeScannerModal({
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
               placeholder="Ex: BOB-99214 ou bipar aqui..."
-              className="flex-1 px-4 py-3 text-sm font-mono font-bold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              className="flex-1 px-4 py-3 text-sm font-mono font-bold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
             />
             <button
               type="submit"

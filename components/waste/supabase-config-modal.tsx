@@ -73,10 +73,10 @@ ON CONFLICT (id) DO NOTHING;`;
           </button>
         </div>
 
-        <div className="text-xs space-y-3 text-slate-600 dark:text-slate-300">
+        <div className="text-xs space-y-3 text-slate-600 dark:text-slate-200">
           <p>
             Status Atual:{" "}
-            <strong className={isCloudConnected ? "text-emerald-500" : "text-amber-500"}>
+            <strong className={isCloudConnected ? "text-emerald-500" : "text-amber-500 dark:text-amber-400"}>
               {isCloudConnected
                 ? "Conectado ao Supabase Cloud"
                 : "Operando em Modo Local / Armazenamento Seguro no Navegador"}
@@ -84,32 +84,32 @@ ON CONFLICT (id) DO NOTHING;`;
           </p>
           <p>
             Assim que seu projeto for criado na organização F1, adicione as variáveis no arquivo{" "}
-            <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[11px]">
+            <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono text-[11px] border border-slate-200 dark:border-slate-700">
               .env.local
             </code>
             :
           </p>
 
-          <pre className="p-3 rounded-xl bg-slate-900 text-slate-200 font-mono text-[11px] overflow-x-auto">
+          <pre className="p-3 rounded-xl bg-slate-950 text-slate-100 border border-slate-800 font-mono text-[11px] overflow-x-auto">
             SUPABASE_URL=https://seu-projeto.supabase.co{"\n"}
             SUPABASE_ANON_KEY=sua-chave-anon-aqui
           </pre>
 
           <div className="flex items-center justify-between pt-2">
-            <span className="font-semibold text-slate-700 dark:text-slate-200">
+            <span className="font-semibold text-slate-700 dark:text-slate-100">
               Script SQL de Inicialização das Tabelas:
             </span>
             <button
               type="button"
               onClick={copySql}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border border-cyan-500/40 text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500/10 cursor-pointer"
+              className="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border border-cyan-500/40 text-cyan-600 dark:text-cyan-300 hover:bg-cyan-500/10 cursor-pointer"
             >
               {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? "Copiado!" : "Copiar SQL"}</span>
             </button>
           </div>
 
-          <pre className="p-3 rounded-xl bg-slate-900/90 text-slate-300 font-mono text-[10px] max-h-48 overflow-y-auto">
+          <pre className="p-3 rounded-xl bg-slate-950 text-slate-200 border border-slate-800 font-mono text-[10px] max-h-48 overflow-y-auto">
             {sqlCode}
           </pre>
         </div>

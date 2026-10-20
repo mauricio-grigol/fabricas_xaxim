@@ -51,37 +51,37 @@ export function ParetoAnalysis({ records, machines }: ParetoAnalysisProps) {
               <Target className="w-4 h-4 text-rose-600 dark:text-rose-400" />
               <span>Priorização Estratégica (Curva de Pareto)</span>
             </h3>
-            <p className="text-xs text-slate-500">Focos prioritários de intervenção corretiva</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Focos prioritários de intervenção corretiva</p>
           </div>
-          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20">
+          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/10 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/20 dark:border-rose-500/40">
             Regra 80/20
           </span>
         </div>
 
         {topDriver ? (
           <div className="space-y-3">
-            <div className="p-3 rounded-xl border border-rose-500/20 bg-rose-500/5 flex items-start gap-2.5">
+            <div className="p-3 rounded-xl border border-rose-500/25 dark:border-rose-500/40 bg-rose-500/5 dark:bg-rose-500/15 flex items-start gap-2.5">
               <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-              <div className="text-xs text-slate-700 dark:text-slate-300">
-                O maior ofensor fabril atual é <strong>{topDriver.wasteLabel}</strong> na{" "}
-                <strong>{topDriver.machineName}</strong>, responsável por <strong>{topDriver.share}%</strong> das perdas totais apontadas.
+              <div className="text-xs text-slate-700 dark:text-slate-200">
+                O maior ofensor fabril atual é <strong className="text-slate-900 dark:text-white">{topDriver.wasteLabel}</strong> na{" "}
+                <strong className="text-slate-900 dark:text-white">{topDriver.machineName}</strong>, responsável por <strong className="text-rose-600 dark:text-rose-300">{topDriver.share}%</strong> das perdas totais apontadas.
               </div>
             </div>
 
             <div className="space-y-2 pt-1">
               {paretoItems.map((item, idx) => (
-                <div key={idx} className="flex items-center justify-between text-xs py-1 border-b border-slate-100 dark:border-slate-800/50">
+                <div key={idx} className="flex items-center justify-between text-xs py-1 border-b border-slate-100 dark:border-slate-800">
                   <div className="flex items-center gap-2">
-                    <span className="w-4 h-4 rounded-full bg-slate-200 dark:bg-slate-800 text-[10px] font-bold flex items-center justify-center text-slate-600 dark:text-slate-400">
+                    <span className="w-4 h-4 rounded-full bg-slate-200 dark:bg-slate-800 text-[10px] font-bold flex items-center justify-center text-slate-700 dark:text-slate-200">
                       {idx + 1}
                     </span>
-                    <span className="font-medium text-slate-800 dark:text-slate-200">
+                    <span className="font-semibold text-slate-800 dark:text-slate-100">
                       {item.machineName} • {item.wasteLabel}
                     </span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="font-bold text-slate-900 dark:text-slate-100">{item.quantity} pçs</span>
-                    <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 w-12 text-right">
+                    <span className="font-bold text-slate-900 dark:text-white">{item.quantity} pçs</span>
+                    <span className="text-[11px] font-bold text-rose-600 dark:text-rose-300 w-12 text-right">
                       {item.share}% ({item.cumShare}%)
                     </span>
                   </div>
@@ -90,11 +90,11 @@ export function ParetoAnalysis({ records, machines }: ParetoAnalysisProps) {
             </div>
           </div>
         ) : (
-          <div className="py-8 text-center text-xs text-slate-500">Sem dados suficientes para cálculo de Pareto.</div>
+          <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">Sem dados suficientes para cálculo de Pareto.</div>
         )}
       </div>
 
-      <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800/80 text-[11px] text-slate-500 flex justify-between">
+      <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex justify-between">
         <span>Valores entre parênteses indicam a concentração acumulada</span>
       </div>
     </div>

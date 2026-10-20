@@ -19,7 +19,7 @@ export function AppHeader({
   onOpenPowerBiModal,
 }: AppHeaderProps) {
   return (
-    <header className="glass-panel sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 backdrop-blur-xl">
+    <header className="glass-panel sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-700/80 backdrop-blur-xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
         {/* Logo e Titulo */}
         <div className="flex items-center gap-3">
@@ -28,15 +28,15 @@ export function AppHeader({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="font-heading font-extrabold text-base sm:text-lg tracking-tight text-slate-900 dark:text-slate-50">
+              <h1 className="font-heading font-extrabold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">
                 ResíduoBag <span className="text-cyan-600 dark:text-cyan-400">F1</span>
               </h1>
-              <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20">
+              <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
                 <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 animate-pulse" />
                 Tempo Real
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden md:block">
+            <p className="text-[11px] text-slate-500 dark:text-slate-300 hidden md:block">
               Tecelagem • Corte • Emenda
             </p>
           </div>
@@ -47,7 +47,7 @@ export function AppHeader({
           {/* Link para o Terminal Tablet */}
           <Link
             href="/terminal"
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-cyan-500/30 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-cyan-500/30 dark:border-cyan-500/50 bg-cyan-500/10 dark:bg-cyan-500/20 text-cyan-800 dark:text-cyan-200 hover:bg-cyan-500/20 transition-all cursor-pointer"
             title="Abrir Terminal de Lançamento para Tablet"
           >
             <Tablet className="w-4 h-4" />
@@ -58,7 +58,7 @@ export function AppHeader({
           <button
             type="button"
             onClick={onOpenPowerBiModal}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-amber-500/30 dark:border-amber-500/50 bg-amber-500/10 dark:bg-amber-500/20 text-amber-800 dark:text-amber-200 hover:bg-amber-500/20 transition-all cursor-pointer"
             title="Conectar ao Power BI"
           >
             <BarChart3 className="w-4 h-4" />
@@ -79,7 +79,7 @@ export function AppHeader({
           <button
             type="button"
             onClick={onOpenConfig}
-            className="hidden lg:flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-medium bg-white/60 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 hover:border-cyan-500 text-slate-700 dark:text-slate-300 cursor-pointer"
+            className="hidden lg:flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-medium bg-white/60 dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-cyan-500 text-slate-700 dark:text-slate-200 cursor-pointer"
             title="Configurações e Conexão Supabase"
           >
             <Database className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />

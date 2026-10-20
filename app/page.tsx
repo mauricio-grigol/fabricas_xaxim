@@ -88,13 +88,13 @@ export default function DashboardPage() {
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6 flex-1">
         {/* Barra de Filtro Global de Bobina */}
         <section className="glow-card p-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
             <QrCode className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
             <span>Filtro Geral por Bobina:</span>
             <select
               value={selectedBobina}
               onChange={(e) => setSelectedBobina(e.target.value)}
-              className="text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-mono font-bold"
+              className="text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-mono font-bold focus:outline-none focus:ring-1 focus:ring-cyan-500"
             >
               <option value="all">Todas as Bobinas ({records.length} apontamentos)</option>
               {distinctBobinas.map((b) => (
@@ -109,7 +109,7 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setSelectedBobina("all")}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-500/10 text-rose-600 border border-rose-500/20 hover:bg-rose-500/20 cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300 border border-rose-500/20 dark:border-rose-500/40 hover:bg-rose-500/20 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
               <span>Limpar Filtro ({selectedBobina})</span>

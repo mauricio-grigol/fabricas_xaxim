@@ -13,6 +13,7 @@ export interface WasteRecord {
   machineId: string;
   wasteType: WasteType;
   quantity: number;
+  bobinaNumero?: string | null;
   notes?: string | null;
   loggedAt: string;
   createdAt: string;

@@ -8,6 +8,11 @@ export const wasteRecordSchema = z.object({
     .int("A quantidade de peças deve ser um número inteiro")
     .positive("A quantidade deve ser maior que zero")
     .max(10000, "Limite máximo de 10.000 peças por lançamento"),
+  bobinaNumero: z
+    .string()
+    .max(80, "Código da bobina não pode exceder 80 caracteres")
+    .optional()
+    .nullable(),
   notes: z
     .string()
     .max(500, "Observações não podem exceder 500 caracteres")
@@ -20,6 +25,7 @@ export type WasteRecordInput = {
   machineId: string;
   wasteType: "falha_tecelagem" | "falha_corte" | "emenda";
   quantity: number;
+  bobinaNumero?: string | null;
   notes?: string | null;
   loggedAt?: string;
 };

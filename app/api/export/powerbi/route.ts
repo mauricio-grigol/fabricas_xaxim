@@ -47,6 +47,7 @@ export async function GET(request: NextRequest) {
       tipo_residuo: r.wasteType,
       tipo_residuo_rotulo: wasteMeta?.label || r.wasteType,
       quantidade_pecas: r.quantity,
+      bobina_numero: r.bobinaNumero || "",
       observacoes: r.notes || "",
     };
   });
@@ -68,6 +69,7 @@ export async function GET(request: NextRequest) {
       "TipoResiduo",
       "TipoResiduoRotulo",
       "QuantidadePecas",
+      "BobinaNumero",
       "Observacoes",
     ];
 
@@ -89,6 +91,7 @@ export async function GET(request: NextRequest) {
         item.tipo_residuo,
         `"${item.tipo_residuo_rotulo}"`,
         item.quantidade_pecas,
+        `"${item.bobina_numero}"`,
         `"${(item.observacoes || "").replace(/"/g, '""')}"`,
       ];
       csvRows.push(row.join(";"));

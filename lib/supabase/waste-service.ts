@@ -1,4 +1,4 @@
-import { WasteRecord } from "@/types/waste";
+import { WasteRecord, WasteType } from "@/types/waste";
 import { getSupabaseClient, isSupabaseConfigured } from "./client";
 import { WasteRecordInput } from "../validation/waste";
 
@@ -10,6 +10,7 @@ const SEED_RECORDS: WasteRecord[] = [
     machineId: "m1",
     wasteType: "falha_tecelagem",
     quantity: 12,
+    bobinaNumero: "BOB-2026-101",
     notes: "Fio rompido no tear 04",
     loggedAt: new Date(Date.now() - 3600000 * 2).toISOString(),
     createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
@@ -19,6 +20,7 @@ const SEED_RECORDS: WasteRecord[] = [
     machineId: "m2",
     wasteType: "falha_corte",
     quantity: 8,
+    bobinaNumero: "BOB-2026-102",
     notes: "Rebarba na guilhotina",
     loggedAt: new Date(Date.now() - 3600000 * 5).toISOString(),
     createdAt: new Date(Date.now() - 3600000 * 5).toISOString(),
@@ -28,18 +30,10 @@ const SEED_RECORDS: WasteRecord[] = [
     machineId: "m3",
     wasteType: "emenda",
     quantity: 15,
+    bobinaNumero: "BOB-2026-103",
     notes: "Troca de bobina de polipropileno",
     loggedAt: new Date(Date.now() - 3600000 * 20).toISOString(),
     createdAt: new Date(Date.now() - 3600000 * 20).toISOString(),
-  },
-  {
-    id: "rec-4",
-    machineId: "m1",
-    wasteType: "falha_corte",
-    quantity: 6,
-    notes: "Desalinhamento na dobra",
-    loggedAt: new Date(Date.now() - 86400000 * 2).toISOString(),
-    createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
   },
 ];
 
@@ -75,7 +69,7 @@ export async function fetchWasteRecords(): Promise<WasteRecord[]> {
     .order("logged_at", { ascending: false });
 
   if (error || !data) {
-    console.warn("Supabase fetch failed, using local storage fallback", error);
+    console.warn("Supabase fetch fallback to local", error);
     return getLocalRecords();
   }
 
@@ -84,6 +78,7 @@ export async function fetchWasteRecords(): Promise<WasteRecord[]> {
     machineId: row.machine_id,
     wasteType: row.waste_type,
     quantity: row.quantity,
+    bobinaNumero: row.bobina_numero ?? null,
     notes: row.notes,
     loggedAt: row.logged_at,
     createdAt: row.created_at,
@@ -102,13 +97,13 @@ export async function createWasteRecord(
       machineId: input.machineId,
       wasteType: input.wasteType,
       quantity: input.quantity,
+      bobinaNumero: input.bobinaNumero ?? null,
       notes: input.notes ?? null,
       loggedAt: timestamp,
       createdAt: new Date().toISOString(),
     };
     const current = getLocalRecords();
-    const updated = [newRecord, ...current];
-    saveLocalRecords(updated);
+    saveLocalRecords([newRecord, ...current]);
     return newRecord;
   }
 
@@ -119,6 +114,7 @@ export async function createWasteRecord(
         machine_id: input.machineId,
         waste_type: input.wasteType,
         quantity: input.quantity,
+        bobina_numero: input.bobinaNumero ?? null,
         notes: input.notes ?? null,
         logged_at: timestamp,
       },
@@ -135,10 +131,70 @@ export async function createWasteRecord(
     machineId: data.machine_id,
     wasteType: data.waste_type,
     quantity: data.quantity,
+    bobinaNumero: data.bobina_numero,
     notes: data.notes,
     loggedAt: data.logged_at,
     createdAt: data.created_at,
   };
+}
+
+export async function decrementLastWasteRecord(
+  machineId: string,
+  wasteType: WasteType,
+  bobinaNumero?: string | null
+): Promise<boolean> {
+  const client = getSupabaseClient();
+
+  if (!isSupabaseConfigured() || !client) {
+    const records = getLocalRecords();
+    const idx = records.findIndex((r) => {
+      const matchMachine = r.machineId === machineId;
+      const matchType = r.wasteType === wasteType;
+      const matchBobina = bobinaNumero ? r.bobinaNumero === bobinaNumero : true;
+      return matchMachine && matchType && matchBobina;
+    });
+
+    if (idx === -1) return false;
+
+    if (records[idx].quantity > 1) {
+      records[idx].quantity -= 1;
+    } else {
+      records.splice(idx, 1);
+    }
+    saveLocalRecords([...records]);
+    return true;
+  }
+
+  // No Supabase: buscar o registro mais recente correspondente
+  let query = client
+    .from("waste_records")
+    .select("*")
+    .eq("machine_id", machineId)
+    .eq("waste_type", wasteType)
+    .order("logged_at", { ascending: false })
+    .limit(1);
+
+  if (bobinaNumero) {
+    query = query.eq("bobina_numero", bobinaNumero);
+  }
+
+  const { data, error } = await query;
+  if (error || !data || data.length === 0) return false;
+
+  const target = data[0];
+  if (target.quantity > 1) {
+    const { error: updErr } = await client
+      .from("waste_records")
+      .update({ quantity: target.quantity - 1 })
+      .eq("id", target.id);
+    return !updErr;
+  } else {
+    const { error: delErr } = await client
+      .from("waste_records")
+      .delete()
+      .eq("id", target.id);
+    return !delErr;
+  }
 }
 
 export async function deleteWasteRecord(id: string): Promise<boolean> {

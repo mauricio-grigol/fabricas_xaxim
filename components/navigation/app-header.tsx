@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { Activity, Database, Plus, BarChart3 } from "lucide-react";
+import Link from "next/link";
+import { Activity, Database, Plus, BarChart3, Tablet } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 interface AppHeaderProps {
@@ -43,6 +44,16 @@ export function AppHeader({
 
         {/* Botoes de Acao Principais */}
         <div className="flex items-center gap-2">
+          {/* Link para o Terminal Tablet */}
+          <Link
+            href="/terminal"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-cyan-500/30 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 transition-all cursor-pointer"
+            title="Abrir Terminal de Lançamento para Tablet"
+          >
+            <Tablet className="w-4 h-4" />
+            <span className="hidden sm:inline">Modo Tablet</span>
+          </Link>
+
           {/* Botao Power BI */}
           <button
             type="button"

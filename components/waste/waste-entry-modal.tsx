@@ -15,6 +15,7 @@ interface WasteEntryModalProps {
     machineId: string;
     wasteType: WasteType;
     quantity: number;
+    bobinaNumero?: string;
     notes?: string;
   }) => Promise<void>;
 }
@@ -29,6 +30,7 @@ export function WasteEntryModal({
   const [selectedMachineId, setSelectedMachineId] = useState(initialMachineId);
   const [wasteType, setWasteType] = useState<WasteType>("falha_tecelagem");
   const [quantity, setQuantity] = useState<number>(1);
+  const [bobinaNumero, setBobinaNumero] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -50,6 +52,7 @@ export function WasteEntryModal({
       machineId: selectedMachineId,
       wasteType,
       quantity,
+      bobinaNumero: bobinaNumero.trim() || undefined,
       notes: notes.trim() || undefined,
     });
 
@@ -64,6 +67,7 @@ export function WasteEntryModal({
         machineId: selectedMachineId,
         wasteType,
         quantity,
+        bobinaNumero: bobinaNumero.trim() || undefined,
         notes: notes.trim() || undefined,
       });
       setQuantity(1);
@@ -195,7 +199,22 @@ export function WasteEntryModal({
             </div>
           </div>
 
-          {/* 4. Observacoes */}
+          {/* 4. Codigo da Bobina */}
+          <div className="space-y-1">
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              Etiqueta / Código da Bobina (Opcional)
+            </label>
+            <input
+              type="text"
+              value={bobinaNumero}
+              onChange={(e) => setBobinaNumero(e.target.value)}
+              placeholder="Ex: BOB-99214 ou lote..."
+              maxLength={80}
+              className="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 font-mono"
+            />
+          </div>
+
+          {/* 5. Observacoes */}
           <div className="space-y-1">
             <label className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
               Observações (Opcional)

@@ -52,6 +52,7 @@ export default function DashboardPage() {
     machineId: string;
     wasteType: WasteType;
     quantity: number;
+    bobinaNumero?: string;
     notes?: string;
   }) => {
     const created = await createWasteRecord(data);

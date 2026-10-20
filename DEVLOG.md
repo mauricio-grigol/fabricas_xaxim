@@ -40,19 +40,19 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **5.0 h** *(3.5h setup + 1.5h modal & Power BI)* |
+| **Total de Horas Trabalhadas** | **6.5 h** *(3.5h setup + 1.5h BI + 1.5h Terminal Tablet)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 750,00** |
-| **Última Sessão Contabilizada** | 2026-10-19 (+1.5 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 975,00** |
+| **Última Sessão Contabilizada** | 2026-10-20 (+1.5 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
 | :--- | :--- | :--- | :--- |
-| **Arquitetura & Setup Inicial** (`start`) | 1.0 h | 20% | R$ 150,00 |
-| **Design, UI & UX Writing** (`designer` + `copywriter`) | 1.8 h | 36% | R$ 270,00 |
-| **Engenharia de Software Lean** (`cleancod`) | 1.2 h | 24% | R$ 180,00 |
-| **Segurança & Supabase RLS** (`security-expert`) | 0.5 h | 10% | R$ 75,00 |
-| **Compliance Jurídico & DEVLOG** (`legal-counsel` + `chronicler`) | 0.5 h | 10% | R$ 75,00 |
+| **Arquitetura & Setup Inicial** (`start`) | 1.0 h | 15% | R$ 150,00 |
+| **Design, UI & UX Writing** (`designer` + `copywriter`) | 2.5 h | 38% | R$ 375,00 |
+| **Engenharia de Software Lean** (`cleancod`) | 1.8 h | 28% | R$ 270,00 |
+| **Segurança & Supabase RLS** (`security-expert`) | 0.6 h | 9% | R$ 90,00 |
+| **Compliance Jurídico & DEVLOG** (`legal-counsel` + `chronicler`) | 0.6 h | 10% | R$ 90,00 |
 
 ---
 
@@ -99,3 +99,14 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
   - Atualização do cliente Supabase (`lib/supabase/client.ts`) para aceitar tanto `SUPABASE_URL` e `SUPABASE_ANON_KEY` quanto as versões legadas com fallback automático.
   - Atualização de `.env.example`, `.env.local` e do modal de instruções.
   - Build validado com sucesso sem avisos.
+
+### Entrada #004 — Terminal Operacional Gamificado para Tablet e Leitor de Bobinas
+- **Demanda do Usuário:**
+  > *"vamos ter que modificar um pouco o projeto, a parte de novo cadastro terá que ser em um link proprio e meio gamificado botões grandes pra o operador visualizar no tablet, deixar a maquina selecionada e ter os 3 defeitos cada um de uma cor com função de adição, ou seja a cada clique acrescenta +1 e também um meio pra diminuir se ele aperte errado, também precisamos pensar num meio de ler a etiqueta de uma bobina lembrando que eles terão um tablet pra trabalhar"*
+- **Decisões Técnicas:**
+  - **Rota Autônoma `/terminal`:** Interface imersiva de alta visibilidade e touch targets gigantes para tablets de chão de fábrica.
+  - **Leitor de Bobina por Câmera e Scanner Óptico:** Componente `BarcodeScannerModal` com `html5-qrcode` para leitura via câmera do tablet e suporte nativo a leitores USB/Bluetooth.
+  - **Seleção e Persistência de Máquina:** Máquina do tablet fixada e memorizada no `localStorage`.
+  - **Cards Estilo Calculadora Industrial com Somatório:** `CalculatorCounterCard` com visor numérico gigante e botões táteis grandes `+` (+1 peça) e `-` (-1 peça com estorno no banco). Cores distintas: Tecelagem (Rose), Corte (Amber) e Emenda (Cyan).
+  - **Vínculo com Power BI:** Campo `bobina_numero` adicionado a `waste_records`, `vw_powerbi_waste_records` e no endpoint de exportação `/api/export/powerbi`.
+  - **Compilação e Tipagem:** Código validado com zero erros de typecheck e build Next.js 100% estático/dinâmico.

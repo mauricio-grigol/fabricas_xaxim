@@ -128,6 +128,7 @@ export function WasteHistoryTable({
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 uppercase tracking-wider font-semibold">
                 <th className="py-2.5 px-3">Horário</th>
                 <th className="py-2.5 px-3">Máquina</th>
+                <th className="py-2.5 px-3">Bobina</th>
                 <th className="py-2.5 px-3">Tipo de Resíduo</th>
                 <th className="py-2.5 px-3 text-right">Qtd</th>
                 <th className="py-2.5 px-3">Observações</th>
@@ -142,6 +143,9 @@ export function WasteHistoryTable({
                   </td>
                   <td className="py-2.5 px-3 font-semibold text-slate-800 dark:text-slate-200">
                     {getMachineName(item.machineId)}
+                  </td>
+                  <td className="py-2.5 px-3 font-mono text-[11px] text-slate-500">
+                    {item.bobinaNumero || "-"}
                   </td>
                   <td className="py-2.5 px-3">
                     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">

@@ -40,18 +40,18 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **8.8 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light Exclusivo)* |
+| **Total de Horas Trabalhadas** | **9.2 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Ciclo Bobina)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 1.320,00** |
-| **Última Sessão Contabilizada** | 2026-10-20 (+0.3 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 1.380,00** |
+| **Última Sessão Contabilizada** | 2026-10-20 (+0.4 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
 | :--- | :--- | :--- | :--- |
 | **Arquitetura & Setup Inicial** (`start`) | 1.0 h | 11% | R$ 150,00 |
-| **Design, UI & UX Writing** (`designer` + `copywriter`) | 3.9 h | 44% | R$ 585,00 |
-| **Engenharia de Software Lean** (`cleancod`) | 2.6 h | 30% | R$ 390,00 |
-| **Segurança & Supabase RLS** (`security-expert`) | 0.6 h | 7% | R$ 90,00 |
+| **Design, UI & UX Writing** (`designer` + `copywriter`) | 4.0 h | 43% | R$ 600,00 |
+| **Engenharia de Software Lean** (`cleancod`) | 2.9 h | 32% | R$ 435,00 |
+| **Segurança & Supabase RLS** (`security-expert`) | 0.6 h | 6% | R$ 90,00 |
 | **Compliance Jurídico & DEVLOG** (`legal-counsel` + `chronicler`) | 0.7 h | 8% | R$ 105,00 |
 
 ---
@@ -169,3 +169,22 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
     - Cards com fundo branco puro (`#ffffff`), contorno sutil (`#e2e8f0`) e sombras discretas anti-fadiga.
     - Visores gigantes do terminal tablet estilizados com fundos suaves correspondentes a cada falha (Rose, Amber, Cyan) e números pretos profundos em fonte mono para visibilidade à distância.
   - **Validação de Build:** `npm run build` finalizado com sucesso com páginas estáticas/dinâmicas 100% otimizadas.
+
+### Entrada #009 — Ciclo de Vida da Bobina: Zeramento Imediato e Suporte a Nova Bobina
+- **Demanda do Usuário:**
+  > *"temos que ajustar a logica pra quando terminar os apontamentos de uma bobina no momento que inserir uma nova bobina sejá por camera ou manual enfim, já zere a contagem e comece da nova bobina"*
+- **Decisões Técnicas:**
+  - **Correção Crítica no Carregamento de Apontamentos (`loadSessionCounts`):**
+    - Identificado que quando `bobina` estava vazia, a consulta anterior trazia o somatório de todas as bobinas históricas da máquina.
+    - Corrigido para garantir que sem bobina ativa selecionada, ou ao iniciar uma bobina sem lançamentos, os contadores são **estritamente zerados (`0`)**.
+  - **Zeramento Instantâneo na Inserção de Nova Bobina (`handleScanSuccess`):**
+    - No instante em que um novo código é lido pela câmera, digitado manualmente no modal ou lido via leitor de código de barras USB/Bluetooth, o estado `counts` é imediatamente zerado (`{ falha_tecelagem: 0, falha_corte: 0, emenda: 0 }`).
+    - A nova bobina é registrada no `localStorage` e a tela passa a acumular apenas os defeitos da bobina recém-inserida.
+  - **Botão Tátil "Nova Bobina" & Finalização de Ciclo:**
+    - Substituído o ícone pequeno de troca por um botão explícito e ergonômico no cabeçalho do tablet: "Nova Bobina".
+    - Ao clicar em "Nova Bobina", os contadores da tela zeram de imediato e o modal de leitura óptica abre com o campo limpo e pré-focado.
+  - **Ouvinte Global para Leitores de Código de Barras Físicos:**
+    - Adicionado listener de teclado (`keydown`) global na tela do tablet para capturar bips de leitores USB/Bluetooth mesmo com o modal fechado, permitindo troca de bobina com um simples gatilho do leitor.
+  - **Feedback Visual na Interface:**
+    - Inserido toast flutuante no topo do tablet confirmando o início do novo ciclo: *"Nova bobina iniciada: BOB-XXXX • Contagem zerada"*.
+  - **Validação de Build:** `npx tsc --noEmit` e `npm run build` aprovados com zero erros.

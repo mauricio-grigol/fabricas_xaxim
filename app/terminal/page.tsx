@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { ArrowLeft, QrCode, ShieldAlert, Scissors, Layers, RefreshCw } from "lucide-react";
+import { ArrowLeft, QrCode, ShieldAlert, Scissors, Layers, RefreshCw, Check } from "lucide-react";
 import { BarcodeScannerModal } from "@/components/terminal/barcode-scanner-modal";
 import { CalculatorCounterCard } from "@/components/terminal/calculator-counter-card";
 import { DEFAULT_MACHINES, WasteType } from "@/types/waste";
@@ -16,6 +16,7 @@ export default function TabletTerminalPage() {
   const [selectedMachineId, setSelectedMachineId] = useState<string>("m1");
   const [activeBobina, setActiveBobina] = useState<string>("");
   const [isScannerOpen, setIsScannerOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [counts, setCounts] = useState<Record<WasteType, number>>({
     falha_tecelagem: 0,
     falha_corte: 0,
@@ -23,12 +24,23 @@ export default function TabletTerminalPage() {
   });
 
   const loadSessionCounts = useCallback(async (machineId: string, bobina: string) => {
+    // Se não há bobina ativa selecionada, a contagem da sessão é estritamente 0
+    if (!bobina || !bobina.trim()) {
+      setCounts({
+        falha_tecelagem: 0,
+        falha_corte: 0,
+        emenda: 0,
+      });
+      return;
+    }
+
     const all = await fetchWasteRecords();
-    const filtered = all.filter((r) => {
-      const matchMachine = r.machineId === machineId;
-      const matchBobina = bobina ? r.bobinaNumero === bobina : true;
-      return matchMachine && matchBobina;
-    });
+    const cleanBobina = bobina.trim().toLowerCase();
+    const filtered = all.filter(
+      (r) =>
+        r.machineId === machineId &&
+        r.bobinaNumero?.trim().toLowerCase() === cleanBobina
+    );
 
     const newCounts: Record<WasteType, number> = {
       falha_tecelagem: 0,
@@ -54,16 +66,76 @@ export default function TabletTerminalPage() {
   const handleSelectMachine = (id: string) => {
     setSelectedMachineId(id);
     localStorage.setItem(STORAGE_MACHINE_KEY, id);
-    loadSessionCounts(id, activeBobina);
+    if (activeBobina) {
+      setCounts({ falha_tecelagem: 0, falha_corte: 0, emenda: 0 });
+      loadSessionCounts(id, activeBobina);
+    }
   };
 
-  const handleScanSuccess = (code: string) => {
-    setActiveBobina(code);
-    localStorage.setItem(STORAGE_BOBINA_KEY, code);
-    loadSessionCounts(selectedMachineId, code);
-  };
+  const handleScanSuccess = useCallback((code: string) => {
+    const cleanCode = code.trim();
+    if (!cleanCode) return;
+
+    // 1. Zera imediatamente os contadores visuais da tela para a nova bobina
+    setCounts({
+      falha_tecelagem: 0,
+      falha_corte: 0,
+      emenda: 0,
+    });
+    // 2. Define e persiste a nova bobina
+    setActiveBobina(cleanCode);
+    localStorage.setItem(STORAGE_BOBINA_KEY, cleanCode);
+
+    // 3. Carrega registros caso esta mesma bobina específica já tenha tido apontamento prévio
+    loadSessionCounts(selectedMachineId, cleanCode);
+
+    // 4. Feedback visual temporário de contagem zerada e nova bobina iniciada
+    setToastMessage(`Nova bobina iniciada: ${cleanCode} • Contagem zerada`);
+    setTimeout(() => setToastMessage(null), 3500);
+  }, [loadSessionCounts, selectedMachineId]);
+
+  // Listener para leitores de código de barras USB/Bluetooth direto na tela
+  useEffect(() => {
+    let buffer = "";
+    let lastKeyTime = Date.now();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement
+      ) {
+        return;
+      }
+
+      const currentTime = Date.now();
+      if (currentTime - lastKeyTime > 120) {
+        buffer = "";
+      }
+      lastKeyTime = currentTime;
+
+      if (e.key === "Enter") {
+        if (buffer.trim().length >= 3) {
+          handleScanSuccess(buffer.trim());
+          buffer = "";
+        }
+      } else if (e.key.length === 1) {
+        buffer += e.key;
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [handleScanSuccess]);
 
   const handleClearBobina = () => {
+    // Zera contadores imediatamente ao concluir/trocar a bobina atual
+    setCounts({
+      falha_tecelagem: 0,
+      falha_corte: 0,
+      emenda: 0,
+    });
     setActiveBobina("");
     localStorage.removeItem(STORAGE_BOBINA_KEY);
     setIsScannerOpen(true);
@@ -130,28 +202,41 @@ export default function TabletTerminalPage() {
           })}
         </div>
 
-        {/* Direita: Bobina Ativa + Scanner + Total */}
+        {/* Direita: Bobina Ativa + Botao Nova Bobina + Total */}
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => setIsScannerOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-cyan-500/30 bg-cyan-50 hover:bg-cyan-100 text-cyan-800 transition-colors cursor-pointer"
-            title="Escanear ou alterar código de bobina"
-          >
-            <QrCode className="w-4 h-4 text-cyan-600" />
-            <span className="font-mono font-bold text-xs max-w-[120px] truncate">
-              {activeBobina ? activeBobina : "Bipar Bobina"}
-            </span>
-          </button>
+          {activeBobina ? (
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setIsScannerOpen(true)}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-cyan-500/30 bg-cyan-50 hover:bg-cyan-100 text-cyan-800 transition-colors cursor-pointer"
+                title="Alterar ou bipar código de bobina"
+              >
+                <QrCode className="w-4 h-4 text-cyan-600" />
+                <span className="font-mono font-bold text-xs max-w-[120px] truncate">
+                  {activeBobina}
+                </span>
+              </button>
 
-          {activeBobina && (
+              <button
+                type="button"
+                onClick={handleClearBobina}
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer text-xs font-semibold transition-colors shadow-sm"
+                title="Finalizar esta bobina e zerar contagem para a próxima"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span className="hidden md:inline">Nova Bobina</span>
+              </button>
+            </div>
+          ) : (
             <button
               type="button"
-              onClick={handleClearBobina}
-              className="p-1.5 rounded-xl border border-slate-200 text-slate-500 hover:text-rose-500 cursor-pointer text-xs"
-              title="Trocar de Bobina"
+              onClick={() => setIsScannerOpen(true)}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border-2 border-cyan-500 bg-cyan-50 hover:bg-cyan-100 text-cyan-800 font-bold transition-all cursor-pointer shadow-sm animate-pulse text-xs"
+              title="Bipar código da nova bobina para iniciar contagem"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
+              <QrCode className="w-4 h-4 text-cyan-600" />
+              <span>Bipar Nova Bobina</span>
             </button>
           )}
 
@@ -160,6 +245,14 @@ export default function TabletTerminalPage() {
           </div>
         </div>
       </header>
+
+      {/* Feedback Toast Flutuante de Bobina Iniciada */}
+      {toastMessage && (
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-xl bg-emerald-600 text-white font-heading font-bold text-xs shadow-xl flex items-center gap-2 animate-in fade-in slide-in-from-top-3 duration-200 pointer-events-none">
+          <Check className="w-4 h-4 stroke-[3]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
 
       {/* Os 3 Cards Gigantes de Falhas Ocupando 100% da Altura Restante (Sem Rolagem) */}
       <main className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-3.5 h-full">

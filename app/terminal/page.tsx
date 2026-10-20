@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { ArrowLeft, Cpu, QrCode, RefreshCw, CheckCircle2, ShieldAlert, Scissors, Layers } from "lucide-react";
+import { ArrowLeft, QrCode, ShieldAlert, Scissors, Layers, RefreshCw } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { BarcodeScannerModal } from "@/components/terminal/barcode-scanner-modal";
 import { CalculatorCounterCard } from "@/components/terminal/calculator-counter-card";
@@ -86,32 +86,31 @@ export default function TabletTerminalPage() {
     await decrementLastWasteRecord(selectedMachineId, wasteType, activeBobina || undefined);
   };
 
-  const selectedMachine = DEFAULT_MACHINES.find((m) => m.id === selectedMachineId) || DEFAULT_MACHINES[0];
   const totalBobina = counts.falha_tecelagem + counts.falha_corte + counts.emenda;
 
   return (
-    <div className="min-h-screen flex flex-col justify-between p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-5">
-      {/* 1. Barra Superior do Tablet */}
-      <header className="glow-card p-4 flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-start">
+    <div className="h-screen max-h-screen w-screen overflow-hidden flex flex-col p-2.5 sm:p-3.5 gap-2.5 sm:gap-3 select-none">
+      {/* Barra Unificada Superior Compacta (Header + Maquinas + Bobina) */}
+      <header className="glass-panel rounded-2xl px-3 sm:px-4 py-2 flex items-center justify-between gap-3 shrink-0 border border-slate-200/80 dark:border-slate-800/80">
+        {/* Esquerda: Retorno e Titulo */}
+        <div className="flex items-center gap-2 shrink-0">
           <Link
             href="/"
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-800 hover:border-cyan-500 text-slate-700 dark:text-slate-300 transition-colors"
+            className="p-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-800 hover:border-cyan-500 text-slate-700 dark:text-slate-300"
+            title="Voltar ao Dashboard"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">Dashboard</span>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="hidden sm:flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <h1 className="font-heading font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">
-              Terminal Tablet <span className="text-cyan-600 dark:text-cyan-400">F1</span>
-            </h1>
+            <span className="font-heading font-black text-sm text-slate-900 dark:text-white">
+              Terminal F1
+            </span>
           </div>
-          <ThemeToggle />
         </div>
 
-        {/* 2. Selecao da Maquina Fixada */}
-        <div className="flex items-center gap-2 w-full md:w-auto justify-center">
+        {/* Centro: Maquinas Fixadas com Memoria */}
+        <div className="flex items-center gap-1.5 shrink-0">
           {DEFAULT_MACHINES.map((m) => {
             const isSelected = m.id === selectedMachineId;
             return (
@@ -120,9 +119,9 @@ export default function TabletTerminalPage() {
                 type="button"
                 onClick={() => handleSelectMachine(m.id)}
                 className={cn(
-                  "flex-1 md:flex-none px-4 py-2.5 rounded-xl border text-center transition-all cursor-pointer font-heading font-bold text-xs sm:text-sm",
+                  "px-3 py-1.5 rounded-xl border text-center transition-all cursor-pointer font-heading font-bold text-xs",
                   isSelected
-                    ? "bg-cyan-500/15 border-cyan-500 text-cyan-950 dark:text-cyan-200 shadow-md ring-1 ring-cyan-500"
+                    ? "bg-cyan-500 text-white dark:text-slate-950 border-cyan-400 shadow-md ring-1 ring-cyan-500"
                     : "bg-white/60 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                 )}
               >
@@ -131,50 +130,44 @@ export default function TabletTerminalPage() {
             );
           })}
         </div>
-      </header>
 
-      {/* 3. Faixa de Leitura da Bobina */}
-      <section className="glow-card p-4 flex flex-col sm:flex-row items-center justify-between gap-3 bg-gradient-to-r from-cyan-500/5 via-transparent to-transparent">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">
-            <QrCode className="w-6 h-6 stroke-[2.5]" />
-          </div>
-          <div>
-            <div className="text-[11px] uppercase tracking-wider font-bold text-slate-500">
-              Etiqueta da Bobina em Produção
-            </div>
-            <div className="font-mono font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">
-              {activeBobina ? activeBobina : "Nenhuma bobina identificada"}
-            </div>
-          </div>
-        </div>
+        {/* Direita: Bobina Ativa + Scanner + Total + Tema */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsScannerOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-800 dark:text-cyan-300 transition-colors cursor-pointer"
+            title="Escanear ou alterar código de bobina"
+          >
+            <QrCode className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+            <span className="font-mono font-bold text-xs max-w-[120px] truncate">
+              {activeBobina ? activeBobina : "Bipar Bobina"}
+            </span>
+          </button>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
           {activeBobina && (
             <button
               type="button"
               onClick={handleClearBobina}
-              className="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="p-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-rose-500 cursor-pointer text-xs"
+              title="Trocar de Bobina"
             >
-              Trocar Bobina
+              <RefreshCw className="w-3.5 h-3.5" />
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => setIsScannerOpen(true)}
-            className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl font-heading font-bold text-xs sm:text-sm bg-cyan-600 hover:bg-cyan-500 text-white dark:bg-cyan-500 dark:hover:bg-cyan-400 dark:text-slate-950 shadow-md shadow-cyan-500/20 active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2"
-          >
-            <QrCode className="w-4 h-4 stroke-[2.5]" />
-            <span>{activeBobina ? "Bipar Nova Bobina" : "Escanear Etiqueta"}</span>
-          </button>
-        </div>
-      </section>
 
-      {/* 4. As 3 Falhas Estilo Calculadora Industrial (+ e -) */}
-      <main className="grid grid-cols-1 lg:grid-cols-3 gap-5 flex-1">
+          <div className="hidden lg:flex items-center px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-slate-800 dark:text-slate-200">
+            {totalBobina} pçs
+          </div>
+
+          <ThemeToggle />
+        </div>
+      </header>
+
+      {/* Os 3 Cards Gigantes de Falhas Ocupando 100% da Altura Restante (Sem Rolagem) */}
+      <main className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-3.5 h-full">
         <CalculatorCounterCard
           label="Falha de Tecelagem"
-          code="FT"
           count={counts.falha_tecelagem}
           colorTheme="rose"
           icon={ShieldAlert}
@@ -184,7 +177,6 @@ export default function TabletTerminalPage() {
 
         <CalculatorCounterCard
           label="Falha de Corte"
-          code="FC"
           count={counts.falha_corte}
           colorTheme="amber"
           icon={Scissors}
@@ -194,7 +186,6 @@ export default function TabletTerminalPage() {
 
         <CalculatorCounterCard
           label="Emenda de Bobina"
-          code="EM"
           count={counts.emenda}
           colorTheme="cyan"
           icon={Layers}
@@ -203,22 +194,7 @@ export default function TabletTerminalPage() {
         />
       </main>
 
-      {/* 5. Rodape do Tablet com Totalizador da Sessao */}
-      <footer className="glow-card p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-        <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-          <span className="font-semibold">{selectedMachine.name}</span>
-          <span>•</span>
-          <span>{activeBobina ? `Bobina: ${activeBobina}` : "Lançamento Avulso"}</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="text-slate-500 font-medium">Perdas Totais Registradas nesta Bobina:</span>
-          <span className="font-heading font-extrabold text-base text-cyan-600 dark:text-cyan-400 px-3 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/20">
-            {totalBobina} peças
-          </span>
-        </div>
-      </footer>
-
-      {/* Modal do Leitor de Codigo de Barras */}
+      {/* Modal Scanner */}
       <BarcodeScannerModal
         isOpen={isScannerOpen}
         onClose={() => setIsScannerOpen(false)}

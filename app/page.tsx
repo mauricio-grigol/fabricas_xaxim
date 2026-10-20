@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { Plus, BarChart3, Database } from "lucide-react";
+import { Plus, QrCode, X } from "lucide-react";
 import { AppHeader } from "@/components/navigation/app-header";
 import { KpiSummary } from "@/components/dashboard/kpi-summary";
 import { AnalyticsCharts } from "@/components/dashboard/analytics-charts";
@@ -19,6 +19,7 @@ import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
 export default function DashboardPage() {
   const [machines] = useState(DEFAULT_MACHINES);
   const [records, setRecords] = useState<WasteRecord[]>([]);
+  const [selectedBobina, setSelectedBobina] = useState<string>("all");
   const [isEntryModalOpen, setIsEntryModalOpen] = useState(false);
   const [isPowerBiModalOpen, setIsPowerBiModalOpen] = useState(false);
   const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
@@ -66,6 +67,15 @@ export default function DashboardPage() {
     }
   };
 
+  const distinctBobinas = Array.from(
+    new Set(records.map((r) => r.bobinaNumero).filter(Boolean) as string[])
+  ).sort();
+
+  const displayedRecords =
+    selectedBobina === "all"
+      ? records
+      : records.filter((r) => r.bobinaNumero === selectedBobina);
+
   return (
     <div className="min-h-screen flex flex-col justify-between">
       <AppHeader
@@ -75,29 +85,60 @@ export default function DashboardPage() {
         onOpenPowerBiModal={() => setIsPowerBiModalOpen(true)}
       />
 
-      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8 flex-1">
+      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6 flex-1">
+        {/* Barra de Filtro Global de Bobina */}
+        <section className="glow-card p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <QrCode className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+            <span>Filtro Geral por Bobina:</span>
+            <select
+              value={selectedBobina}
+              onChange={(e) => setSelectedBobina(e.target.value)}
+              className="text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-mono font-bold"
+            >
+              <option value="all">Todas as Bobinas ({records.length} apontamentos)</option>
+              {distinctBobinas.map((b) => (
+                <option key={b} value={b}>
+                  Bobina: {b}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {selectedBobina !== "all" && (
+            <button
+              type="button"
+              onClick={() => setSelectedBobina("all")}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-500/10 text-rose-600 border border-rose-500/20 hover:bg-rose-500/20 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+              <span>Limpar Filtro ({selectedBobina})</span>
+            </button>
+          )}
+        </section>
+
         {/* Totalizadores e KPIs Principais */}
         <section>
-          <KpiSummary records={records} isRealtimeActive={true} />
+          <KpiSummary records={displayedRecords} isRealtimeActive={true} />
         </section>
 
         {/* Nivel 1: Matriz Cruzada Postos x Defeitos & Analise de Pareto */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           <div className="lg:col-span-7 w-full flex">
-            <WasteMatrixTable records={records} machines={machines} className="w-full" />
+            <WasteMatrixTable records={displayedRecords} machines={machines} className="w-full" />
           </div>
           <div className="lg:col-span-5 w-full flex">
-            <ParetoAnalysis records={records} machines={machines} className="w-full" />
+            <ParetoAnalysis records={displayedRecords} machines={machines} className="w-full" />
           </div>
         </section>
 
         {/* Nivel 2: Evolucao Diaria & Desempenho Comparativo */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           <div className="lg:col-span-6 w-full flex">
-            <TimelineChart records={records} className="w-full" />
+            <TimelineChart records={displayedRecords} className="w-full" />
           </div>
           <div className="lg:col-span-6 w-full flex">
-            <AnalyticsCharts records={records} machines={machines} />
+            <AnalyticsCharts records={displayedRecords} machines={machines} />
           </div>
         </section>
 
@@ -124,7 +165,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Rodape Institucional */}
-      <footer className="border-t border-slate-200/80 dark:border-slate-800/80 py-6 text-center text-xs text-slate-500">
+      <footer className="border-t border-slate-200/80 dark:border-slate-800/80 py-5 text-center text-xs text-slate-500">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <span>ResíduoBag F1 • Sistema de Controle Industrial de Perdas</span>
           <div className="flex items-center gap-4">

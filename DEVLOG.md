@@ -40,19 +40,19 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **6.5 h** *(3.5h setup + 1.5h BI + 1.5h Terminal Tablet)* |
+| **Total de Horas Trabalhadas** | **7.5 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.0h Ajustes Tablet e Filtros)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 975,00** |
-| **Última Sessão Contabilizada** | 2026-10-20 (+1.5 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 1.125,00** |
+| **Última Sessão Contabilizada** | 2026-10-20 (+1.0 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
 | :--- | :--- | :--- | :--- |
-| **Arquitetura & Setup Inicial** (`start`) | 1.0 h | 15% | R$ 150,00 |
-| **Design, UI & UX Writing** (`designer` + `copywriter`) | 2.5 h | 38% | R$ 375,00 |
-| **Engenharia de Software Lean** (`cleancod`) | 1.8 h | 28% | R$ 270,00 |
-| **Segurança & Supabase RLS** (`security-expert`) | 0.6 h | 9% | R$ 90,00 |
-| **Compliance Jurídico & DEVLOG** (`legal-counsel` + `chronicler`) | 0.6 h | 10% | R$ 90,00 |
+| **Arquitetura & Setup Inicial** (`start`) | 1.0 h | 13% | R$ 150,00 |
+| **Design, UI & UX Writing** (`designer` + `copywriter`) | 3.0 h | 40% | R$ 450,00 |
+| **Engenharia de Software Lean** (`cleancod`) | 2.2 h | 29% | R$ 330,00 |
+| **Segurança & Supabase RLS** (`security-expert`) | 0.6 h | 8% | R$ 90,00 |
+| **Compliance Jurídico & DEVLOG** (`legal-counsel` + `chronicler`) | 0.7 h | 10% | R$ 105,00 |
 
 ---
 
@@ -110,3 +110,17 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
   - **Cards Estilo Calculadora Industrial com Somatório:** `CalculatorCounterCard` com visor numérico gigante e botões táteis grandes `+` (+1 peça) e `-` (-1 peça com estorno no banco). Cores distintas: Tecelagem (Rose), Corte (Amber) e Emenda (Cyan).
   - **Vínculo com Power BI:** Campo `bobina_numero` adicionado a `waste_records`, `vw_powerbi_waste_records` e no endpoint de exportação `/api/export/powerbi`.
   - **Compilação e Tipagem:** Código validado com zero erros de typecheck e build Next.js 100% estático/dinâmico.
+
+### Entrada #005 — Eliminação de Rolagem no Tablet e Filtros de Bobina no Dashboard
+- **Demanda do Usuário:**
+  > *"ótimo, só precisamos ajustar algumas coisas retire elementos desnecessarios, toda a informação tem que aparecer na tela do tablet sem a necessidade de roalgem de tela e acrescentar filtros no dashboard pra filtrar por código de bobina"*
+- **Decisões Técnicas:**
+  - **Zero Scroll no Terminal Tablet (`/terminal`):**
+    - Removidos textos repetitivos nos cards ("Toque no botão para somar ou subtrair", "31 apontada(s)", "Código FT", "Somatório Bobina").
+    - Removido rodapé desnecessário e seção estendida de bobina.
+    - Barra superior consolidada em linha única: Máquinas fixadas + Bobina ativa/Scanner + Total + Tema.
+    - Cards das 3 falhas dimensionados para ocupar 100% da altura da viewport (`h-screen overflow-hidden`) com botões táteis gigantes `+` e `-`.
+  - **Filtros por Código de Bobina no Dashboard:**
+    - Inserida barra superior de filtro global por código de bobina no dashboard principal (`app/page.tsx`), recalculando KPIs, matriz cruzada, Pareto e timeline dinamicamente.
+    - Adicionado dropdown de seleção de bobina e campo de busca textual no histórico em tempo real (`components/dashboard/waste-history-table.tsx`).
+  - **Build & Validação:** Compilação 100% concluída com código 0 e sem avisos.

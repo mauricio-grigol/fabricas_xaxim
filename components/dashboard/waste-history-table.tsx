@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Trash2, Filter, Inbox, Clock, Calendar } from "lucide-react";
+import { Trash2, Inbox, Clock, QrCode } from "lucide-react";
 import { WasteRecord, WASTE_TYPES, Machine } from "@/types/waste";
 import { cn } from "@/lib/utils";
 
@@ -20,11 +20,18 @@ export function WasteHistoryTable({
 }: WasteHistoryTableProps) {
   const [periodFilter, setPeriodFilter] = useState<"today" | "month" | "all">("today");
   const [machineFilter, setMachineFilter] = useState<string>("all");
+  const [bobinaFilter, setBobinaFilter] = useState<string>("all");
+  const [bobinaSearch, setBobinaSearch] = useState<string>("");
 
   const now = new Date();
   const todayStr = now.toISOString().split("T")[0];
   const currentMonth = now.getMonth();
   const currentYear = now.getFullYear();
+
+  // Obter lista unica de bobinas presentes nos registros
+  const distinctBobinas = Array.from(
+    new Set(records.map((r) => r.bobinaNumero).filter(Boolean) as string[])
+  ).sort();
 
   const filtered = records.filter((r) => {
     // Filtro temporal
@@ -35,6 +42,15 @@ export function WasteHistoryTable({
     }
     // Filtro maquina
     if (machineFilter !== "all" && r.machineId !== machineFilter) return false;
+    // Filtro dropdown bobina
+    if (bobinaFilter !== "all" && r.bobinaNumero !== bobinaFilter) return false;
+    // Filtro busca textual de bobina
+    if (
+      bobinaSearch.trim() &&
+      !r.bobinaNumero?.toLowerCase().includes(bobinaSearch.trim().toLowerCase())
+    ) {
+      return false;
+    }
     return true;
   });
 
@@ -48,7 +64,7 @@ export function WasteHistoryTable({
 
   return (
     <div className={cn("glow-card p-5 sm:p-6 space-y-4", className)}>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
           <h3 className="font-heading font-bold text-base text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <Clock className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
@@ -59,8 +75,9 @@ export function WasteHistoryTable({
           </p>
         </div>
 
-        {/* Controles de Filtro */}
+        {/* Controles de Filtro: Periodo, Maquina e Bobina */}
         <div className="flex flex-wrap items-center gap-2">
+          {/* Filtro de Periodo */}
           <div className="flex rounded-lg border border-slate-200 dark:border-slate-800 p-0.5 bg-slate-100/70 dark:bg-slate-900/70 text-xs">
             <button
               type="button"
@@ -100,6 +117,7 @@ export function WasteHistoryTable({
             </button>
           </div>
 
+          {/* Filtro de Maquina */}
           <select
             value={machineFilter}
             onChange={(e) => setMachineFilter(e.target.value)}
@@ -112,6 +130,34 @@ export function WasteHistoryTable({
               </option>
             ))}
           </select>
+
+          {/* Filtro Seletor de Bobina */}
+          <div className="flex items-center gap-1.5">
+            <select
+              value={bobinaFilter}
+              onChange={(e) => setBobinaFilter(e.target.value)}
+              className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200"
+            >
+              <option value="all">Todas as Bobinas</option>
+              {distinctBobinas.map((b) => (
+                <option key={b} value={b}>
+                  Bobina: {b}
+                </option>
+              ))}
+            </select>
+
+            {/* Busca Manual / Leitor de Bobina */}
+            <div className="relative">
+              <input
+                type="text"
+                value={bobinaSearch}
+                onChange={(e) => setBobinaSearch(e.target.value)}
+                placeholder="Buscar Bobina..."
+                className="text-xs pl-7 pr-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 w-32 focus:w-44 transition-all focus:outline-none focus:ring-1 focus:ring-cyan-500 font-mono"
+              />
+              <QrCode className="w-3.5 h-3.5 absolute left-2 top-2 text-slate-400 pointer-events-none" />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -119,7 +165,7 @@ export function WasteHistoryTable({
         <div className="py-12 flex flex-col items-center justify-center text-center text-slate-500">
           <Inbox className="w-8 h-8 mb-2 stroke-1 text-slate-400" />
           <p className="text-sm font-medium">Nenhum lançamento encontrado</p>
-          <span className="text-xs">Registre novas peças ou altere os filtros acima</span>
+          <span className="text-xs">Altere os filtros acima para ver outros registros</span>
         </div>
       ) : (
         <div className="overflow-x-auto">
@@ -144,7 +190,7 @@ export function WasteHistoryTable({
                   <td className="py-2.5 px-3 font-semibold text-slate-800 dark:text-slate-200">
                     {getMachineName(item.machineId)}
                   </td>
-                  <td className="py-2.5 px-3 font-mono text-[11px] text-slate-500">
+                  <td className="py-2.5 px-3 font-mono text-[11px] text-slate-600 dark:text-slate-400 font-bold">
                     {item.bobinaNumero || "-"}
                   </td>
                   <td className="py-2.5 px-3">

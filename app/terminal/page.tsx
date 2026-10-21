@@ -244,29 +244,29 @@ export default function TabletTerminalPage() {
   const totalBobina = counts.falha_tecelagem + counts.falha_corte + counts.emenda;
 
   return (
-    <div className="h-screen max-h-screen w-screen overflow-hidden flex flex-col p-2.5 sm:p-4 gap-2.5 sm:gap-3 select-none bg-slate-100">
+    <div className="min-h-[100dvh] h-[100dvh] w-screen overflow-y-auto overflow-x-hidden flex flex-col p-2 sm:p-3 lg:p-4 gap-2 sm:gap-2.5 select-none bg-slate-100 custom-scrollbar">
       {/* Barra Unificada Superior Compacta (Header + Maquinas + Bobina + PWA) */}
-      <header className="bg-white rounded-2xl px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3 shrink-0 border-2 border-slate-300 shadow-md">
+      <header className="bg-white rounded-2xl px-2.5 sm:px-4 py-1.5 sm:py-2 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 shrink-0 border-2 border-slate-300 shadow-md">
         {/* Esquerda: Identificador F1 (Sem botão de voltar ao dashboard) */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-600 to-cyan-800 flex items-center justify-center text-white shadow-md border border-cyan-700">
-            <Tablet className="w-5 h-5 stroke-[2.5]" />
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-cyan-600 to-cyan-800 flex items-center justify-center text-white shadow-md border border-cyan-700 shrink-0">
+            <Tablet className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse" />
-              <span className="font-heading font-black text-sm sm:text-base text-slate-900 leading-none">
+              <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-600 animate-pulse" />
+              <span className="font-heading font-black text-xs sm:text-sm lg:text-base text-slate-900 leading-none">
                 Terminal F1
               </span>
             </div>
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider">
               Modo Operador
             </span>
           </div>
         </div>
 
         {/* Centro: Maquinas Fixadas com Memoria */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           {DEFAULT_MACHINES.map((m) => {
             const isSelected = m.id === selectedMachineId;
             return (
@@ -275,7 +275,7 @@ export default function TabletTerminalPage() {
                 type="button"
                 onClick={() => handleSelectMachine(m.id)}
                 className={cn(
-                  "px-3.5 sm:px-4 py-2 rounded-xl border-2 text-center transition-all cursor-pointer font-heading font-black text-xs sm:text-sm shadow-sm",
+                  "px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border-2 text-center transition-all cursor-pointer font-heading font-black text-xs sm:text-sm shadow-sm",
                   isSelected
                     ? "bg-cyan-600 text-white border-cyan-700 shadow-md ring-2 ring-cyan-400"
                     : "bg-slate-50 border-slate-300 text-slate-800 hover:border-slate-400 hover:bg-slate-100"
@@ -288,23 +288,23 @@ export default function TabletTerminalPage() {
         </div>
 
         {/* Direita: Bobina Ativa + Botoes de Acao + PWA + Total */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap sm:flex-nowrap">
           {activeBobina ? (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               {/* Botao de Visualizacao e Correcao da Bobina */}
               <button
                 type="button"
                 onClick={() => setIsEditModalOpen(true)}
-                className="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl border-2 border-sky-400 bg-sky-50 hover:bg-sky-100 text-sky-950 transition-colors cursor-pointer shadow-sm group"
+                className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border-2 border-sky-400 bg-sky-50 hover:bg-sky-100 text-sky-950 transition-colors cursor-pointer shadow-sm group"
                 title="Clique para corrigir o código da bobina se digitado ou captado errado"
               >
-                <QrCode className="w-4 h-4 text-sky-700" />
-                <span className="font-mono font-black text-xs sm:text-sm max-w-[120px] truncate">
+                <QrCode className="w-4 h-4 text-sky-700 shrink-0" />
+                <span className="font-mono font-black text-xs sm:text-sm max-w-[100px] sm:max-w-[130px] truncate">
                   {activeBobina}
                 </span>
-                <span className="flex items-center gap-0.5 text-[10px] uppercase font-extrabold text-sky-800 bg-sky-200/70 px-1.5 py-0.5 rounded-md ml-0.5 group-hover:bg-sky-200">
-                  <Edit3 className="w-3 h-3 stroke-[2.5]" />
-                  <span className="hidden sm:inline">Corrigir</span>
+                <span className="flex items-center gap-0.5 text-[9px] sm:text-[10px] uppercase font-extrabold text-sky-800 bg-sky-200/70 px-1 py-0.5 rounded-md ml-0.5 group-hover:bg-sky-200 shrink-0">
+                  <Edit3 className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[2.5]" />
+                  <span>Corrigir</span>
                 </span>
               </button>
 
@@ -314,40 +314,40 @@ export default function TabletTerminalPage() {
                   type="button"
                   onClick={() => commitBobinaSession(selectedMachineId, activeBobina, counts)}
                   disabled={isCommitting}
-                  className="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl border-2 border-emerald-700 bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer text-xs sm:text-sm font-black transition-all shadow-md active:scale-95"
+                  className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border-2 border-emerald-700 bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer text-xs sm:text-sm font-black transition-all shadow-md active:scale-95 shrink-0"
                   title="Salvar quantidade totalizada no banco e encerrar bobina"
                 >
                   <Send className="w-3.5 h-3.5 stroke-[2.5]" />
-                  <span className="hidden md:inline">Salvar ({totalBobina} pçs)</span>
+                  <span>Salvar ({totalBobina})</span>
                 </button>
               )}
 
               <button
                 type="button"
                 onClick={handleClearBobina}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-slate-800 bg-slate-800 hover:bg-slate-700 text-white cursor-pointer text-xs sm:text-sm font-bold transition-colors shadow-sm"
+                className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border-2 border-slate-800 bg-slate-800 hover:bg-slate-700 text-white cursor-pointer text-xs sm:text-sm font-bold transition-colors shadow-sm shrink-0"
                 title="Concluir esta bobina e iniciar nova"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
-                <span className="hidden md:inline">Nova Bobina</span>
+                <span className="hidden md:inline">Nova</span>
               </button>
             </div>
           ) : (
             <button
               type="button"
               onClick={() => setIsScannerOpen(true)}
-              className="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl border-2 border-amber-600 bg-amber-500 hover:bg-amber-400 text-white font-black transition-all cursor-pointer shadow-md text-xs sm:text-sm"
+              className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl border-2 border-amber-600 bg-amber-500 hover:bg-amber-400 text-white font-black transition-all cursor-pointer shadow-md text-xs sm:text-sm shrink-0"
               title="Bipar código da nova bobina para iniciar contagem"
             >
               <QrCode className="w-4 h-4 stroke-[2.5]" />
-              <span>Bipar Nova Bobina</span>
+              <span>Bipar Bobina</span>
             </button>
           )}
 
           {/* Botao de Baixar PWA do Modo Tablet */}
           <PwaInstallButton mode="terminal" />
 
-          <div className="hidden lg:flex items-center px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm font-mono font-black text-white shadow-sm">
+          <div className="hidden xl:flex items-center px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono font-black text-white shadow-sm shrink-0">
             {totalBobina} pçs
           </div>
         </div>
@@ -355,15 +355,15 @@ export default function TabletTerminalPage() {
 
       {/* Aviso de Bobina Obrigatoria caso nenhuma esteja ativa */}
       {!activeBobina && (
-        <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3 text-amber-950 shrink-0 shadow-sm animate-pulse">
-          <div className="flex items-center gap-2.5 text-xs sm:text-sm font-black">
-            <QrCode className="w-5 h-5 text-amber-800 shrink-0" />
-            <span>Nenhuma bobina identificada. Bipe ou digite a bobina para habilitar o lançamento de defeitos.</span>
+        <div className="bg-amber-100 border-2 border-amber-400 rounded-xl px-3 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2 text-amber-950 shrink-0 shadow-sm animate-pulse">
+          <div className="flex items-center gap-2 text-xs sm:text-sm font-black truncate">
+            <QrCode className="w-4 h-4 sm:w-5 sm:h-5 text-amber-800 shrink-0" />
+            <span className="truncate">Nenhuma bobina identificada. Bipe ou digite a bobina acima para habilitar o lançamento.</span>
           </div>
           <button
             type="button"
             onClick={() => setIsScannerOpen(true)}
-            className="px-4 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-black text-xs shadow-md border border-amber-700 cursor-pointer active:scale-95 whitespace-nowrap"
+            className="px-3 sm:px-4 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-black text-xs shadow-md border border-amber-700 cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
           >
             Bipar Bobina
           </button>
@@ -378,8 +378,8 @@ export default function TabletTerminalPage() {
         </div>
       )}
 
-      {/* Os 3 Cards Gigantes de Falhas Ocupando 100% da Altura Restante (Sem Rolagem) */}
-      <main className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-3.5 h-full">
+      {/* Os 3 Cards Gigantes de Falhas Ocupando 100% da Altura Restante (Sem Rolagem forçada) */}
+      <main className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-3 lg:gap-4 h-full pb-1">
         <CalculatorCounterCard
           label="Falha de Tecelagem"
           count={counts.falha_tecelagem}

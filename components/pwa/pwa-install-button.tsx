@@ -86,8 +86,8 @@ export function PwaInstallButton({
 
       {/* Modal com Passo a Passo de Instalacao */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 border-2 border-slate-300 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-sm animate-in fade-in duration-150 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-6 border-2 border-slate-300 shadow-2xl space-y-4 max-h-[94dvh] overflow-y-auto my-auto">
             <div className="flex items-center justify-between pb-3 border-b-2 border-slate-200">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-xl bg-indigo-100 text-indigo-900 border-2 border-indigo-300">
@@ -121,6 +121,12 @@ export function PwaInstallButton({
                   ? "Este atalho abrirá diretamente o Terminal Tablet em tela inteira, sem barras de navegador e sem acesso ao dashboard."
                   : "Este atalho instalará o Dashboard Gerencial com acesso rápido aos gráficos e relatórios."}
               </p>
+
+              {isTerminal && (
+                <div className="p-2.5 rounded-xl border-2 border-amber-300 bg-amber-50 text-amber-950 text-[11px] font-bold">
+                  Importante: Se você já havia adicionado um atalho enquanto navegava no Dashboard, remova aquele atalho antigo e adicione novamente agora a partir desta tela para abrir sempre direto no Terminal!
+                </div>
+              )}
 
               <div className="space-y-2 pt-1">
                 <h4 className="font-black text-slate-900 uppercase tracking-wider text-[11px]">

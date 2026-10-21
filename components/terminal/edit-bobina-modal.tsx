@@ -51,8 +51,8 @@ export function EditBobinaModal({
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm animate-in fade-in duration-150">
-        <div className="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 border-2 border-slate-300 shadow-2xl space-y-4">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-sm animate-in fade-in duration-150 overflow-y-auto">
+        <div className="bg-white rounded-2xl max-w-md w-full p-4 sm:p-6 border-2 border-slate-300 shadow-2xl space-y-4 max-h-[94dvh] overflow-y-auto my-auto">
           {/* Header */}
           <div className="flex items-center justify-between pb-3 border-b-2 border-slate-200">
             <div className="flex items-center gap-2.5">

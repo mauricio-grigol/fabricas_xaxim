@@ -88,19 +88,20 @@ export function CalculatorCounterCard({
   return (
     <div
       className={cn(
-        "bg-white rounded-2xl p-4 sm:p-5 border-2 flex flex-col justify-between h-full select-none transition-all shadow-md",
-        themeStyles.cardBorder
+        "bg-white rounded-2xl p-3 sm:p-4 lg:p-5 border-2 flex flex-col justify-between h-full select-none transition-all shadow-md",
+        themeStyles.cardBorder,
+        isDisabled && "opacity-90"
       )}
     >
       {/* Cabecalho com contraste nitido */}
-      <div className="flex items-center justify-between gap-2.5 pb-3 border-b-2 border-slate-200">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className={cn("p-2.5 rounded-xl shrink-0 shadow-sm", themeStyles.topBanner)}>
-            <Icon className="w-5 h-5 stroke-[2.5]" />
+      <div className="flex items-center justify-between gap-2 pb-2 sm:pb-2.5 border-b-2 border-slate-200 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className={cn("p-1.5 sm:p-2 rounded-xl shrink-0 shadow-sm", themeStyles.topBanner)}>
+            <Icon className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
           </div>
           <h3
             className={cn(
-              "font-heading font-black text-base sm:text-lg lg:text-xl tracking-tight truncate",
+              "font-heading font-black text-sm sm:text-base lg:text-lg xl:text-xl tracking-tight truncate",
               themeStyles.categoryText
             )}
           >
@@ -109,7 +110,7 @@ export function CalculatorCounterCard({
         </div>
         <span
           className={cn(
-            "text-[10px] sm:text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg border shrink-0",
+            "text-[9px] sm:text-[10px] lg:text-[11px] font-black uppercase tracking-wider px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg border shrink-0",
             themeStyles.badge
           )}
         >
@@ -122,16 +123,16 @@ export function CalculatorCounterCard({
       </div>
 
       {/* Visor do Somatorio Gigante com Profundidade e Alto Contraste */}
-      <div className="my-auto py-2 flex flex-col items-center justify-center">
+      <div className="my-auto py-1 sm:py-2 flex flex-col items-center justify-center flex-1 min-h-0">
         <div
           className={cn(
-            "w-full py-4 sm:py-5 px-3 rounded-2xl border-2 flex flex-col items-center justify-center transition-colors",
+            "w-full py-2 sm:py-3 lg:py-4 px-2 sm:px-3 rounded-2xl border-2 flex flex-col items-center justify-center transition-colors shadow-inner",
             themeStyles.displayChamber
           )}
         >
           <span
             className={cn(
-              "text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest mb-1",
+              "text-[9px] sm:text-[10px] lg:text-[11px] font-extrabold uppercase tracking-widest mb-0.5",
               themeStyles.displaySub
             )}
           >
@@ -139,7 +140,7 @@ export function CalculatorCounterCard({
           </span>
           <div
             className={cn(
-              "font-mono font-black text-6xl sm:text-7xl lg:text-8xl tracking-tighter leading-none my-1",
+              "font-mono font-black text-5xl sm:text-6xl md:text-5xl lg:text-7xl xl:text-8xl tracking-tighter leading-none my-0.5 sm:my-1",
               themeStyles.displayCount
             )}
           >
@@ -147,7 +148,7 @@ export function CalculatorCounterCard({
           </div>
           <span
             className={cn(
-              "text-[11px] font-bold mt-1",
+              "text-[10px] sm:text-[11px] font-bold mt-0.5",
               themeStyles.displaySub
             )}
           >
@@ -157,20 +158,20 @@ export function CalculatorCounterCard({
       </div>
 
       {/* Botoes Grandes de Acao (+ e -) */}
-      <div className="flex items-center gap-3 pt-2">
+      <div className="flex items-center gap-2 sm:gap-3 pt-1.5 sm:pt-2 shrink-0">
         {/* Botao Diminuir (-) */}
         <button
           type="button"
           onClick={handleMinus}
-          disabled={count <= 0 || isLoading}
+          disabled={count <= 0 || isLoading || isDisabled}
           className={cn(
-            "w-20 sm:w-24 h-20 sm:h-22 rounded-2xl flex flex-col items-center justify-center font-black transition-all cursor-pointer active:scale-95 disabled:opacity-25 disabled:cursor-not-allowed shrink-0",
+            "w-14 sm:w-16 lg:w-20 h-14 sm:h-16 lg:h-20 rounded-2xl flex flex-col items-center justify-center font-black transition-all cursor-pointer active:scale-95 disabled:opacity-25 disabled:cursor-not-allowed shrink-0",
             themeStyles.btnMinus
           )}
           title="Diminuir uma peça (-1)"
         >
-          <Minus className="w-8 h-8 stroke-[3.5]" />
-          <span className="text-[11px] font-mono font-black uppercase tracking-wider mt-0.5">
+          <Minus className="w-6 h-6 sm:w-7 sm:h-7 stroke-[3.5]" />
+          <span className="text-[10px] sm:text-[11px] font-mono font-black uppercase tracking-wider mt-0.5">
             -1
           </span>
         </button>
@@ -181,12 +182,12 @@ export function CalculatorCounterCard({
           onClick={handlePlus}
           disabled={isLoading}
           className={cn(
-            "flex-1 h-20 sm:h-22 rounded-2xl flex flex-col items-center justify-center font-black transition-all cursor-pointer active:scale-[0.98]",
+            "flex-1 h-14 sm:h-16 lg:h-20 rounded-2xl flex flex-col items-center justify-center font-black transition-all cursor-pointer active:scale-[0.98]",
             themeStyles.btnPlus
           )}
-          title="Adicionar uma peça (+1)"
+          title={isDisabled ? "Identifique a bobina para apontar" : "Adicionar uma peça (+1)"}
         >
-          <Plus className="w-9 h-9 stroke-[3.5]" />
+          <Plus className="w-7 h-7 sm:w-8 sm:h-8 stroke-[3.5]" />
           <span className="text-xs sm:text-sm font-heading font-black uppercase tracking-wider mt-0.5">
             +1 Peça
           </span>

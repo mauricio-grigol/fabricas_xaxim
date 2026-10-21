@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { Plus, QrCode, X } from "lucide-react";
+import Link from "next/link";
+import { Plus, QrCode, X, Tablet } from "lucide-react";
 import { AppHeader } from "@/components/navigation/app-header";
 import { KpiSummary } from "@/components/dashboard/kpi-summary";
 import { AnalyticsCharts } from "@/components/dashboard/analytics-charts";
@@ -90,7 +91,21 @@ export default function DashboardPage() {
         onOpenPowerBiModal={() => setIsPowerBiModalOpen(true)}
       />
 
-      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6 flex-1">
+      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-5 flex-1">
+        {/* Banner de Acesso Direto ao Modo Tablet em Linha de Producao */}
+        <div className="bg-cyan-700 text-white px-4 py-2.5 rounded-2xl flex flex-wrap items-center justify-between gap-2 shadow-md border-2 border-cyan-800">
+          <div className="flex items-center gap-2.5 text-xs sm:text-sm font-black">
+            <Tablet className="w-5 h-5 text-cyan-200 shrink-0" />
+            <span>Usando o tablet na fábrica? Abra o Terminal de Apontamentos sem distrações.</span>
+          </div>
+          <Link
+            href="/terminal"
+            className="px-3.5 py-1.5 rounded-xl bg-white text-cyan-900 font-heading font-black text-xs shadow-sm hover:bg-cyan-50 transition-all cursor-pointer active:scale-95"
+          >
+            Abrir Modo Tablet
+          </Link>
+        </div>
+
         {/* Barra de Filtro Global de Bobina */}
         <section className="glow-card p-3.5 flex flex-wrap items-center justify-between gap-3 bg-white border-2 border-slate-300 shadow-sm">
           <div className="flex items-center gap-2 text-xs font-bold text-slate-800">

@@ -95,32 +95,32 @@ export function BarcodeScannerModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="glow-card max-w-lg w-full p-5 sm:p-6 space-y-4 bg-white shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto">
+      <div className="glow-card max-w-lg w-full p-4 sm:p-6 space-y-3 sm:space-y-4 bg-white shadow-2xl max-h-[94dvh] overflow-y-auto my-auto border-2 border-slate-300 rounded-2xl">
         {/* Header do Scanner */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+        <div className="flex items-center justify-between pb-2.5 sm:pb-3 border-b-2 border-slate-200">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center border border-cyan-200">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-cyan-100 text-cyan-800 flex items-center justify-center border border-cyan-300 shrink-0">
               <ScanLine className="w-5 h-5 stroke-[2.5]" />
             </div>
             <div>
-              <h2 className="font-heading font-bold text-base sm:text-lg text-slate-900">
+              <h2 className="font-heading font-black text-sm sm:text-base text-slate-900">
                 Leitor de Etiqueta da Bobina
               </h2>
-              <p className="text-[11px] text-slate-500">Aponte a câmera ou digite o código de barras da nova bobina</p>
+              <p className="text-[11px] text-slate-500 font-medium">Aponte a câmera ou digite o código de barras da nova bobina</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Viewport da Camera */}
-        <div className="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 min-h-[220px] flex items-center justify-center">
+        <div className="relative rounded-xl overflow-hidden bg-slate-950 border-2 border-slate-700 min-h-[160px] sm:min-h-[200px] max-h-[220px] flex items-center justify-center">
           <div id={scannerContainerId} className="w-full h-full" />
           {cameraError && (
             <div className="absolute inset-0 p-4 flex flex-col items-center justify-center text-center bg-slate-900/90 text-slate-200 gap-2">
@@ -132,9 +132,9 @@ export function BarcodeScannerModal({
 
         {/* Entrada Manual ou Leitor USB / Bluetooth */}
         <form onSubmit={handleManualSubmit} className="space-y-2 pt-1">
-          <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+          <label className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
             <QrCode className="w-3.5 h-3.5 text-cyan-600" />
-            <span>Código da Nova Bobina (Bip ou Digitação)</span>
+            <span>Código da Bobina (Bip ou Digitação) *</span>
           </label>
           <div className="flex items-center gap-2">
             <input
@@ -142,13 +142,13 @@ export function BarcodeScannerModal({
               autoFocus
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
-              placeholder="Ex: BOB-99214 ou bipar aqui..."
-              className="flex-1 px-4 py-3 text-sm font-mono font-bold rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              placeholder="Ex: 546310 ou bipar..."
+              className="flex-1 px-3.5 py-2.5 text-sm font-mono font-black rounded-xl border-2 border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500"
             />
             <button
               type="submit"
               disabled={!manualCode.trim()}
-              className="px-5 py-3 rounded-xl font-heading font-bold text-xs bg-cyan-600 hover:bg-cyan-500 text-white shadow-md cursor-pointer disabled:opacity-40 whitespace-nowrap active:scale-95 transition-all flex items-center gap-1.5"
+              className="px-4 sm:px-5 py-2.5 rounded-xl font-heading font-black text-xs bg-cyan-600 hover:bg-cyan-500 text-white shadow-md border-2 border-cyan-700 cursor-pointer disabled:opacity-40 whitespace-nowrap active:scale-95 transition-all flex items-center gap-1.5"
             >
               <Check className="w-4 h-4 stroke-[2.5]" />
               <span>Iniciar Bobina</span>

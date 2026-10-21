@@ -40,10 +40,10 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **11.5 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules)* |
+| **Total de Horas Trabalhadas** | **12.0 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 1.725,00** |
-| **Última Sessão Contabilizada** | 2026-10-21 (+0.6 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 1.800,00** |
+| **Última Sessão Contabilizada** | 2026-10-21 (+0.5 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
@@ -289,3 +289,19 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
     - Implementado o modal `EditBobinaModal` acessível diretamente através do botão "Corrigir" no badge da bobina ativa.
     - Permite ao operador digitar o código correto ou rebipar com a câmera/leitor físico sem perder as peças já acumuladas na tela e sem disparar lançamentos indesejados no banco de dados.
   - **Validação de Build:** `npm run build` aprovado com 100% de conformidade.
+
+### Entrada #016 — Correção de Escopo do PWA Terminal e Responsividade Completa para Tablets
+- **Demanda do Usuário:**
+  > *"o baixar pwa no modo tablete ao abrir abre no daschboard, também tem forms fora da tela, ou sejá não ficou 100% responsivo a tela do tablet"*
+- **Decisões Técnicas:**
+  - **Correção de Escopo e Inicialização do PWA Terminal:**
+    - **Diagnóstico:** O manifesto padrão da raiz (`/manifest.json`) com `start_url: "/"` estava sendo herdado por todas as páginas através do layout raiz.
+    - **Implementação de Layout Dedicado:** Criado [`app/terminal/layout.tsx`](file:///c:/temp/residuoBagF1/app/terminal/layout.tsx) com metadados independentes vinculando estritamente `/manifest-terminal.json`.
+    - **Configuração de Escopo e Start URL:** Adicionados `scope: "/terminal"` e `start_url: "/terminal"` no manifesto do terminal, garantindo que o atalho instalado abra exclusivamente no modo tablet em tela cheia.
+    - **Banner de Redirecionamento Amigável:** Inserido aviso fixo no topo do dashboard gerencial para redirecionar em 1 clique para o terminal caso o operador abra a URL raiz por engano.
+  - **Responsividade 100% à Prova de Falhas em Tablets:**
+    - **Adequação ao Viewport Dinâmico (`100dvh`):** Substituído `h-screen` rígido por `min-h-[100dvh] h-[100dvh]` com rolagem suave (`overflow-y-auto custom-scrollbar`), impedindo que a barra de endereços do navegador móvel ou o teclado virtual cortem a interface.
+    - **Dimensionamento Fluido dos Cards:** Redimensionados os botões (+1 e -1) e visores para escala flexível (`h-14` a `h-20`), mantendo área de toque acima de 56px e garantindo que os cards caibam 100% na tela tanto em tablets horizontais (1024x600, 1280x800) quanto em orientação vertical.
+    - **Blindagem dos Modais contra Teclado Virtual:**
+      - [`BarcodeScannerModal`](file:///c:/temp/residuoBagF1/components/terminal/barcode-scanner-modal.tsx) e [`EditBobinaModal`](file:///c:/temp/residuoBagF1/components/terminal/edit-bobina-modal.tsx) equipados com `max-h-[94dvh] overflow-y-auto` e câmera redimensionável, assegurando que o campo de digitação e os botões "Iniciar Bobina" e "Salvar Correção" nunca fiquem fora da tela ao abrir o teclado virtual.
+  - **Validação de Build:** `npm run build` aprovado sem erros.

@@ -3,6 +3,7 @@
   "short_name": "Terminal F1",
   "description": "Terminal industrial tátil para registro rápido de resíduos por bobina",
   "start_url": "/terminal",
+  "scope": "/terminal",
   "display": "standalone",
   "background_color": "#f1f5f9",
   "theme_color": "#0284c7",

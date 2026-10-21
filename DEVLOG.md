@@ -40,10 +40,10 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **13.5 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal)* |
+| **Total de Horas Trabalhadas** | **13.8 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 2.025,00** |
-| **Última Sessão Contabilizada** | 2026-10-21 (+0.4 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 2.070,00** |
+| **Última Sessão Contabilizada** | 2026-10-21 (+0.3 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
@@ -382,3 +382,15 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
       - Em telas médias/tablets: Badge polido com borda suave `bg-slate-100 text-slate-700 text-[10px] font-bold border border-slate-300 shadow-2xs` com o nome em destaque `font-black text-slate-950`.
       - Em telas menores: Subtítulo fluido compacto `Dev. Mauricio Grigol` mantendo a assinatura legível sem estourar a largura do cabeçalho.
   - **Validação de Build:** `npm run build` aprovado com 100% de sucesso.
+
+### Entrada #021 — Ajuste de Largura do Cabeçalho Tablet para Evitar Elementos Fora da Tela
+- **Demanda do Usuário:**
+  > *"o cabeçalho agora tem forms fora da tela do tablet"*
+- **Decisões Técnicas:**
+  - **Diagnóstico de Largura Horizontal:** A soma da largura do badge horizontal de autoria (~220px), dos 3 botões completos de máquinas ("Máquina 01/02/03") e dos botões de ação da bobina ("Corrigir", "Cancelar", "Nova Bobina", "Baixar App Tablet") atingia ~1.230px, fazendo com que os botões da direita ficassem cortados em tablets de 1024px ou 800px quando `flex-wrap` estava desativado.
+  - **Otimização Compacta e Inteligente do Cabeçalho:**
+    - **Assinatura Empilhada no Bloco do Título:** Posicionada a assinatura `Desenvolvido por Mauricio Grigol` logo abaixo do título `Terminal F1` dentro da mesma altura do ícone de 36px, economizando 160px de largura horizontal sem perder destaque visual.
+    - **Rótulos Adaptativos das Máquinas:** Em resoluções menores que `xl` (1280px), exibe `"Máq. 01"`, `"Máq. 02"` e `"Máq. 03"`, economizando 80px de largura.
+    - **Rótulo Conciso "Baixar App":** Simplificado de "Baixar App Tablet" para "Baixar App", economizando 50px adicionais.
+    - **Flex-Wrap Seguro com Altura Flexível nos Cards:** Reativado `flex-wrap` no cabeçalho combinado com `fixed inset-0 overflow-hidden` na página e `flex-1 min-h-0` nos cartões, garantindo que todos os botões caibam 100% dentro da tela horizontalmente e nunca gerem rolagem vertical.
+  - **Validação de Build:** `npm run build` aprovado sem erros.

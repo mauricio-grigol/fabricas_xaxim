@@ -289,32 +289,27 @@ export default function TabletTerminalPage() {
   return (
     <div className="fixed inset-0 w-full h-full overflow-hidden flex flex-col p-1.5 sm:p-2 gap-1.5 select-none bg-slate-100">
       {/* Barra Unificada Superior Compacta (Header + Maquinas + Bobina + App) */}
-      <header className="bg-white rounded-2xl px-2.5 sm:px-3 py-1 sm:py-1.5 flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 border-2 border-slate-300 shadow-md">
+      <header className="bg-white rounded-2xl px-2.5 sm:px-3 py-1 sm:py-1.5 flex flex-wrap items-center justify-between gap-1.5 shrink-0 border-2 border-slate-300 shadow-md">
         {/* Esquerda: Identificador F1 + Destaque de Autoria Mauricio Grigol */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-cyan-600 to-cyan-800 flex items-center justify-center text-white shadow-md border border-cyan-700 shrink-0">
             <Tablet className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
           </div>
-          <div>
+          <div className="leading-tight">
             <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-600 animate-pulse" />
-              <span className="font-heading font-black text-xs sm:text-sm lg:text-base text-slate-900 leading-none">
+              <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
+              <span className="font-heading font-black text-xs sm:text-sm text-slate-900 leading-none">
                 Terminal F1
               </span>
-              <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold border border-slate-300 shadow-2xs">
-                Desenvolvido por <strong className="text-slate-950 font-black">Mauricio Grigol</strong>
-              </span>
             </div>
-            <div className="flex items-center gap-1.5 text-[9px] sm:text-[10px] font-bold text-slate-500">
-              <span className="uppercase tracking-wider">Modo Operador</span>
-              <span className="sm:hidden text-slate-300">•</span>
-              <span className="sm:hidden text-slate-700 font-extrabold">Dev. Mauricio Grigol</span>
-            </div>
+            <span className="block text-[9px] sm:text-[10px] font-bold text-slate-600 leading-tight mt-0.5 whitespace-nowrap">
+              Desenvolvido por <strong className="text-slate-950 font-black">Mauricio Grigol</strong>
+            </span>
           </div>
         </div>
 
         {/* Centro: Maquinas Fixadas com Memoria */}
-        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 shrink-0">
           {DEFAULT_MACHINES.map((m) => {
             const isSelected = m.id === selectedMachineId;
             return (
@@ -323,36 +318,37 @@ export default function TabletTerminalPage() {
                 type="button"
                 onClick={() => handleSelectMachine(m.id)}
                 className={cn(
-                  "px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border-2 text-center transition-all cursor-pointer font-heading font-black text-xs sm:text-sm shadow-sm",
+                  "px-2 sm:px-3 py-1.5 rounded-xl border-2 text-center transition-all cursor-pointer font-heading font-black text-xs whitespace-nowrap shadow-sm",
                   isSelected
-                    ? "bg-cyan-600 text-white border-cyan-700 shadow-md ring-2 ring-cyan-400"
+                    ? "bg-cyan-600 text-white border-cyan-700 shadow-md ring-1 ring-cyan-400"
                     : "bg-slate-50 border-slate-300 text-slate-800 hover:border-slate-400 hover:bg-slate-100"
                 )}
               >
-                {m.name}
+                <span className="hidden xl:inline">{m.name}</span>
+                <span className="xl:hidden">{m.name.replace("Máquina ", "Máq. ")}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Direita: Bobina Ativa + Botoes de Acao + PWA + Total */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {/* Direita: Bobina Ativa + Botoes de Acao + App + Total */}
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           {activeBobina ? (
             <div className="flex items-center gap-1 sm:gap-1.5">
               {/* Botao de Visualizacao e Correcao da Bobina */}
               <button
                 type="button"
                 onClick={() => setIsEditModalOpen(true)}
-                className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl border-2 border-sky-400 bg-sky-50 hover:bg-sky-100 text-sky-950 transition-colors cursor-pointer shadow-sm group"
+                className="flex items-center gap-1 px-2 py-1.5 rounded-xl border-2 border-sky-400 bg-sky-50 hover:bg-sky-100 text-sky-950 transition-colors cursor-pointer shadow-sm group shrink-0"
                 title="Clique para corrigir o código da bobina se digitado ou captado errado"
               >
-                <QrCode className="w-4 h-4 text-sky-700 shrink-0" />
-                <span className="font-mono font-black text-xs sm:text-sm max-w-[90px] sm:max-w-[120px] truncate">
+                <QrCode className="w-3.5 h-3.5 text-sky-700 shrink-0" />
+                <span className="font-mono font-black text-xs max-w-[70px] sm:max-w-[95px] truncate">
                   {activeBobina}
                 </span>
-                <span className="flex items-center gap-0.5 text-[9px] sm:text-[10px] uppercase font-extrabold text-sky-800 bg-sky-200/70 px-1 py-0.5 rounded-md ml-0.5 group-hover:bg-sky-200 shrink-0">
-                  <Edit3 className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[2.5]" />
-                  <span>Corrigir</span>
+                <span className="flex items-center gap-0.5 text-[9px] uppercase font-extrabold text-sky-800 bg-sky-200/80 px-1 py-0.5 rounded-md group-hover:bg-sky-200 shrink-0">
+                  <Edit3 className="w-2.5 h-2.5 stroke-[2.5]" />
+                  <span className="hidden lg:inline">Corrigir</span>
                 </span>
               </button>
 
@@ -360,32 +356,32 @@ export default function TabletTerminalPage() {
               <button
                 type="button"
                 onClick={() => setIsCancelModalOpen(true)}
-                className="flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl border-2 border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-800 cursor-pointer text-xs sm:text-sm font-black transition-colors shadow-sm shrink-0"
+                className="flex items-center gap-1 px-2 py-1.5 rounded-xl border-2 border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-800 cursor-pointer text-xs font-black transition-colors shadow-sm shrink-0 whitespace-nowrap"
                 title="Cancelar e descartar dados desta bobina"
               >
-                <Ban className="w-3.5 h-3.5 text-rose-600" />
-                <span className="hidden md:inline">Cancelar</span>
+                <Ban className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                <span>Cancelar</span>
               </button>
 
               {/* Botão de Trocar/Bipar Nova Bobina (Salva a anterior automaticamente) */}
               <button
                 type="button"
                 onClick={() => setIsScannerOpen(true)}
-                className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl border-2 border-indigo-400 bg-indigo-50 hover:bg-indigo-100 text-indigo-950 cursor-pointer text-xs sm:text-sm font-black transition-colors shadow-sm shrink-0"
+                className="flex items-center gap-1 px-2 py-1.5 rounded-xl border-2 border-indigo-400 bg-indigo-50 hover:bg-indigo-100 text-indigo-950 cursor-pointer text-xs font-black transition-colors shadow-sm shrink-0 whitespace-nowrap"
                 title="Bipar ou informar nova bobina (salva a atual automaticamente no banco)"
               >
-                <QrCode className="w-3.5 h-3.5 text-indigo-700" />
-                <span className="hidden md:inline">Nova Bobina</span>
+                <QrCode className="w-3.5 h-3.5 text-indigo-700 shrink-0" />
+                <span>Nova Bobina</span>
               </button>
             </div>
           ) : (
             <button
               type="button"
               onClick={() => setIsScannerOpen(true)}
-              className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl border-2 border-amber-600 bg-amber-500 hover:bg-amber-400 text-white font-black transition-all cursor-pointer shadow-md text-xs sm:text-sm shrink-0"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-amber-600 bg-amber-500 hover:bg-amber-400 text-white font-black transition-all cursor-pointer shadow-md text-xs shrink-0 whitespace-nowrap"
               title="Bipar código da nova bobina para iniciar contagem"
             >
-              <QrCode className="w-4 h-4 stroke-[2.5]" />
+              <QrCode className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Bipar Bobina</span>
             </button>
           )}
@@ -393,7 +389,7 @@ export default function TabletTerminalPage() {
           {/* Botao de Baixar App do Modo Tablet */}
           <PwaInstallButton mode="terminal" />
 
-          <div className="hidden xl:flex items-center px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono font-black text-white shadow-sm shrink-0">
+          <div className="hidden 2xl:flex items-center px-2 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono font-black text-white shadow-sm shrink-0">
             {totalBobina} pçs
           </div>
         </div>

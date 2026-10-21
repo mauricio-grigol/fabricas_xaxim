@@ -70,18 +70,16 @@ export function PwaInstallButton({
         type="button"
         onClick={handleInstallClick}
         className={cn(
-          "flex items-center gap-1.5 rounded-xl font-heading font-black transition-all cursor-pointer shadow-sm active:scale-95",
+          "flex items-center gap-1 rounded-xl font-heading font-black transition-all cursor-pointer shadow-sm active:scale-95 shrink-0 whitespace-nowrap",
           isTerminal
-            ? "px-3 py-2 text-xs border-2 border-indigo-400 bg-indigo-50 text-indigo-900 hover:bg-indigo-100"
+            ? "px-2.5 py-1.5 text-xs border-2 border-indigo-400 bg-indigo-50 text-indigo-900 hover:bg-indigo-100"
             : "px-3 py-2 text-xs border-2 border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100",
           className
         )}
         title={`Baixar App - Instalar aplicativo ${appTitle}`}
       >
-        <Download className="w-4 h-4 stroke-[2.5] text-indigo-700" />
-        <span className="hidden sm:inline">
-          {isTerminal ? "Baixar App Tablet" : "Baixar App"}
-        </span>
+        <Download className="w-3.5 h-3.5 stroke-[2.5] text-indigo-700 shrink-0" />
+        <span>Baixar App</span>
       </button>
 
       {/* Modal com Passo a Passo de Instalacao */}

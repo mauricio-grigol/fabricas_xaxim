@@ -40,10 +40,10 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **9.8 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina)* |
+| **Total de Horas Trabalhadas** | **10.3 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 1.470,00** |
-| **Última Sessão Contabilizada** | 2026-10-20 (+0.4 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 1.545,00** |
+| **Última Sessão Contabilizada** | 2026-10-21 (+0.5 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
@@ -213,3 +213,22 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
   - **Agrupamento Histórico de Lançamentos Fragmentados:**
     - Implementada a função `consolidateLocalRecords` no serviço de resíduos e adicionado o botão "Agrupar Histórico" no painel de lançamentos em tempo real, permitindo unificar apontamentos prévios de 1 em 1 em linhas totalizadas limpas.
   - **Validação de Build:** `npx tsc --noEmit` e `npm run build` aprovados com zero erros.
+
+### Entrada #012 — Conexão Supabase Online, Migração de Produção e Base Zerada
+- **Demanda do Usuário:**
+  > *"teste a conecção com o banco e se estiver ok, vamos migrar tudo online no banco, já subi o projeto na vercel, porém ao criar as tabelas do banco não leve os dados de teste de agora, deixe o projeto zerado pra começarmos os trabalhos reais"*
+- **Decisões Técnicas:**
+  - **Validação da Conexão e Integridade do Supabase:**
+    - Conexão testada e validada com sucesso no projeto `cvqotovqlnqrctttpdjx` (`F1residuo`), região `us-east-1`, status `ACTIVE_HEALTHY` com Postgres 17.
+    - Chaves anon e publishable verificadas para comunicação segura com a Vercel.
+  - **Execução da Migração DDL de Produção:**
+    - Aplicada migração consolidada `init_production_waste_schema` com:
+      - Tabela `machines` com as 3 máquinas padrão industriais (`m1`, `m2`, `m3`).
+      - Tabela `waste_records` com chave UUID, tipagem estrita de perdas (`falha_tecelagem`, `falha_corte`, `emenda`), coluna `bobina_numero` e índices analíticos de alta performance.
+      - Políticas RLS (Row Level Security) ativas para leitura e inserção controlada.
+      - Publicação Supabase Realtime habilitada na tabela `waste_records` para atualização instantânea dos dashboards fabris.
+      - View analítica `vw_powerbi_waste_records` com timezone oficial de Brasília (`America/Sao_Paulo`), decomposição temporal e campos desnormalizados para consumo direto no Power BI Desktop e Web.
+  - **Base de Dados Estritamente Zerada (Zero Test Data):**
+    - Nenhum registro fictício ou de teste inserido no banco de dados online (`waste_records` = 0 linhas confirmadas via SQL).
+    - Eliminado array de registros mock (`SEED_RECORDS = []`) no serviço de resíduos do frontend, garantindo que o sistema inicie 100% limpo em produção.
+  - **Validação de Build:** `npm run build` aprovado sem qualquer erro em todas as rotas estáticas e dinâmicas.

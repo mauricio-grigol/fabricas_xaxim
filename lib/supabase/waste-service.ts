@@ -4,38 +4,7 @@ import { WasteRecordInput } from "../validation/waste";
 
 const STORAGE_KEY = "residuo_bag_records_v1";
 
-const SEED_RECORDS: WasteRecord[] = [
-  {
-    id: "rec-1",
-    machineId: "m1",
-    wasteType: "falha_tecelagem",
-    quantity: 12,
-    bobinaNumero: "BOB-2026-101",
-    notes: "Fio rompido no tear 04",
-    loggedAt: new Date(Date.now() - 3600000 * 2).toISOString(),
-    createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
-  },
-  {
-    id: "rec-2",
-    machineId: "m2",
-    wasteType: "falha_corte",
-    quantity: 8,
-    bobinaNumero: "BOB-2026-102",
-    notes: "Rebarba na guilhotina",
-    loggedAt: new Date(Date.now() - 3600000 * 5).toISOString(),
-    createdAt: new Date(Date.now() - 3600000 * 5).toISOString(),
-  },
-  {
-    id: "rec-3",
-    machineId: "m3",
-    wasteType: "emenda",
-    quantity: 15,
-    bobinaNumero: "BOB-2026-103",
-    notes: "Troca de bobina de polipropileno",
-    loggedAt: new Date(Date.now() - 3600000 * 20).toISOString(),
-    createdAt: new Date(Date.now() - 3600000 * 20).toISOString(),
-  },
-];
+const SEED_RECORDS: WasteRecord[] = [];
 
 function getLocalRecords(): WasteRecord[] {
   if (typeof window === "undefined") return SEED_RECORDS;

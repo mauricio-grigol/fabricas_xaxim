@@ -40,9 +40,9 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **12.4 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology)* |
+| **Total de Horas Trabalhadas** | **12.8 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 1.860,00** |
+| **Valor Total Acumulado do Projeto** | **R$ 1.920,00** |
 | **Última Sessão Contabilizada** | 2026-10-21 (+0.4 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
@@ -324,3 +324,26 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
     - **Modal de Integração com Power BI (`components/dashboard/powerbi-modal.tsx`):** Crédito de engenharia de software e modelagem de dados.
     - **Termos de Uso e Política de Privacidade (`app/legal/termos/page.tsx` e `app/legal/privacidade/page.tsx`):** Cláusula de propriedade intelectual e autoria atestando a concepção do sistema por Mauricio Grigol.
   - **Validação de Build:** `npm run build` executado com êxito (zero erros TypeScript/Next.js).
+
+### Entrada #018 — Remoção do Botão Manual Salvar e Salvamento Automático com Pop-up de Transição de Bobina
+- **Demanda do Usuário:**
+  > *"acho que o botão salvar que aparece no modo tablet erá confundir o o perador, quero mander o salvamento automatico assim que ele bipar uma nova bobina a anterior é salva e um pop up aparece informando que as informações da bobina foram salvas e que a partir de agora as informações pertencem a nobobina n.xxxxx...."*
+- **Decisões Técnicas:**
+  - **Eliminação do Botão Manual de Salvar:**
+    - Removido o botão verde manual "Salvar (X)" do cabeçalho do terminal tablet para evitar confusões e redundâncias operacionais no chão de fábrica.
+    - O operador agora apenas aponta os defeitos tátilmente (+1 / -1); o encerramento do lote é 100% automático.
+  - **Fluxo Atômico de Salvamento Automático por Nova Leitura Óptica:**
+    - Ao bipar ou informar uma nova bobina (via leitor USB/Bluetooth de código de barras ou pela câmera), a função `handleScanSuccess`:
+      1. Detecta as contagens acumuladas da bobina anterior.
+      2. Grava o lote anterior no Supabase (`createBatchWasteRecords`) caso haja defeitos registrados.
+      3. Zera imediatamente os contadores locais da tela.
+      4. Ativa o novo código de bobina.
+      5. Dispara o novo modal Pop-up de transição.
+  - **Componente Assistivo de Pop-up (`BobinaTransitionModal`):**
+    - Criado [`components/terminal/bobina-transition-modal.tsx`](file:///c:/temp/residuoBagF1/components/terminal/bobina-transition-modal.tsx) em conformidade com o design system (zero emojis):
+      - **Confirmação da Bobina Anterior:** Informa o número da bobina encerrada e a quantidade total de peças gravadas no banco com detalhamento por tipo de defeito (Tecelagem, Corte, Emenda).
+      - **Destaque Visual da Nova Bobina:** Notificação em destaque "A partir de agora, as informações pertencem à: Bobina nº XXXXX" alertando que os contadores foram zerados e pertencem ao novo lote.
+      - **Ação Tátil de Confirmação:** Botão de alta visibilidade `Entendido • Continuar Trabalho` com atalhos de teclado (Enter / Espaço) e design 100% responsivo para telas táteis.
+  - **Botão Amigável "Nova Bobina":**
+    - O botão do cabeçalho agora exibe claramente "Nova Bobina", permitindo abrir o leitor caso o operador queira trocar manualmente sem leitor físico.
+  - **Validação de Build:** `npm run build` executado com êxito (zero erros).

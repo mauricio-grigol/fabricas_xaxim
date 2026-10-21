@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { QrCode, ShieldAlert, Scissors, Layers, RefreshCw, Check, Send, Tablet, Edit3 } from "lucide-react";
+import { QrCode, ShieldAlert, Scissors, Layers, Check, Tablet, Edit3 } from "lucide-react";
 import { BarcodeScannerModal } from "@/components/terminal/barcode-scanner-modal";
 import { EditBobinaModal } from "@/components/terminal/edit-bobina-modal";
+import { BobinaTransitionModal, BobinaTransitionData } from "@/components/terminal/bobina-transition-modal";
 import { CalculatorCounterCard } from "@/components/terminal/calculator-counter-card";
 import { PwaInstallButton } from "@/components/pwa/pwa-install-button";
 import { DEFAULT_MACHINES, WasteType } from "@/types/waste";
@@ -20,6 +21,7 @@ export default function TabletTerminalPage() {
   const [activeBobina, setActiveBobina] = useState<string>("");
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [transitionData, setTransitionData] = useState<BobinaTransitionData | null>(null);
   const [isCommitting, setIsCommitting] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [counts, setCounts] = useState<Record<WasteType, number>>({
@@ -68,13 +70,7 @@ export default function TabletTerminalPage() {
       const cleanBobina = currentBobina.trim();
 
       // Salva no banco de dados apenas se houver pecas apontadas e bobina identificada
-      if (total > 0) {
-        if (!cleanBobina) {
-          setToastMessage("Erro: Não é possível salvar sem o código da bobina!");
-          setTimeout(() => setToastMessage(null), 3500);
-          return;
-        }
-
+      if (total > 0 && cleanBobina) {
         setIsCommitting(true);
         try {
           const toSave: WasteRecordInput[] = [];
@@ -84,7 +80,7 @@ export default function TabletTerminalPage() {
               wasteType: "falha_tecelagem",
               quantity: currentCounts.falha_tecelagem,
               bobinaNumero: cleanBobina,
-              notes: `Lote finalizado Bobina ${cleanBobina}`,
+              notes: `Lote automático Bobina ${cleanBobina}`,
             });
           }
           if (currentCounts.falha_corte > 0) {
@@ -93,7 +89,7 @@ export default function TabletTerminalPage() {
               wasteType: "falha_corte",
               quantity: currentCounts.falha_corte,
               bobinaNumero: cleanBobina,
-              notes: `Lote finalizado Bobina ${cleanBobina}`,
+              notes: `Lote automático Bobina ${cleanBobina}`,
             });
           }
           if (currentCounts.emenda > 0) {
@@ -102,17 +98,15 @@ export default function TabletTerminalPage() {
               wasteType: "emenda",
               quantity: currentCounts.emenda,
               bobinaNumero: cleanBobina,
-              notes: `Lote finalizado Bobina ${cleanBobina}`,
+              notes: `Lote automático Bobina ${cleanBobina}`,
             });
           }
 
           await createBatchWasteRecords(toSave);
-          setToastMessage(
-            `Bobina ${cleanBobina} salva com sucesso (${total} pçs totalizadas)`
-          );
         } catch (err) {
           console.error("Erro ao salvar lote da bobina:", err);
-          setToastMessage("Erro ao gravar no banco. Tente novamente.");
+          setToastMessage("Erro ao gravar dados no banco de dados.");
+          setTimeout(() => setToastMessage(null), 3500);
         } finally {
           setIsCommitting(false);
         }
@@ -131,12 +125,7 @@ export default function TabletTerminalPage() {
       if (nextBobinaCode !== undefined) {
         setActiveBobina(nextBobinaCode);
         localStorage.setItem(STORAGE_BOBINA_KEY, nextBobinaCode);
-        if (nextBobinaCode) {
-          setToastMessage(`Nova bobina iniciada: ${nextBobinaCode} • Contagem zerada`);
-        }
       }
-
-      setTimeout(() => setToastMessage(null), 3500);
     },
     []
   );
@@ -152,14 +141,38 @@ export default function TabletTerminalPage() {
     localStorage.setItem(STORAGE_MACHINE_KEY, id);
   };
 
-  // Sucesso de leitura/digitacao de nova bobina
+  // Sucesso de leitura/digitação de nova bobina: Salva automaticamente a anterior e abre o Pop-up
   const handleScanSuccess = useCallback(
     async (code: string) => {
       const cleanCode = code.trim();
       if (!cleanCode) return;
-      // Salva a bobina anterior com o total acumulado e inicializa a nova zerada
+
+      // Se for exatamente a mesma bobina já ativa
+      if (cleanCode === activeBobina) {
+        setToastMessage(`A Bobina ${cleanCode} já é a bobina ativa atual.`);
+        setTimeout(() => setToastMessage(null), 3000);
+        setIsScannerOpen(false);
+        return;
+      }
+
+      const prevBobina = activeBobina;
+      const prevCounts = { ...counts };
+      const prevTotal =
+        prevCounts.falha_tecelagem +
+        prevCounts.falha_corte +
+        prevCounts.emenda;
+
+      // Executa o salvamento no banco e atualiza a bobina ativa
       await commitBobinaSession(selectedMachineId, activeBobina, counts, cleanCode);
       setIsScannerOpen(false);
+
+      // Abre o Pop-up com as informações da bobina salva e da nova bobina
+      setTransitionData({
+        previousBobina: prevBobina,
+        previousTotal: prevTotal,
+        previousBreakdown: prevCounts,
+        newBobina: cleanCode,
+      });
     },
     [activeBobina, commitBobinaSession, counts, selectedMachineId]
   );
@@ -172,12 +185,6 @@ export default function TabletTerminalPage() {
     localStorage.setItem(STORAGE_BOBINA_KEY, clean);
     setToastMessage(`Código da bobina corrigido para: ${clean} (contagem mantida)`);
     setTimeout(() => setToastMessage(null), 3500);
-  };
-
-  // Concluir e iniciar nova bobina
-  const handleClearBobina = async () => {
-    await commitBobinaSession(selectedMachineId, activeBobina, counts, "");
-    setIsScannerOpen(true);
   };
 
   // Listener para leitores oticos de codigo de barras USB/Bluetooth direto na tela
@@ -308,28 +315,15 @@ export default function TabletTerminalPage() {
                 </span>
               </button>
 
-              {/* Botao de Finalizar Bobina quando houver pecas acumuladas */}
-              {totalBobina > 0 && (
-                <button
-                  type="button"
-                  onClick={() => commitBobinaSession(selectedMachineId, activeBobina, counts)}
-                  disabled={isCommitting}
-                  className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border-2 border-emerald-700 bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer text-xs sm:text-sm font-black transition-all shadow-md active:scale-95 shrink-0"
-                  title="Salvar quantidade totalizada no banco e encerrar bobina"
-                >
-                  <Send className="w-3.5 h-3.5 stroke-[2.5]" />
-                  <span>Salvar ({totalBobina})</span>
-                </button>
-              )}
-
+              {/* Botão de Trocar/Bipar Nova Bobina (Salva a anterior automaticamente) */}
               <button
                 type="button"
-                onClick={handleClearBobina}
-                className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border-2 border-slate-800 bg-slate-800 hover:bg-slate-700 text-white cursor-pointer text-xs sm:text-sm font-bold transition-colors shadow-sm shrink-0"
-                title="Concluir esta bobina e iniciar nova"
+                onClick={() => setIsScannerOpen(true)}
+                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border-2 border-indigo-400 bg-indigo-50 hover:bg-indigo-100 text-indigo-950 cursor-pointer text-xs sm:text-sm font-black transition-colors shadow-sm shrink-0"
+                title="Bipar ou informar nova bobina (salva a atual automaticamente no banco)"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span className="hidden md:inline">Nova</span>
+                <QrCode className="w-3.5 h-3.5 text-indigo-700" />
+                <span className="hidden md:inline">Nova Bobina</span>
               </button>
             </div>
           ) : (
@@ -432,6 +426,12 @@ export default function TabletTerminalPage() {
         currentBobina={activeBobina}
         onClose={() => setIsEditModalOpen(false)}
         onSave={handleSaveCorrectedBobina}
+      />
+
+      {/* Pop-up de Transição e Confirmação de Salvamento da Bobina */}
+      <BobinaTransitionModal
+        data={transitionData}
+        onClose={() => setTransitionData(null)}
       />
     </div>
   );

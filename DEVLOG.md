@@ -40,10 +40,10 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **13.1 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding)* |
+| **Total de Horas Trabalhadas** | **13.5 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 1.965,00** |
-| **Última Sessão Contabilizada** | 2026-10-21 (+0.3 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 2.025,00** |
+| **Última Sessão Contabilizada** | 2026-10-21 (+0.4 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
@@ -346,7 +346,28 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
       - **Ação Tátil de Confirmação:** Botão de alta visibilidade `Entendido • Continuar Trabalho` com atalhos de teclado (Enter / Espaço) e design 100% responsivo para telas táteis.
   - **Botão Amigável "Nova Bobina":**
     - O botão do cabeçalho agora exibe claramente "Nova Bobina", permitindo abrir o leitor caso o operador queira trocar manualmente sem leitor físico.
-  - **Validação de Build:** `npm run build` executado com êxito (zero erros).
+  - **Validação de Build:** `npm run build` aprovado com 100% de sucesso.
+
+### Entrada #020 — Blindagem Definitiva de Rolagem Vertical e Botão Cancelar com Pop-up de Confirmação
+- **Demanda do Usuário:**
+  > *"ainda tem uma pequena rolagem vertical na tela, corrija isto, e também acrescente um botão cancelar no modo tablet pra caso queira cancelar porém com um aviso em pop-up deseja cancelar mesmo, as informações serão perdidas."*
+- **Decisões Técnicas:**
+  - **Eliminação Absoluta da Rolagem Vertical (Zero-Scroll Kiosk):**
+    - **Diagnóstico da Pequena Rolagem:** A unidade `w-screen` (100vw) e a ausência de travamento no `body` geravam uma sutil discrepância de altura quando o navegador móvel calculava a barra de endereços / status bar, somada à possibilidade de quebra de linha (`flex-wrap`) no cabeçalho em resoluções tablet como 1024x600 ou 1280x800.
+    - **Fixação por Viewport `fixed inset-0`:** O container raiz do terminal foi configurado como `fixed inset-0 w-full h-full overflow-hidden`, eliminando 100% de margens, barras de rolagem ou elásticos de scroll.
+    - **Bloqueio no DOM via React Effect:** Ao montar o `/terminal`, o `document.body` e `document.documentElement` têm seu estilo forçado para `overflow: hidden; height: 100%;` e são restaurados ao desmontar.
+    - **Compactação Vertical dos Cards de Apontamento (`CalculatorCounterCard`):** Visores e botões tácteis recalibrados com padding inteligente (`h-12` a `h-16`, mantendo conformidade ergonômica > 48px) para garantir flexibilidade perfeita em tablets de qualquer proporção sem transbordar.
+    - **Prevenção de Quebra no Cabeçalho:** O cabeçalho foi fixado em linha única com alinhamento horizontal direto.
+  - **Botão Cancelar no Modo Tablet e Pop-up Assistivo (`CancelBobinaModal`):**
+    - Inserido botão tátil **"Cancelar"** (ícone `Ban` com tema rose) ao lado da bobina ativa no cabeçalho.
+    - **Modal de Confirmação com Alerta Prévio:** Ao clicar, abre diálogo com aviso em destaque:
+      - *"Deseja realmente cancelar? As informações serão perdidas permanentemente!"*
+      - Resumo das peças acumuladas por defeito que serão descartadas.
+      - Aviso explícito de que nenhum dado será gravado no banco de dados.
+    - **Ações Tácteis:**
+      - *"Não, Voltar"* (foco padrão, tecla Escape suportada).
+      - *"Sim, Cancelar"* (limpa contadores, limpa bobina ativa no armazenamento e reabre tela para nova identificação).
+  - **Validação de Build:** `npm run build` executado com êxito (zero erros TypeScript/Next.js).
 
 ### Entrada #019 — Eliminação de Rolagem no Tablet e Encaixe da Assinatura no Cabeçalho Superior
 - **Demanda do Usuário:**

@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { QrCode, ShieldAlert, Scissors, Layers, Check, Tablet, Edit3 } from "lucide-react";
+import { QrCode, ShieldAlert, Scissors, Layers, Check, Tablet, Edit3, Ban } from "lucide-react";
 import { BarcodeScannerModal } from "@/components/terminal/barcode-scanner-modal";
 import { EditBobinaModal } from "@/components/terminal/edit-bobina-modal";
+import { CancelBobinaModal } from "@/components/terminal/cancel-bobina-modal";
 import { BobinaTransitionModal, BobinaTransitionData } from "@/components/terminal/bobina-transition-modal";
 import { CalculatorCounterCard } from "@/components/terminal/calculator-counter-card";
 import { PwaInstallButton } from "@/components/pwa/pwa-install-button";
@@ -21,6 +22,7 @@ export default function TabletTerminalPage() {
   const [activeBobina, setActiveBobina] = useState<string>("");
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [transitionData, setTransitionData] = useState<BobinaTransitionData | null>(null);
   const [isCommitting, setIsCommitting] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -29,6 +31,22 @@ export default function TabletTerminalPage() {
     falha_corte: 0,
     emenda: 0,
   });
+
+  // Trava rigorosamente qualquer rolagem de tela no modo tablet
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    const prevHeight = document.body.style.height;
+    document.body.style.overflow = "hidden";
+    document.body.style.height = "100%";
+    document.documentElement.style.overflow = "hidden";
+    document.documentElement.style.height = "100%";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.body.style.height = prevHeight;
+      document.documentElement.style.overflow = "";
+      document.documentElement.style.height = "";
+    };
+  }, []);
 
   // Carrega estado inicial persistido da sessão do tablet
   useEffect(() => {
@@ -187,6 +205,24 @@ export default function TabletTerminalPage() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
+  // Cancelamento e descarte do lote atual confirmado pelo operador
+  const handleConfirmCancel = () => {
+    const zeroCounts: Record<WasteType, number> = {
+      falha_tecelagem: 0,
+      falha_corte: 0,
+      emenda: 0,
+    };
+    setCounts(zeroCounts);
+    localStorage.removeItem(STORAGE_PENDING_COUNTS_KEY);
+
+    setActiveBobina("");
+    localStorage.removeItem(STORAGE_BOBINA_KEY);
+
+    setIsCancelModalOpen(false);
+    setToastMessage("Apontamento cancelado. As informações foram descartadas.");
+    setTimeout(() => setToastMessage(null), 3500);
+  };
+
   // Listener para leitores oticos de codigo de barras USB/Bluetooth direto na tela
   useEffect(() => {
     let buffer = "";
@@ -251,16 +287,16 @@ export default function TabletTerminalPage() {
   const totalBobina = counts.falha_tecelagem + counts.falha_corte + counts.emenda;
 
   return (
-    <div className="h-[100dvh] w-screen overflow-hidden flex flex-col p-2 sm:p-2.5 lg:p-3 gap-1.5 sm:gap-2 select-none bg-slate-100">
+    <div className="fixed inset-0 w-full h-full overflow-hidden flex flex-col p-1.5 sm:p-2 gap-1.5 select-none bg-slate-100">
       {/* Barra Unificada Superior Compacta (Header + Maquinas + Bobina + App) */}
-      <header className="bg-white rounded-2xl px-2.5 sm:px-4 py-1.5 sm:py-2 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 shrink-0 border-2 border-slate-300 shadow-md">
+      <header className="bg-white rounded-2xl px-2.5 sm:px-3 py-1 sm:py-1.5 flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 border-2 border-slate-300 shadow-md">
         {/* Esquerda: Identificador F1 + Destaque de Autoria Mauricio Grigol */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-cyan-600 to-cyan-800 flex items-center justify-center text-white shadow-md border border-cyan-700 shrink-0">
             <Tablet className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
           </div>
           <div>
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-1.5">
               <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-600 animate-pulse" />
               <span className="font-heading font-black text-xs sm:text-sm lg:text-base text-slate-900 leading-none">
                 Terminal F1
@@ -300,18 +336,18 @@ export default function TabletTerminalPage() {
         </div>
 
         {/* Direita: Bobina Ativa + Botoes de Acao + PWA + Total */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap sm:flex-nowrap">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {activeBobina ? (
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-1 sm:gap-1.5">
               {/* Botao de Visualizacao e Correcao da Bobina */}
               <button
                 type="button"
                 onClick={() => setIsEditModalOpen(true)}
-                className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border-2 border-sky-400 bg-sky-50 hover:bg-sky-100 text-sky-950 transition-colors cursor-pointer shadow-sm group"
+                className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl border-2 border-sky-400 bg-sky-50 hover:bg-sky-100 text-sky-950 transition-colors cursor-pointer shadow-sm group"
                 title="Clique para corrigir o código da bobina se digitado ou captado errado"
               >
                 <QrCode className="w-4 h-4 text-sky-700 shrink-0" />
-                <span className="font-mono font-black text-xs sm:text-sm max-w-[100px] sm:max-w-[130px] truncate">
+                <span className="font-mono font-black text-xs sm:text-sm max-w-[90px] sm:max-w-[120px] truncate">
                   {activeBobina}
                 </span>
                 <span className="flex items-center gap-0.5 text-[9px] sm:text-[10px] uppercase font-extrabold text-sky-800 bg-sky-200/70 px-1 py-0.5 rounded-md ml-0.5 group-hover:bg-sky-200 shrink-0">
@@ -320,11 +356,22 @@ export default function TabletTerminalPage() {
                 </span>
               </button>
 
+              {/* Botão Cancelar Bobina / Lote */}
+              <button
+                type="button"
+                onClick={() => setIsCancelModalOpen(true)}
+                className="flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl border-2 border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-800 cursor-pointer text-xs sm:text-sm font-black transition-colors shadow-sm shrink-0"
+                title="Cancelar e descartar dados desta bobina"
+              >
+                <Ban className="w-3.5 h-3.5 text-rose-600" />
+                <span className="hidden md:inline">Cancelar</span>
+              </button>
+
               {/* Botão de Trocar/Bipar Nova Bobina (Salva a anterior automaticamente) */}
               <button
                 type="button"
                 onClick={() => setIsScannerOpen(true)}
-                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border-2 border-indigo-400 bg-indigo-50 hover:bg-indigo-100 text-indigo-950 cursor-pointer text-xs sm:text-sm font-black transition-colors shadow-sm shrink-0"
+                className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl border-2 border-indigo-400 bg-indigo-50 hover:bg-indigo-100 text-indigo-950 cursor-pointer text-xs sm:text-sm font-black transition-colors shadow-sm shrink-0"
                 title="Bipar ou informar nova bobina (salva a atual automaticamente no banco)"
               >
                 <QrCode className="w-3.5 h-3.5 text-indigo-700" />
@@ -432,6 +479,16 @@ export default function TabletTerminalPage() {
       <BobinaTransitionModal
         data={transitionData}
         onClose={() => setTransitionData(null)}
+      />
+
+      {/* Modal de Confirmação de Cancelamento do Lote */}
+      <CancelBobinaModal
+        isOpen={isCancelModalOpen}
+        bobinaNumero={activeBobina}
+        totalCounts={totalBobina}
+        breakdown={counts}
+        onClose={() => setIsCancelModalOpen(false)}
+        onConfirmCancel={handleConfirmCancel}
       />
     </div>
   );

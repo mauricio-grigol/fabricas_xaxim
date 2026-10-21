@@ -21,6 +21,7 @@ export default function TerminalLayout({
       <head>
         <link rel="manifest" href="/manifest-terminal.json" />
         <meta name="theme-color" content="#0284c7" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
         <link rel="icon" href="/pwa-terminal-icon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/pwa-terminal-icon.svg" />
       </head>

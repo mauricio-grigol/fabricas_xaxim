@@ -37,28 +37,28 @@ export function WasteMatrixTable({ records, machines, className }: WasteMatrixTa
   });
 
   const getHeatmapColor = (val: number) => {
-    if (val === 0) return "text-slate-400 dark:text-slate-500 bg-transparent";
+    if (val === 0) return "text-slate-400 bg-slate-50 border border-slate-200";
     const ratio = val / (grandTotal || 1);
     if (ratio > 0.3)
-      return "bg-rose-500/15 dark:bg-rose-500/25 text-rose-700 dark:text-rose-200 font-bold border border-rose-500/30 dark:border-rose-500/50 shadow-sm";
+      return "bg-rose-100 text-rose-900 font-extrabold border-2 border-rose-300 shadow-sm";
     if (ratio > 0.15)
-      return "bg-amber-500/15 dark:bg-amber-500/25 text-amber-700 dark:text-amber-200 font-bold border border-amber-500/30 dark:border-amber-500/50 shadow-sm";
-    return "bg-cyan-500/10 dark:bg-cyan-500/25 text-cyan-800 dark:text-cyan-200 font-medium border border-cyan-500/20 dark:border-cyan-500/40";
+      return "bg-amber-100 text-amber-950 font-extrabold border-2 border-amber-300 shadow-sm";
+    return "bg-cyan-50 text-cyan-900 font-bold border-2 border-cyan-300";
   };
 
   return (
-    <div className={cn("glow-card p-5 sm:p-6 space-y-4", className)}>
-      <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+    <div className={cn("glow-card p-5 sm:p-6 space-y-4 bg-white border-2 border-slate-300 shadow-sm", className)}>
+      <div className="flex items-center justify-between pb-3 border-b-2 border-slate-200">
         <div>
-          <h3 className="font-heading font-bold text-base text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <Grid3X3 className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+          <h3 className="font-heading font-extrabold text-base text-slate-900 flex items-center gap-2">
+            <Grid3X3 className="w-4 h-4 text-cyan-700" />
             <span>Matriz Cruzada: Postos de Trabalho x Defeitos</span>
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-500 font-medium">
             Mapeamento térmico de peças perdidas por máquina e causa
           </p>
         </div>
-        <span className="text-xs font-bold font-heading px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+        <span className="text-xs font-black font-heading px-3 py-1 rounded-lg bg-slate-100 border-2 border-slate-300 text-slate-800">
           Total: {grandTotal.toLocaleString("pt-BR")} pçs
         </span>
       </div>
@@ -66,7 +66,7 @@ export function WasteMatrixTable({ records, machines, className }: WasteMatrixTa
       <div className="overflow-x-auto">
         <table className="w-full text-center text-xs">
           <thead>
-            <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-200 font-semibold uppercase tracking-wider">
+            <tr className="border-b-2 border-slate-200 text-slate-700 font-extrabold uppercase tracking-wider text-[11px]">
               <th className="py-2.5 px-3 text-left">Posto / Máquina</th>
               <th className="py-2.5 px-3">Tecelagem</th>
               <th className="py-2.5 px-3">Corte</th>
@@ -75,15 +75,15 @@ export function WasteMatrixTable({ records, machines, className }: WasteMatrixTa
               <th className="py-2.5 px-3 text-right">Impacto (%)</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono">
+          <tbody className="divide-y divide-slate-200 font-mono">
             {machines.map((m) => {
               const rowTotal = machineTotals[m.id] || 0;
               const pct = grandTotal > 0 ? Math.round((rowTotal / grandTotal) * 100) : 0;
 
               return (
-                <tr key={m.id} className="hover:bg-cyan-500/5 dark:hover:bg-cyan-500/10 transition-colors">
-                  <td className="py-3 px-3 text-left font-sans font-bold text-slate-900 dark:text-white">
-                    {m.name} <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">({m.code})</span>
+                <tr key={m.id} className="hover:bg-cyan-50/60 transition-colors">
+                  <td className="py-3 px-3 text-left font-sans font-bold text-slate-900">
+                    {m.name} <span className="text-[11px] font-medium text-slate-500">({m.code})</span>
                   </td>
                   {wasteTypes.map((type) => {
                     const count = matrix[m.id]?.[type] || 0;
@@ -95,10 +95,10 @@ export function WasteMatrixTable({ records, machines, className }: WasteMatrixTa
                       </td>
                     );
                   })}
-                  <td className="py-3 px-3 text-right font-bold font-heading text-slate-900 dark:text-white">
+                  <td className="py-3 px-3 text-right font-black font-heading text-slate-950 text-sm">
                     {rowTotal}
                   </td>
-                  <td className="py-3 px-3 text-right font-sans text-slate-700 dark:text-slate-200 font-semibold">
+                  <td className="py-3 px-3 text-right font-sans text-slate-800 font-bold">
                     {pct}%
                   </td>
                 </tr>
@@ -106,13 +106,13 @@ export function WasteMatrixTable({ records, machines, className }: WasteMatrixTa
             })}
           </tbody>
           <tfoot>
-            <tr className="border-t-2 border-slate-200 dark:border-slate-700 font-bold bg-slate-50/50 dark:bg-slate-800/50">
-              <td className="py-2.5 px-3 text-left font-sans text-slate-800 dark:text-slate-200">Total por Defeito</td>
-              <td className="py-2.5 px-3 text-cyan-700 dark:text-cyan-300 font-bold">{typeTotals.falha_tecelagem}</td>
-              <td className="py-2.5 px-3 text-amber-700 dark:text-amber-300 font-bold">{typeTotals.falha_corte}</td>
-              <td className="py-2.5 px-3 text-violet-700 dark:text-violet-300 font-bold">{typeTotals.emenda}</td>
-              <td className="py-2.5 px-3 text-right text-slate-900 dark:text-white font-heading">{grandTotal}</td>
-              <td className="py-2.5 px-3 text-right font-sans text-slate-500 dark:text-slate-400">100%</td>
+            <tr className="border-t-2 border-slate-300 font-extrabold bg-slate-100">
+              <td className="py-2.5 px-3 text-left font-sans text-slate-900">Total por Defeito</td>
+              <td className="py-2.5 px-3 text-rose-800 font-black">{typeTotals.falha_tecelagem}</td>
+              <td className="py-2.5 px-3 text-amber-900 font-black">{typeTotals.falha_corte}</td>
+              <td className="py-2.5 px-3 text-cyan-800 font-black">{typeTotals.emenda}</td>
+              <td className="py-2.5 px-3 text-right text-slate-950 font-heading font-black text-sm">{grandTotal}</td>
+              <td className="py-2.5 px-3 text-right font-sans text-slate-600">100%</td>
             </tr>
           </tfoot>
         </table>

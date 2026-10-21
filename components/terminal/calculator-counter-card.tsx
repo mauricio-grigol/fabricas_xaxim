@@ -25,25 +25,46 @@ export function CalculatorCounterCard({
 }: CalculatorCounterCardProps) {
   const themeStyles = {
     rose: {
-      border: "border-rose-200 hover:border-rose-300",
-      bgBadge: "bg-rose-50 text-rose-700 border-rose-200",
-      displayBg: "bg-rose-50/70 border-rose-200 shadow-inner",
-      btnPlus: "bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/25 active:scale-95",
-      btnMinus: "bg-white border-2 border-rose-200 text-rose-700 hover:bg-rose-50 active:scale-95",
+      cardBorder: "border-rose-400 hover:border-rose-500",
+      topBanner: "bg-rose-600 text-white",
+      badge: "bg-rose-100 text-rose-900 border-rose-300",
+      categoryText: "text-rose-950",
+      displayChamber:
+        "bg-gradient-to-b from-rose-50 via-rose-100/60 to-rose-100 border-2 border-rose-300 shadow-[inset_0_2px_6px_rgba(225,29,72,0.12)]",
+      displaySub: "text-rose-800",
+      displayCount: "text-slate-950",
+      btnMinus:
+        "bg-rose-100 hover:bg-rose-200 active:bg-rose-300 border-2 border-rose-400 text-rose-900 shadow-sm",
+      btnPlus:
+        "bg-gradient-to-r from-rose-600 via-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white border-2 border-rose-700 shadow-lg shadow-rose-600/30",
     },
     amber: {
-      border: "border-amber-200 hover:border-amber-300",
-      bgBadge: "bg-amber-50 text-amber-700 border-amber-200",
-      displayBg: "bg-amber-50/70 border-amber-200 shadow-inner",
-      btnPlus: "bg-amber-500 hover:bg-amber-400 text-white shadow-lg shadow-amber-500/25 active:scale-95",
-      btnMinus: "bg-white border-2 border-amber-200 text-amber-700 hover:bg-amber-50 active:scale-95",
+      cardBorder: "border-amber-400 hover:border-amber-500",
+      topBanner: "bg-amber-600 text-white",
+      badge: "bg-amber-100 text-amber-950 border-amber-300",
+      categoryText: "text-amber-950",
+      displayChamber:
+        "bg-gradient-to-b from-amber-50 via-amber-100/60 to-amber-100 border-2 border-amber-300 shadow-[inset_0_2px_6px_rgba(217,119,6,0.12)]",
+      displaySub: "text-amber-800",
+      displayCount: "text-slate-950",
+      btnMinus:
+        "bg-amber-100 hover:bg-amber-200 active:bg-amber-300 border-2 border-amber-400 text-amber-950 shadow-sm",
+      btnPlus:
+        "bg-gradient-to-r from-amber-600 via-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white border-2 border-amber-700 shadow-lg shadow-amber-600/30",
     },
     cyan: {
-      border: "border-cyan-200 hover:border-cyan-300",
-      bgBadge: "bg-cyan-50 text-cyan-700 border-cyan-200",
-      displayBg: "bg-cyan-50/70 border-cyan-200 shadow-inner",
-      btnPlus: "bg-cyan-600 hover:bg-cyan-500 text-white shadow-lg shadow-cyan-600/25 active:scale-95",
-      btnMinus: "bg-white border-2 border-cyan-200 text-cyan-700 hover:bg-cyan-50 active:scale-95",
+      cardBorder: "border-cyan-400 hover:border-cyan-500",
+      topBanner: "bg-cyan-600 text-white",
+      badge: "bg-cyan-100 text-cyan-950 border-cyan-300",
+      categoryText: "text-cyan-950",
+      displayChamber:
+        "bg-gradient-to-b from-cyan-50 via-cyan-100/60 to-cyan-100 border-2 border-cyan-300 shadow-[inset_0_2px_6px_rgba(8,145,178,0.12)]",
+      displaySub: "text-cyan-800",
+      displayCount: "text-slate-950",
+      btnMinus:
+        "bg-cyan-100 hover:bg-cyan-200 active:bg-cyan-300 border-2 border-cyan-400 text-cyan-950 shadow-sm",
+      btnPlus:
+        "bg-gradient-to-r from-cyan-600 via-cyan-600 to-cyan-500 hover:from-cyan-500 hover:to-cyan-400 text-white border-2 border-cyan-700 shadow-lg shadow-cyan-600/30",
     },
   }[colorTheme];
 
@@ -65,31 +86,71 @@ export function CalculatorCounterCard({
   return (
     <div
       className={cn(
-        "glow-card p-4 sm:p-5 border-2 flex flex-col justify-between h-full select-none transition-all",
-        themeStyles.border
+        "bg-white rounded-2xl p-4 sm:p-5 border-2 flex flex-col justify-between h-full select-none transition-all shadow-md",
+        themeStyles.cardBorder
       )}
     >
-      {/* Cabecalho Enxuto */}
-      <div className="flex items-center gap-2.5 pb-2.5 border-b border-slate-200">
-        <div className={cn("p-2 rounded-xl border shrink-0", themeStyles.bgBadge)}>
-          <Icon className="w-5 h-5 stroke-[2.5]" />
+      {/* Cabecalho com contraste nitido */}
+      <div className="flex items-center justify-between gap-2.5 pb-3 border-b-2 border-slate-200">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className={cn("p-2.5 rounded-xl shrink-0 shadow-sm", themeStyles.topBanner)}>
+            <Icon className="w-5 h-5 stroke-[2.5]" />
+          </div>
+          <h3
+            className={cn(
+              "font-heading font-black text-base sm:text-lg lg:text-xl tracking-tight truncate",
+              themeStyles.categoryText
+            )}
+          >
+            {label}
+          </h3>
         </div>
-        <h3 className="font-heading font-extrabold text-base sm:text-lg text-slate-900 tracking-tight truncate">
-          {label}
-        </h3>
+        <span
+          className={cn(
+            "text-[10px] sm:text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg border shrink-0",
+            themeStyles.badge
+          )}
+        >
+          {colorTheme === "rose"
+            ? "Tecelagem"
+            : colorTheme === "amber"
+            ? "Corte"
+            : "Emenda"}
+        </span>
       </div>
 
-      {/* Visor do Somatorio Gigante */}
+      {/* Visor do Somatorio Gigante com Profundidade e Alto Contraste */}
       <div className="my-auto py-2 flex flex-col items-center justify-center">
         <div
           className={cn(
-            "w-full py-4 px-2 rounded-2xl border-2 flex items-center justify-center shadow-inner",
-            themeStyles.displayBg
+            "w-full py-4 sm:py-5 px-3 rounded-2xl border-2 flex flex-col items-center justify-center transition-colors",
+            themeStyles.displayChamber
           )}
         >
-          <div className="font-mono font-black text-6xl sm:text-7xl lg:text-8xl text-slate-900 tracking-tighter leading-none">
+          <span
+            className={cn(
+              "text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest mb-1",
+              themeStyles.displaySub
+            )}
+          >
+            Total da Bobina
+          </span>
+          <div
+            className={cn(
+              "font-mono font-black text-6xl sm:text-7xl lg:text-8xl tracking-tighter leading-none my-1",
+              themeStyles.displayCount
+            )}
+          >
             {count}
           </div>
+          <span
+            className={cn(
+              "text-[11px] font-bold mt-1",
+              themeStyles.displaySub
+            )}
+          >
+            peças acumuladas
+          </span>
         </div>
       </div>
 
@@ -101,13 +162,13 @@ export function CalculatorCounterCard({
           onClick={handleMinus}
           disabled={count <= 0 || isLoading}
           className={cn(
-            "w-20 sm:w-24 h-20 sm:h-22 rounded-2xl border-2 flex flex-col items-center justify-center font-black transition-all cursor-pointer shadow-md active:scale-95 disabled:opacity-25 disabled:cursor-not-allowed shrink-0",
+            "w-20 sm:w-24 h-20 sm:h-22 rounded-2xl flex flex-col items-center justify-center font-black transition-all cursor-pointer active:scale-95 disabled:opacity-25 disabled:cursor-not-allowed shrink-0",
             themeStyles.btnMinus
           )}
           title="Diminuir uma peça (-1)"
         >
           <Minus className="w-8 h-8 stroke-[3.5]" />
-          <span className="text-[10px] font-sans font-bold uppercase tracking-wider mt-0.5">
+          <span className="text-[11px] font-mono font-black uppercase tracking-wider mt-0.5">
             -1
           </span>
         </button>
@@ -118,13 +179,13 @@ export function CalculatorCounterCard({
           onClick={handlePlus}
           disabled={isLoading}
           className={cn(
-            "flex-1 h-20 sm:h-22 rounded-2xl flex flex-col items-center justify-center font-black transition-all cursor-pointer shadow-xl active:scale-95",
+            "flex-1 h-20 sm:h-22 rounded-2xl flex flex-col items-center justify-center font-black transition-all cursor-pointer active:scale-[0.98]",
             themeStyles.btnPlus
           )}
           title="Adicionar uma peça (+1)"
         >
           <Plus className="w-9 h-9 stroke-[3.5]" />
-          <span className="text-xs font-sans font-bold uppercase tracking-wider mt-0.5">
+          <span className="text-xs sm:text-sm font-heading font-black uppercase tracking-wider mt-0.5">
             +1 Peça
           </span>
         </button>

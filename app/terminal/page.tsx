@@ -221,28 +221,28 @@ export default function TabletTerminalPage() {
   const totalBobina = counts.falha_tecelagem + counts.falha_corte + counts.emenda;
 
   return (
-    <div className="h-screen max-h-screen w-screen overflow-hidden flex flex-col p-2.5 sm:p-3.5 gap-2.5 sm:gap-3 select-none">
+    <div className="h-screen max-h-screen w-screen overflow-hidden flex flex-col p-2.5 sm:p-4 gap-2.5 sm:gap-3 select-none bg-slate-100">
       {/* Barra Unificada Superior Compacta (Header + Maquinas + Bobina) */}
-      <header className="glass-panel rounded-2xl px-3 sm:px-4 py-2 flex items-center justify-between gap-3 shrink-0 border border-slate-200 bg-white/90 shadow-sm">
+      <header className="bg-white rounded-2xl px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3 shrink-0 border-2 border-slate-300 shadow-md">
         {/* Esquerda: Retorno e Titulo */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
           <Link
             href="/"
-            className="p-2 rounded-xl text-xs font-semibold border border-slate-200 hover:border-cyan-500 text-slate-700 bg-white"
+            className="p-2.5 rounded-xl text-xs font-bold border-2 border-slate-300 hover:border-cyan-600 text-slate-800 bg-slate-50 hover:bg-slate-100 transition-colors shadow-sm"
             title="Voltar ao Dashboard"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
           </Link>
           <div className="hidden sm:flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="font-heading font-black text-sm text-slate-900">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse" />
+            <span className="font-heading font-black text-sm sm:text-base text-slate-900">
               Terminal F1
             </span>
           </div>
         </div>
 
         {/* Centro: Maquinas Fixadas com Memoria */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {DEFAULT_MACHINES.map((m) => {
             const isSelected = m.id === selectedMachineId;
             return (
@@ -251,10 +251,10 @@ export default function TabletTerminalPage() {
                 type="button"
                 onClick={() => handleSelectMachine(m.id)}
                 className={cn(
-                  "px-3 py-1.5 rounded-xl border text-center transition-all cursor-pointer font-heading font-bold text-xs",
+                  "px-3.5 sm:px-4 py-2 rounded-xl border-2 text-center transition-all cursor-pointer font-heading font-black text-xs sm:text-sm shadow-sm",
                   isSelected
-                    ? "bg-cyan-600 text-white border-cyan-600 shadow-md ring-2 ring-cyan-500"
-                    : "bg-white border-slate-200 text-slate-700 hover:border-slate-400 hover:bg-slate-50"
+                    ? "bg-cyan-600 text-white border-cyan-700 shadow-md ring-2 ring-cyan-400"
+                    : "bg-slate-50 border-slate-300 text-slate-800 hover:border-slate-400 hover:bg-slate-100"
                 )}
               >
                 {m.name}
@@ -266,15 +266,15 @@ export default function TabletTerminalPage() {
         {/* Direita: Bobina Ativa + Botoes de Acao + Total */}
         <div className="flex items-center gap-2 shrink-0">
           {activeBobina ? (
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setIsScannerOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-cyan-500/30 bg-cyan-50 hover:bg-cyan-100 text-cyan-800 transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl border-2 border-sky-400 bg-sky-50 hover:bg-sky-100 text-sky-950 transition-colors cursor-pointer shadow-sm"
                 title="Bipar ou alterar código da bobina"
               >
-                <QrCode className="w-4 h-4 text-cyan-600" />
-                <span className="font-mono font-bold text-xs max-w-[120px] truncate">
+                <QrCode className="w-4 h-4 text-sky-700" />
+                <span className="font-mono font-black text-xs sm:text-sm max-w-[130px] truncate">
                   {activeBobina}
                 </span>
               </button>
@@ -285,10 +285,10 @@ export default function TabletTerminalPage() {
                   type="button"
                   onClick={() => commitBobinaSession(selectedMachineId, activeBobina, counts)}
                   disabled={isCommitting}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 cursor-pointer text-xs font-bold transition-all shadow-sm active:scale-95"
+                  className="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl border-2 border-emerald-700 bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer text-xs sm:text-sm font-black transition-all shadow-md active:scale-95"
                   title="Salvar quantidade totalizada no banco e encerrar bobina"
                 >
-                  <Send className="w-3.5 h-3.5 text-emerald-600" />
+                  <Send className="w-3.5 h-3.5 stroke-[2.5]" />
                   <span className="hidden md:inline">Salvar ({totalBobina} pçs)</span>
                 </button>
               )}
@@ -296,7 +296,7 @@ export default function TabletTerminalPage() {
               <button
                 type="button"
                 onClick={handleClearBobina}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer text-xs font-semibold transition-colors shadow-sm"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-slate-800 bg-slate-800 hover:bg-slate-700 text-white cursor-pointer text-xs sm:text-sm font-bold transition-colors shadow-sm"
                 title="Concluir esta bobina e iniciar nova"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
@@ -307,15 +307,15 @@ export default function TabletTerminalPage() {
             <button
               type="button"
               onClick={() => setIsScannerOpen(true)}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border-2 border-cyan-500 bg-cyan-50 hover:bg-cyan-100 text-cyan-800 font-bold transition-all cursor-pointer shadow-sm animate-pulse text-xs"
+              className="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl border-2 border-amber-600 bg-amber-500 hover:bg-amber-400 text-white font-black transition-all cursor-pointer shadow-md text-xs sm:text-sm"
               title="Bipar código da nova bobina para iniciar contagem"
             >
-              <QrCode className="w-4 h-4 text-cyan-600" />
+              <QrCode className="w-4 h-4 stroke-[2.5]" />
               <span>Bipar Nova Bobina</span>
             </button>
           )}
 
-          <div className="hidden lg:flex items-center px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-mono font-bold text-slate-800">
+          <div className="hidden lg:flex items-center px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm font-mono font-black text-white shadow-sm">
             {totalBobina} pçs
           </div>
         </div>

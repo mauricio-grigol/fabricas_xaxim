@@ -40,10 +40,10 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **10.3 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod)* |
+| **Total de Horas Trabalhadas** | **10.7 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 1.545,00** |
-| **Última Sessão Contabilizada** | 2026-10-21 (+0.5 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 1.605,00** |
+| **Última Sessão Contabilizada** | 2026-10-21 (+0.4 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
@@ -232,3 +232,23 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
     - Nenhum registro fictício ou de teste inserido no banco de dados online (`waste_records` = 0 linhas confirmadas via SQL).
     - Eliminado array de registros mock (`SEED_RECORDS = []`) no serviço de resíduos do frontend, garantindo que o sistema inicie 100% limpo em produção.
   - **Validação de Build:** `npm run build` aprovado sem qualquer erro em todas as rotas estáticas e dinâmicas.
+
+### Entrada #013 — Design System Industrial de Alto Contraste para Terminal Tablet e Remoção de "Cloud F1"
+- **Demanda do Usuário:**
+  > *"melhore o designer as cores, no tablet ficou muito apagado. também tire aqle informe no canto superior com "Cloud F1""*
+- **Decisões Técnicas:**
+  - **Remoção do Badge "Cloud F1":**
+    - Eliminado o botão informativo no cabeçalho superior (`app-header.tsx`), mantendo apenas as ações essenciais e diretas (Modo Tablet, Power BI e Novo Lançamento).
+  - **Reformulação Visual do Terminal Tablet (`/terminal`) para Ambientes Fabris:**
+    - **Fundo com Profundidade Contrastante:** Alterado o plano de fundo do tablet para `bg-slate-100`, fazendo com que os cards e painéis brancos saltem visualmente em telas LCD de tablets industriais sob luz forte.
+    - **Cards de Defeito Vibrantes com Alto Contraste:**
+      - Bordas reforçadas de 2px a 3px com cores vivas e sólidas (`border-rose-400`, `border-amber-400`, `border-cyan-400`).
+      - Cabeçalhos de categoria em destaque com badges preenchidos em tom forte e rótulos de processo (Tear/Tecelagem, Corte/Guilhotina, Emenda de Transição).
+      - Visor digital dos números com câmara de exibição de alto impacto (`from-*-50 to-*-100`), bordas nítidas e algarismos em preto profundo (`text-slate-950 font-black`), eliminando a sensação de lavagem/apagado.
+      - Botão Diminuir (`-1`) repaginado com fundo colorido sólido suave e bordas bem marcadas, impedindo a confusão com botão desativado.
+      - Botão Adicionar (`+1`) com gradiente intenso e alto relevo tátil para toque rápido pelo operador.
+  - **Aprimoramento do Cabeçalho do Tablet e Seletores de Máquina:**
+    - Máquinas selecionadas com anel de foco `ring-2 ring-cyan-400` e fundo `bg-cyan-600`.
+    - Máquinas inativas com contorno firme `border-2 border-slate-300` e tipografia `font-black text-slate-800`.
+    - Botão de Bipar Nova Bobina com destaque em âmbar pulsante quando não houver bobina selecionada, e azul nítido com corte de texto seguro quando identificada.
+  - **Validação de Build:** `npm run build` aprovado com 100% das páginas estáticas e dinâmicas compiladas com sucesso.

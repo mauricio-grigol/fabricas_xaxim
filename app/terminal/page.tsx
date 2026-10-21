@@ -251,24 +251,29 @@ export default function TabletTerminalPage() {
   const totalBobina = counts.falha_tecelagem + counts.falha_corte + counts.emenda;
 
   return (
-    <div className="min-h-[100dvh] h-[100dvh] w-screen overflow-y-auto overflow-x-hidden flex flex-col p-2 sm:p-3 lg:p-4 gap-2 sm:gap-2.5 select-none bg-slate-100 custom-scrollbar">
-      {/* Barra Unificada Superior Compacta (Header + Maquinas + Bobina + PWA) */}
+    <div className="h-[100dvh] w-screen overflow-hidden flex flex-col p-2 sm:p-2.5 lg:p-3 gap-1.5 sm:gap-2 select-none bg-slate-100">
+      {/* Barra Unificada Superior Compacta (Header + Maquinas + Bobina + App) */}
       <header className="bg-white rounded-2xl px-2.5 sm:px-4 py-1.5 sm:py-2 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 shrink-0 border-2 border-slate-300 shadow-md">
-        {/* Esquerda: Identificador F1 (Sem botão de voltar ao dashboard) */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Esquerda: Identificador F1 + Destaque de Autoria Mauricio Grigol */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-cyan-600 to-cyan-800 flex items-center justify-center text-white shadow-md border border-cyan-700 shrink-0">
             <Tablet className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
           </div>
           <div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-600 animate-pulse" />
               <span className="font-heading font-black text-xs sm:text-sm lg:text-base text-slate-900 leading-none">
                 Terminal F1
               </span>
+              <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold border border-slate-300 shadow-2xs">
+                Desenvolvido por <strong className="text-slate-950 font-black">Mauricio Grigol</strong>
+              </span>
             </div>
-            <span className="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-              Modo Operador
-            </span>
+            <div className="flex items-center gap-1.5 text-[9px] sm:text-[10px] font-bold text-slate-500">
+              <span className="uppercase tracking-wider">Modo Operador</span>
+              <span className="sm:hidden text-slate-300">•</span>
+              <span className="sm:hidden text-slate-700 font-extrabold">Dev. Mauricio Grigol</span>
+            </div>
           </div>
         </div>
 
@@ -407,11 +412,6 @@ export default function TabletTerminalPage() {
           isDisabled={!activeBobina}
         />
       </main>
-
-      {/* Rodapé do Terminal Tablet com Assinatura */}
-      <footer className="text-center py-1 text-[11px] font-bold text-slate-500 tracking-wider shrink-0 select-none">
-        ResíduoBag F1 • Desenvolvido por <span className="text-slate-800 font-black">Mauricio Grigol</span>
-      </footer>
 
       {/* Modal Scanner */}
       <BarcodeScannerModal

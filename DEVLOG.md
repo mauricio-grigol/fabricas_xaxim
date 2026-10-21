@@ -40,10 +40,10 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **12.8 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal)* |
+| **Total de Horas Trabalhadas** | **13.1 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 1.920,00** |
-| **Última Sessão Contabilizada** | 2026-10-21 (+0.4 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 1.965,00** |
+| **Última Sessão Contabilizada** | 2026-10-21 (+0.3 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
@@ -347,3 +347,17 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
   - **Botão Amigável "Nova Bobina":**
     - O botão do cabeçalho agora exibe claramente "Nova Bobina", permitindo abrir o leitor caso o operador queira trocar manualmente sem leitor físico.
   - **Validação de Build:** `npm run build` executado com êxito (zero erros).
+
+### Entrada #019 — Eliminação de Rolagem no Tablet e Encaixe da Assinatura no Cabeçalho Superior
+- **Demanda do Usuário:**
+  > *"no modo tablet pode tirar o 'desenvolvido por Mauricio Grigol' da parte inferior pois gerou rolagem de tela e não pode acontecer isto no modo tablet. coloque na parte superior em destaque junto ao cabeçalho principal, encaixe sutil e bem feito"*
+- **Decisões Técnicas:**
+  - **Remoção do Rodapé Inferior no Modo Tablet:**
+    - Removida a tag `<footer>` que ocupava espaço vertical na base do terminal, eliminando qualquer transbordamento de altura.
+  - **Bloqueio Rigoroso contra Rolagem Vertical (Zero-Scroll):**
+    - Ajustado o container raiz para `h-[100dvh] w-screen overflow-hidden` com espaçamento interno otimizado (`p-2 sm:p-2.5 lg:p-3 gap-1.5 sm:gap-2`), garantindo que 100% da interface do tablet permaneça sempre travada e perfeitamente visível na viewport em qualquer resolução de tablet (1024x600, 1280x800, iPads, etc.).
+  - **Encaixe Sutil e em Destaque no Cabeçalho Principal:**
+    - Integrada a assinatura de autoria `Desenvolvido por Mauricio Grigol` diretamente ao lado do bloco do logotipo "Terminal F1" no cabeçalho superior:
+      - Em telas médias/tablets: Badge polido com borda suave `bg-slate-100 text-slate-700 text-[10px] font-bold border border-slate-300 shadow-2xs` com o nome em destaque `font-black text-slate-950`.
+      - Em telas menores: Subtítulo fluido compacto `Dev. Mauricio Grigol` mantendo a assinatura legível sem estourar a largura do cabeçalho.
+  - **Validação de Build:** `npm run build` aprovado com 100% de sucesso.

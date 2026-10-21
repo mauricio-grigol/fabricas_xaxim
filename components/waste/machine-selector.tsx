@@ -19,11 +19,11 @@ export function MachineSelector({
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       <div className="flex items-center justify-between">
-        <label className="text-xs uppercase tracking-wider font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-2">
-          <Cpu className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+        <label className="text-xs uppercase tracking-wider font-extrabold text-slate-900 flex items-center gap-2">
+          <Cpu className="w-4 h-4 text-cyan-600" />
           <span>Máquina em Operação (3 Unidades)</span>
         </label>
-        <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+        <span className="text-[11px] text-slate-700 font-bold">
           Selecione o posto de trabalho
         </span>
       </div>
@@ -37,10 +37,10 @@ export function MachineSelector({
               type="button"
               onClick={() => onSelectMachine(machine.id)}
               className={cn(
-                "relative flex items-center justify-between p-3.5 rounded-xl border text-left transition-all duration-200 cursor-pointer min-h-[52px]",
+                "relative flex items-center justify-between p-3.5 rounded-xl border-2 text-left transition-all duration-200 cursor-pointer min-h-[52px]",
                 isSelected
-                  ? "bg-cyan-500/10 border-cyan-500 dark:border-cyan-400 text-slate-900 dark:text-white shadow-[0_0_20px_rgba(6,182,212,0.18)] ring-1 ring-cyan-500/40"
-                  : "bg-white/70 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800"
+                  ? "bg-cyan-50 border-cyan-600 text-slate-950 shadow-md ring-1 ring-cyan-500/40"
+                  : "bg-white border-slate-300 text-slate-800 hover:border-slate-400 hover:bg-slate-50"
               )}
             >
               <div className="flex items-center gap-3">
@@ -49,21 +49,21 @@ export function MachineSelector({
                     "w-2.5 h-2.5 rounded-full transition-all",
                     isSelected
                       ? "bg-cyan-500 animate-pulse"
-                      : "bg-slate-400 dark:bg-slate-500"
+                      : "bg-slate-400"
                   )}
                 />
                 <div>
-                  <div className="font-heading font-bold text-sm tracking-tight text-slate-900 dark:text-white">
+                  <div className="font-heading font-black text-sm tracking-tight text-slate-950">
                     {machine.name}
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-300">
+                  <div className="text-[11px] text-slate-700 font-semibold">
                     {machine.code} • {machine.description}
                   </div>
                 </div>
               </div>
 
               {isSelected && (
-                <div className="p-1 rounded-full bg-cyan-500 text-white dark:text-slate-950">
+                <div className="p-1 rounded-full bg-cyan-600 text-white">
                   <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                 </div>
               )}

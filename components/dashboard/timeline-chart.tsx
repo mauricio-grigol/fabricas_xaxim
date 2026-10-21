@@ -35,16 +35,16 @@ export function TimelineChart({ records, className }: TimelineChartProps) {
   return (
     <div className={cn("glow-card p-5 sm:p-6 flex flex-col justify-between", className)}>
       <div>
-        <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex items-center justify-between mb-4 pb-3 border-b-2 border-slate-200">
           <div>
-            <h3 className="font-heading font-bold text-base text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <TrendingDown className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+            <h3 className="font-heading font-black text-base text-slate-950 flex items-center gap-2">
+              <TrendingDown className="w-4 h-4 text-cyan-600" />
               <span>Evolução Temporal Diária (Últimos 14 Dias)</span>
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Tendência de volume de perdas operacionais por data</p>
+            <p className="text-xs text-slate-700 font-bold">Tendência de volume de perdas operacionais por data</p>
           </div>
-          <span className="text-xs text-slate-600 dark:text-slate-300 font-medium flex items-center gap-1">
-            <Calendar className="w-3.5 h-3.5" />
+          <span className="text-xs text-slate-800 font-bold flex items-center gap-1">
+            <Calendar className="w-3.5 h-3.5 text-cyan-600" />
             Visão Diária
           </span>
         </div>
@@ -72,10 +72,10 @@ export function TimelineChart({ records, className }: TimelineChartProps) {
                     className={cn(
                       "w-full max-w-[24px] rounded-t-md transition-all duration-300",
                       isToday
-                        ? "bg-gradient-to-t from-cyan-600 to-cyan-400 shadow-[0_0_14px_rgba(6,182,212,0.6)] ring-1 ring-cyan-300/50"
+                        ? "bg-gradient-to-t from-cyan-600 to-cyan-400 shadow-[0_0_14px_rgba(6,182,212,0.6)] ring-1 ring-cyan-400"
                         : day.total > 0
-                        ? "bg-gradient-to-t from-slate-400 to-slate-300 dark:from-slate-600 dark:to-cyan-600 group-hover:from-cyan-600 group-hover:to-cyan-400"
-                        : "bg-slate-200 dark:bg-slate-800"
+                        ? "bg-gradient-to-t from-slate-400 to-slate-300 group-hover:from-cyan-600 group-hover:to-cyan-400"
+                        : "bg-slate-200"
                     )}
                   />
                 </div>
@@ -85,8 +85,8 @@ export function TimelineChart({ records, className }: TimelineChartProps) {
                   className={cn(
                     "text-[10px] font-mono",
                     isToday
-                      ? "text-cyan-600 dark:text-cyan-300 font-bold"
-                      : "text-slate-500 dark:text-slate-300"
+                      ? "text-cyan-800 font-black"
+                      : "text-slate-700 font-bold"
                   )}
                 >
                   {day.label.split("/")[0]}
@@ -97,9 +97,9 @@ export function TimelineChart({ records, className }: TimelineChartProps) {
         </div>
       </div>
 
-      <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+      <div className="pt-3 border-t-2 border-slate-200 flex items-center justify-between text-[11px] text-slate-700 font-semibold">
         <span>Dias sem apontamento são computados com zero</span>
-        <span className="font-semibold text-cyan-600 dark:text-cyan-400">Dia atual em destaque</span>
+        <span className="font-bold text-cyan-700">Dia atual em destaque</span>
       </div>
     </div>
   );

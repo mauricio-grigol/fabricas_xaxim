@@ -57,52 +57,52 @@ ON CONFLICT (id) DO NOTHING;`;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto">
       <div className="glow-card max-w-xl w-full p-4 sm:p-6 space-y-4 max-h-[94dvh] overflow-y-auto my-auto bg-white border-2 border-slate-300 rounded-2xl shadow-2xl">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex items-center justify-between pb-3 border-b-2 border-slate-200">
           <div className="flex items-center gap-2.5">
-            <Database className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
-            <h3 className="font-heading font-bold text-base text-slate-900 dark:text-slate-100">
+            <Database className="w-5 h-5 text-cyan-700" />
+            <h3 className="font-heading font-black text-base text-slate-950">
               Conexão com Supabase (Organização F1)
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="text-xs space-y-3 text-slate-600 dark:text-slate-200">
+        <div className="text-xs space-y-3 text-slate-800 font-medium">
           <p>
             Status Atual:{" "}
-            <strong className={isCloudConnected ? "text-emerald-500" : "text-amber-500 dark:text-amber-400"}>
+            <strong className={isCloudConnected ? "text-emerald-700 font-black" : "text-amber-800 font-black"}>
               {isCloudConnected
                 ? "Conectado ao Supabase Cloud"
                 : "Operando em Modo Local / Armazenamento Seguro no Navegador"}
             </strong>
           </p>
-          <p>
+          <p className="text-slate-700">
             Assim que seu projeto for criado na organização F1, adicione as variáveis no arquivo{" "}
-            <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono text-[11px] border border-slate-200 dark:border-slate-700">
+            <code className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-900 font-mono text-[11px] border border-slate-300 font-bold">
               .env.local
             </code>
             :
           </p>
 
-          <pre className="p-3 rounded-xl bg-slate-950 text-slate-100 border border-slate-800 font-mono text-[11px] overflow-x-auto">
+          <pre className="p-3 rounded-xl bg-slate-950 text-slate-100 border border-slate-800 font-mono text-[11px] overflow-x-auto font-bold">
             SUPABASE_URL=https://seu-projeto.supabase.co{"\n"}
             SUPABASE_ANON_KEY=sua-chave-anon-aqui
           </pre>
 
           <div className="flex items-center justify-between pt-2">
-            <span className="font-semibold text-slate-700 dark:text-slate-100">
+            <span className="font-black text-slate-900">
               Script SQL de Inicialização das Tabelas:
             </span>
             <button
               type="button"
               onClick={copySql}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border border-cyan-500/40 text-cyan-600 dark:text-cyan-300 hover:bg-cyan-500/10 cursor-pointer"
+              className="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold border border-cyan-600 text-cyan-800 hover:bg-cyan-50 cursor-pointer"
             >
               {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? "Copiado!" : "Copiar SQL"}</span>
@@ -114,11 +114,11 @@ ON CONFLICT (id) DO NOTHING;`;
           </pre>
         </div>
 
-        <div className="pt-2 flex justify-end">
+        <div className="pt-2 flex justify-end border-t-2 border-slate-200">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white cursor-pointer"
+            className="px-4 py-2 rounded-xl text-xs font-black bg-cyan-600 hover:bg-cyan-500 text-white border-2 border-cyan-700 cursor-pointer"
           >
             Entendido
           </button>

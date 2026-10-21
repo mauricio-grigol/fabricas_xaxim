@@ -36,8 +36,10 @@ export default function RootLayout({
     <html
       lang="pt-BR"
       className={`${outfit.variable} ${inter.variable}`}
+      style={{ colorScheme: "light" }}
     >
       <head>
+        <meta name="color-scheme" content="light" />
         <meta name="theme-color" content="#0891b2" />
         <link rel="icon" href="/pwa-icon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/pwa-icon.svg" />

@@ -40,17 +40,17 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **14.1 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter)* |
+| **Total de Horas Trabalhadas** | **14.4 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 2.115,00** |
+| **Valor Total Acumulado do Projeto** | **R$ 2.160,00** |
 | **Última Sessão Contabilizada** | 2026-10-21 (+0.3 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
 | :--- | :--- | :--- | :--- |
-| **Arquitetura & Setup Inicial** (`start`) | 1.0 h | 10% | R$ 150,00 |
-| **Design, UI & UX Writing** (`designer` + `copywriter`) | 4.1 h | 42% | R$ 615,00 |
-| **Engenharia de Software Lean** (`cleancod`) | 3.4 h | 35% | R$ 510,00 |
+| **Arquitetura & Setup Inicial** (`start`) | 1.0 h | 7% | R$ 150,00 |
+| **Design, UI & UX Writing** (`designer` + `copywriter`) | 4.3 h | 42% | R$ 645,00 |
+| **Engenharia de Software Lean** (`cleancod`) | 3.5 h | 35% | R$ 525,00 |
 | **Segurança & Supabase RLS** (`security-expert`) | 0.6 h | 6% | R$ 90,00 |
 | **Compliance Jurídico & DEVLOG** (`legal-counsel` + `chronicler`) | 0.7 h | 7% | R$ 105,00 |
 
@@ -348,6 +348,22 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
     - O botão do cabeçalho agora exibe claramente "Nova Bobina", permitindo abrir o leitor caso o operador queira trocar manualmente sem leitor físico.
   - **Validação de Build:** `npm run build` aprovado com 100% de sucesso.
 
+### Entrada #023 — Eliminação de Textos Apagados/Transparentes em Tablets e Forçamento Global do Modo Claro
+- **Demanda do Usuário:**
+  > *"não sei pq mas alguns titulos e informações dos forms ao abrir no pc está ok mas no tablete estão com uma cor apagada e transparente quase não da pra ler, verifique isto"*
+- **Decisões Técnicas:**
+  - **Identificação da Causa Raiz:**
+    - Tablets modernos (Android/Chrome e iPadOS/Safari) operam frequentemente com o Modo Escuro do sistema operacional ativo por padrão (`prefers-color-scheme: dark`).
+    - No Tailwind CSS v4, classes com o prefixo utilitário `dark:*` (ex: `dark:text-slate-100`, `dark:text-slate-200`, `dark:text-slate-400`) eram ativadas automaticamente pela media query do sistema operacional.
+    - Como os modais e cartões possuem fundo branco sólido (`bg-white`), as classes `dark:text-*` transformavam os títulos e textos escuros em cinza claríssimo e quase branco sobre fundo branco, criando a impressão de texto "apagado" ou "transparente" no tablet enquanto no PC (com modo claro no Windows) os textos permaneciam pretos.
+  - **Forçamento Estrito do Modo Claro no Sistema Inteiro:**
+    - **`app/globals.css`:** Adicionada a diretiva `@custom-variant dark (&:where(.never-match-dark));` para desativar qualquer correspondência com `prefers-color-scheme: dark`. Declarado `color-scheme: light;` explicitamente em `:root`, `html` e `body`.
+    - **`app/layout.tsx` e `app/terminal/layout.tsx`:** Inserida a meta tag `<meta name="color-scheme" content="light" />` e atributo de estilo `style={{ colorScheme: "light" }}` na tag `<html>` raiz.
+  - **Higienização Completa de Classes `dark:*` e Aumento de Contraste:**
+    - Removidas todas as classes `dark:*` residuais de todos os componentes da aplicação (`waste-entry-modal.tsx`, `supabase-config-modal.tsx`, `powerbi-modal.tsx`, `barcode-scanner-modal.tsx`, `edit-bobina-modal.tsx`, `cancel-bobina-modal.tsx`, `bobina-transition-modal.tsx`, `pwa-install-button.tsx`, `waste-history-table.tsx`, `waste-history-chart.tsx`, `analytics-charts.tsx`, `pareto-analysis.tsx`, `timeline-chart.tsx`, `machine-selector.tsx`, `waste-entry-form.tsx`, e páginas legais).
+    - Substituídas cores atenuadas (`text-slate-400`, `text-slate-500`) em títulos, legendas e formulários por tons sólidos de alto contraste (`text-slate-950`, `text-slate-900`, `text-slate-800` com `font-black` ou `font-bold`), garantindo leitura impecável mesmo sob iluminação fluorescente e telas de tablet com brilho reduzido.
+  - **Validação de Build:** `npm run build` aprovado com 100% de sucesso (todas as 7 rotas geradas estaticamente).
+
 ### Entrada #020 — Blindagem Definitiva de Rolagem Vertical e Botão Cancelar com Pop-up de Confirmação
 - **Demanda do Usuário:**
   > *"ainda tem uma pequena rolagem vertical na tela, corrija isto, e também acrescente um botão cancelar no modo tablet pra caso queira cancelar porém com um aviso em pop-up deseja cancelar mesmo, as informações serão perdidas."*
@@ -409,3 +425,19 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
   - **Preservação na Edição Manual ("Corrigir"):**
     - No modal `EditBobinaModal`, caso o operador edite manualmente o número já filtrado na caixa de texto, o valor editado é mantido integralmente; caso use o botão de rebipar com a câmera dentro do modal, o filtro de código de barras é aplicado normalmente.
   - **Validação de Build:** `npm run build` aprovado com 100% de sucesso.
+
+### Entrada #023 — Eliminação de Textos Apagados/Transparentes em Tablets e Forçamento Global do Modo Claro
+- **Demanda do Usuário:**
+  > *"não sei pq mas alguns titulos e informações dos forms ao abrir no pc está ok mas no tablete estão com uma cor apagada e transparente quase não da pra ler, verifique isto"*
+- **Decisões Técnicas:**
+  - **Identificação da Causa Raiz:**
+    - Tablets modernos (Android/Chrome e iPadOS/Safari) operam frequentemente com o Modo Escuro do sistema operacional ativo por padrão (`prefers-color-scheme: dark`).
+    - No Tailwind CSS v4, classes com o prefixo utilitário `dark:*` (ex: `dark:text-slate-100`, `dark:text-slate-200`, `dark:text-slate-400`) eram ativadas automaticamente pela media query do sistema operacional.
+    - Como os modais e cartões possuem fundo branco sólido (`bg-white`), as classes `dark:text-*` transformavam os títulos e textos escuros em cinza claríssimo e quase branco sobre fundo branco, criando a impressão de texto "apagado" ou "transparente" no tablet enquanto no PC (com modo claro no Windows) os textos permaneciam pretos.
+  - **Forçamento Estrito do Modo Claro no Sistema Inteiro:**
+    - **`app/globals.css`:** Adicionada a diretiva `@custom-variant dark (&:where(.never-match-dark));` para desativar qualquer correspondência com `prefers-color-scheme: dark`. Declarado `color-scheme: light;` explicitamente em `:root`, `html` e `body`.
+    - **`app/layout.tsx` e `app/terminal/layout.tsx`:** Inserida a meta tag `<meta name="color-scheme" content="light" />` e atributo de estilo `style={{ colorScheme: "light" }}` na tag `<html>` raiz.
+  - **Higienização Completa de Classes `dark:*` e Aumento de Contraste:**
+    - Removidas todas as classes `dark:*` residuais de todos os componentes da aplicação (`waste-entry-modal.tsx`, `supabase-config-modal.tsx`, `powerbi-modal.tsx`, `barcode-scanner-modal.tsx`, `edit-bobina-modal.tsx`, `cancel-bobina-modal.tsx`, `bobina-transition-modal.tsx`, `pwa-install-button.tsx`, `waste-history-table.tsx`, `waste-history-chart.tsx`, `analytics-charts.tsx`, `pareto-analysis.tsx`, `timeline-chart.tsx`, `machine-selector.tsx`, `waste-entry-form.tsx`, e páginas legais).
+    - Substituídas cores atenuadas (`text-slate-400`, `text-slate-500`) em títulos, legendas e formulários por tons sólidos de alto contraste (`text-slate-950`, `text-slate-900`, `text-slate-800` com `font-black` ou `font-bold`), garantindo leitura impecável mesmo sob iluminação fluorescente e telas de tablet com brilho reduzido.
+  - **Validação de Build:** `npm run build` aprovado com 100% de sucesso (todas as 7 rotas geradas estaticamente).

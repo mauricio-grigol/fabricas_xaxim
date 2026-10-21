@@ -65,11 +65,11 @@ export function WasteHistoryTable({
       {/* Cabecalho e Controles de Filtros */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b-2 border-slate-200">
         <div>
-          <h3 className="font-heading font-extrabold text-base text-slate-900 flex items-center gap-2">
+          <h3 className="font-heading font-extrabold text-base text-slate-950 flex items-center gap-2">
             <Clock className="w-4 h-4 text-cyan-600" />
             <span>Histórico de Lançamentos em Tempo Real</span>
           </h3>
-          <p className="text-xs text-slate-500 font-medium">
+          <p className="text-xs text-slate-700 font-bold">
             {filtered.length} registro(s) no filtro selecionado
           </p>
         </div>
@@ -86,7 +86,7 @@ export function WasteHistoryTable({
                   "px-2.5 py-1 rounded-md font-bold transition-colors cursor-pointer capitalize",
                   periodFilter === p
                     ? "bg-white text-cyan-800 font-black shadow-sm"
-                    : "text-slate-600 hover:text-slate-950"
+                    : "text-slate-700 hover:text-slate-950"
                 )}
               >
                 {p === "today" ? "Hoje" : p === "month" ? "Mês" : "Todos"}
@@ -98,7 +98,7 @@ export function WasteHistoryTable({
           <select
             value={machineFilter}
             onChange={(e) => setMachineFilter(e.target.value)}
-            className="text-xs px-2.5 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-900 font-bold focus:outline-none focus:ring-1 focus:ring-cyan-500"
+            className="text-xs px-2.5 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-950 font-bold focus:outline-none focus:ring-1 focus:ring-cyan-500"
           >
             <option value="all">Todas as Máquinas</option>
             {machines.map((m) => (
@@ -112,7 +112,7 @@ export function WasteHistoryTable({
           <select
             value={bobinaFilter}
             onChange={(e) => setBobinaFilter(e.target.value)}
-            className="text-xs px-2.5 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-900 font-mono font-bold focus:outline-none focus:ring-1 focus:ring-cyan-500"
+            className="text-xs px-2.5 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-950 font-mono font-bold focus:outline-none focus:ring-1 focus:ring-cyan-500"
           >
             <option value="all">Todas as Bobinas</option>
             {distinctBobinas.map((b) => (
@@ -129,9 +129,9 @@ export function WasteHistoryTable({
               value={bobinaSearch}
               onChange={(e) => setBobinaSearch(e.target.value)}
               placeholder="Buscar Bobina..."
-              className="text-xs pl-7 pr-2.5 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 w-32 focus:w-40 transition-all font-mono font-bold focus:outline-none focus:ring-1 focus:ring-cyan-500"
+              className="text-xs pl-7 pr-2.5 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-950 placeholder:text-slate-500 w-32 focus:w-40 transition-all font-mono font-bold focus:outline-none focus:ring-1 focus:ring-cyan-500"
             />
-            <QrCode className="w-3.5 h-3.5 absolute left-2 top-2 text-slate-500 pointer-events-none" />
+            <QrCode className="w-3.5 h-3.5 absolute left-2 top-2 text-slate-700 pointer-events-none" />
           </div>
 
           {/* Botao de Agrupamento de Lancamentos Fragmentados */}
@@ -167,8 +167,8 @@ export function WasteHistoryTable({
               </div>
             ) : (
               <table className="w-full text-left text-xs">
-                <thead className="sticky top-0 bg-slate-100 backdrop-blur z-10 border-b-2 border-slate-200">
-                  <tr className="text-slate-700 uppercase tracking-wider font-extrabold text-[11px]">
+                <thead className="sticky top-0 bg-slate-100 backdrop-blur z-10 border-b-2 border-slate-300">
+                  <tr className="text-slate-900 uppercase tracking-wider font-black text-[11px]">
                     <th className="py-2.5 px-3">Horário</th>
                     <th className="py-2.5 px-3">Máquina</th>
                     <th className="py-2.5 px-3">Bobina</th>
@@ -181,10 +181,10 @@ export function WasteHistoryTable({
                 <tbody className="divide-y divide-slate-200">
                   {filtered.map((item) => (
                     <tr key={item.id} className="hover:bg-cyan-50/60 transition-colors">
-                      <td className="py-2.5 px-3 font-mono font-medium text-slate-700">
+                      <td className="py-2.5 px-3 font-mono font-bold text-slate-800">
                         {formatDate(item.loggedAt)}
                       </td>
-                      <td className="py-2.5 px-3 font-bold text-slate-900">
+                      <td className="py-2.5 px-3 font-black text-slate-950">
                         {getMachineName(item.machineId)}
                       </td>
                       <td className="py-2.5 px-3 font-mono text-[11px] text-cyan-800 font-extrabold">
@@ -198,14 +198,14 @@ export function WasteHistoryTable({
                       <td className="py-2.5 px-3 text-right font-black font-heading text-slate-950 text-sm">
                         {item.quantity}
                       </td>
-                      <td className="py-2.5 px-3 text-slate-700 font-medium truncate max-w-[140px]">
+                      <td className="py-2.5 px-3 text-slate-800 font-semibold truncate max-w-[140px]">
                         {item.notes || "-"}
                       </td>
                       <td className="py-2.5 px-3 text-right">
                         <button
                           type="button"
                           onClick={() => onDeleteRecord(item.id)}
-                          className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                          className="p-1 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                           title="Excluir lançamento"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -217,9 +217,9 @@ export function WasteHistoryTable({
               </table>
             )}
           </div>
-          <div className="px-3 py-1.5 bg-slate-100 border-t-2 border-slate-200 flex justify-between items-center text-[10px] text-slate-600 font-medium">
+          <div className="px-3 py-1.5 bg-slate-100 border-t-2 border-slate-300 flex justify-between items-center text-[10px] text-slate-700 font-semibold">
             <span>Visualização limitada com rolagem interna suave</span>
-            <span className="font-bold text-slate-800">Total: {filtered.length} registro(s)</span>
+            <span className="font-black text-slate-950">Total: {filtered.length} registro(s)</span>
           </div>
         </div>
       </div>

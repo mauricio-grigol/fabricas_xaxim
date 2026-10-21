@@ -60,10 +60,10 @@ export function EditBobinaModal({
                 <Edit3 className="w-5 h-5 stroke-[2.5]" />
               </div>
               <div>
-                <h3 className="font-heading font-black text-base sm:text-lg text-slate-900">
+                <h3 className="font-heading font-black text-base sm:text-lg text-slate-950">
                   Corrigir Código da Bobina
                 </h3>
-                <p className="text-xs text-slate-500 font-medium">
+                <p className="text-xs text-slate-700 font-bold">
                   Altere a etiqueta sem zerar as peças contadas
                 </p>
               </div>
@@ -71,7 +71,7 @@ export function EditBobinaModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -79,7 +79,7 @@ export function EditBobinaModal({
 
           <form onSubmit={handleConfirm} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+              <label className="text-xs font-black uppercase tracking-wider text-slate-950">
                 Código Correto da Bobina *
               </label>
               <div className="flex gap-2">
@@ -93,7 +93,7 @@ export function EditBobinaModal({
                   autoFocus
                   placeholder="Ex: 546310..."
                   maxLength={80}
-                  className="flex-1 px-3.5 py-2.5 text-base font-mono font-black rounded-xl border-2 border-slate-300 focus:border-cyan-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-white text-slate-900"
+                  className="flex-1 px-3.5 py-2.5 text-base font-mono font-black rounded-xl border-2 border-slate-300 focus:border-cyan-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-white text-slate-950 placeholder:text-slate-500"
                 />
                 <button
                   type="button"
@@ -111,7 +111,7 @@ export function EditBobinaModal({
               )}
             </div>
 
-            <div className="bg-amber-50 border-2 border-amber-200 rounded-xl p-3 text-xs text-amber-900 leading-relaxed font-medium">
+            <div className="bg-amber-50 border-2 border-amber-300 rounded-xl p-3 text-xs text-amber-950 leading-relaxed font-bold">
               As peças já lançadas na tela serão transferidas automaticamente para este novo código de bobina.
             </div>
 
@@ -119,7 +119,7 @@ export function EditBobinaModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xl text-xs font-bold border-2 border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-black border-2 border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200 transition-colors cursor-pointer"
               >
                 Cancelar
               </button>

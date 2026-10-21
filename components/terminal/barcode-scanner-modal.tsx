@@ -108,10 +108,10 @@ export function BarcodeScannerModal({
               <ScanLine className="w-5 h-5 stroke-[2.5]" />
             </div>
             <div>
-              <h2 className="font-heading font-black text-sm sm:text-base text-slate-900">
+              <h2 className="font-heading font-black text-sm sm:text-base text-slate-950">
                 Leitor de Etiqueta da Bobina
               </h2>
-              <p className="text-[11px] text-slate-500 font-medium">
+              <p className="text-[11px] text-slate-700 font-bold">
                 O último dígito verificador da etiqueta é removido automaticamente
               </p>
             </div>
@@ -119,7 +119,7 @@ export function BarcodeScannerModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-600 hover:text-slate-950 hover:bg-slate-100 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -138,13 +138,13 @@ export function BarcodeScannerModal({
 
         {/* Entrada Manual ou Leitor USB / Bluetooth */}
         <form onSubmit={handleManualSubmit} className="space-y-2 pt-1">
-          <label className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center justify-between gap-1.5">
+          <label className="text-xs font-black text-slate-950 uppercase tracking-wider flex items-center justify-between gap-1.5">
             <span className="flex items-center gap-1.5">
               <QrCode className="w-3.5 h-3.5 text-cyan-600" />
               <span>Código da Etiqueta (Bip ou Digitação) *</span>
             </span>
             {previewFiltered && (
-              <span className="text-[11px] font-mono font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md normal-case">
+              <span className="text-[11px] font-mono font-black text-emerald-800 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-md normal-case">
                 Salva: {previewFiltered}
               </span>
             )}
@@ -156,7 +156,7 @@ export function BarcodeScannerModal({
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
               placeholder="Ex: 5463109 (salvará 546310)..."
-              className="flex-1 px-3.5 py-2.5 text-sm font-mono font-black rounded-xl border-2 border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              className="flex-1 px-3.5 py-2.5 text-sm font-mono font-black rounded-xl border-2 border-slate-300 bg-white text-slate-950 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
             />
             <button
               type="submit"

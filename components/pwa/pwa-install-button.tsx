@@ -96,10 +96,10 @@ export function PwaInstallButton({
                   )}
                 </div>
                 <div>
-                  <h3 className="font-heading font-black text-base sm:text-lg text-slate-900">
+                  <h3 className="font-heading font-black text-base sm:text-lg text-slate-950">
                     Instalar Aplicativo • {appTitle}
                   </h3>
-                  <p className="text-xs text-slate-500 font-medium">
+                  <p className="text-xs text-slate-700 font-bold">
                     Abra direto em tela cheia como aplicativo na fábrica
                   </p>
                 </div>
@@ -107,14 +107,14 @@ export function PwaInstallButton({
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="space-y-3 text-xs text-slate-700 font-medium leading-relaxed">
-              <p className="bg-indigo-50 border-2 border-indigo-200 rounded-xl p-3 text-indigo-950 font-bold">
+            <div className="space-y-3 text-xs text-slate-800 font-medium leading-relaxed">
+              <p className="bg-indigo-50 border-2 border-indigo-200 rounded-xl p-3 text-indigo-950 font-black">
                 {isTerminal
                   ? "Este atalho abrirá diretamente o Terminal Tablet em tela inteira, sem barras de navegador e sem acesso ao dashboard."
                   : "Este atalho instalará o Dashboard Gerencial com acesso rápido aos gráficos e relatórios."}
@@ -127,36 +127,36 @@ export function PwaInstallButton({
               )}
 
               <div className="space-y-2 pt-1">
-                <h4 className="font-black text-slate-900 uppercase tracking-wider text-[11px]">
+                <h4 className="font-black text-slate-950 uppercase tracking-wider text-[11px]">
                   Como adicionar à tela inicial no seu aparelho:
                 </h4>
 
                 <div className="p-3 rounded-xl border-2 border-slate-200 bg-slate-50 space-y-1">
-                  <div className="flex items-center gap-2 font-bold text-slate-900">
+                  <div className="flex items-center gap-2 font-black text-slate-950">
                     <Smartphone className="w-4 h-4 text-cyan-600" />
                     <span>Tablets e Celulares Android (Chrome / Edge):</span>
                   </div>
-                  <p className="text-slate-600 pl-6">
+                  <p className="text-slate-800 font-medium pl-6">
                     Toque no menu de <strong>três pontinhos (⋮)</strong> no canto superior do navegador e selecione <strong>&quot;Instalar aplicativo&quot;</strong> ou <strong>&quot;Adicionar à tela inicial&quot;</strong>.
                   </p>
                 </div>
 
                 <div className="p-3 rounded-xl border-2 border-slate-200 bg-slate-50 space-y-1">
-                  <div className="flex items-center gap-2 font-bold text-slate-900">
+                  <div className="flex items-center gap-2 font-black text-slate-950">
                     <Tablet className="w-4 h-4 text-indigo-600" />
                     <span>iPads e iPhones (Safari):</span>
                   </div>
-                  <p className="text-slate-600 pl-6">
+                  <p className="text-slate-800 font-medium pl-6">
                     Toque no botão de <strong>Compartilhar (quadrado com seta para cima)</strong> na barra do Safari e selecione <strong>&quot;Adicionar à Tela de Início&quot;</strong>.
                   </p>
                 </div>
 
                 <div className="p-3 rounded-xl border-2 border-slate-200 bg-slate-50 space-y-1">
-                  <div className="flex items-center gap-2 font-bold text-slate-900">
+                  <div className="flex items-center gap-2 font-black text-slate-950">
                     <Monitor className="w-4 h-4 text-emerald-600" />
                     <span>Computador (Chrome / Edge):</span>
                   </div>
-                  <p className="text-slate-600 pl-6">
+                  <p className="text-slate-800 font-medium pl-6">
                     Clique no <strong>ícone de instalação (computador com seta para baixo)</strong> no lado direito da barra de endereços URL.
                   </p>
                 </div>
@@ -164,8 +164,8 @@ export function PwaInstallButton({
             </div>
 
             <div className="flex items-center justify-between pt-3 border-t-2 border-slate-200">
-              <span className="text-[11px] font-bold text-slate-500">
-                Desenvolvido por <strong className="text-slate-800 font-black">Mauricio Grigol</strong>
+              <span className="text-[11px] font-bold text-slate-600">
+                Desenvolvido por <strong className="text-slate-950 font-black">Mauricio Grigol</strong>
               </span>
               <button
                 type="button"

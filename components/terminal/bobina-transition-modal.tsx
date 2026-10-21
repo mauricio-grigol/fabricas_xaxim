@@ -52,12 +52,12 @@ export function BobinaTransitionModal({
             <CheckCircle2 className="w-8 h-8 stroke-[2.5]" />
           </div>
           <div>
-            <h2 className="font-heading font-black text-xl sm:text-2xl text-slate-900 tracking-tight">
+            <h2 className="font-heading font-black text-xl sm:text-2xl text-slate-950 tracking-tight">
               {hadSavedRecords
                 ? "Bobina Salva com Sucesso!"
                 : "Nova Bobina Iniciada!"}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 font-medium">
+            <p className="text-xs sm:text-sm text-slate-800 font-bold">
               Transição automática de lote operacional
             </p>
           </div>
@@ -67,7 +67,7 @@ export function BobinaTransitionModal({
         {hadSavedRecords && (
           <div className="p-3.5 sm:p-4 rounded-2xl border-2 border-emerald-300 bg-emerald-50/80 space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-emerald-950 uppercase tracking-wider">
+              <span className="text-xs font-black text-emerald-950 uppercase tracking-wider">
                 Bobina Anterior Salva no Banco:
               </span>
               <span className="px-2 py-0.5 rounded-lg text-xs font-mono font-black bg-emerald-700 text-white shadow-sm">
@@ -75,29 +75,29 @@ export function BobinaTransitionModal({
               </span>
             </div>
 
-            <p className="text-xs text-emerald-900 font-bold">
-              Total de <span className="text-sm font-black text-emerald-950">{data.previousTotal} peças</span> com defeito gravadas com sucesso:
+            <p className="text-xs text-emerald-950 font-black">
+              Total de <span className="text-sm font-black text-emerald-950 underline">{data.previousTotal} peças</span> com defeito gravadas com sucesso:
             </p>
 
             <div className="grid grid-cols-3 gap-2 pt-1 text-[11px] font-bold">
-              <div className="p-2 rounded-xl bg-white border border-rose-200 text-rose-900 flex flex-col items-center">
-                <span className="text-[10px] text-slate-500 flex items-center gap-1 font-semibold">
+              <div className="p-2 rounded-xl bg-white border-2 border-rose-200 text-rose-950 flex flex-col items-center">
+                <span className="text-[10px] text-slate-700 flex items-center gap-1 font-black">
                   <ShieldAlert className="w-3 h-3 text-rose-600" />
                   Tecelagem
                 </span>
                 <span className="text-xs font-black">{data.previousBreakdown.falha_tecelagem} pçs</span>
               </div>
 
-              <div className="p-2 rounded-xl bg-white border border-amber-200 text-amber-900 flex flex-col items-center">
-                <span className="text-[10px] text-slate-500 flex items-center gap-1 font-semibold">
+              <div className="p-2 rounded-xl bg-white border-2 border-amber-200 text-amber-950 flex flex-col items-center">
+                <span className="text-[10px] text-slate-700 flex items-center gap-1 font-black">
                   <Scissors className="w-3 h-3 text-amber-600" />
                   Corte
                 </span>
                 <span className="text-xs font-black">{data.previousBreakdown.falha_corte} pçs</span>
               </div>
 
-              <div className="p-2 rounded-xl bg-white border border-cyan-200 text-cyan-900 flex flex-col items-center">
-                <span className="text-[10px] text-slate-500 flex items-center gap-1 font-semibold">
+              <div className="p-2 rounded-xl bg-white border-2 border-cyan-200 text-cyan-950 flex flex-col items-center">
+                <span className="text-[10px] text-slate-700 flex items-center gap-1 font-black">
                   <Layers className="w-3 h-3 text-cyan-600" />
                   Emenda
                 </span>
@@ -108,8 +108,8 @@ export function BobinaTransitionModal({
         )}
 
         {hadPreviousBobina && !hadSavedRecords && (
-          <div className="p-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-xs text-slate-700 font-medium">
-            Bobina anterior <strong className="font-mono text-slate-900">{data.previousBobina}</strong> finalizada sem nenhum defeito apontado (0 peças).
+          <div className="p-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-xs text-slate-800 font-bold">
+            Bobina anterior <strong className="font-mono text-slate-950 font-black">{data.previousBobina}</strong> finalizada sem nenhum defeito apontado (0 peças).
           </div>
         )}
 
@@ -152,8 +152,8 @@ export function BobinaTransitionModal({
         </div>
 
         {/* Rodapé com Assinatura */}
-        <div className="text-center pt-1 text-[11px] font-bold text-slate-400">
-          ResíduoBag F1 • Desenvolvido por <span className="text-slate-600 font-black">Mauricio Grigol</span>
+        <div className="text-center pt-1 text-[11px] font-bold text-slate-600">
+          ResíduoBag F1 • Desenvolvido por <span className="text-slate-950 font-black">Mauricio Grigol</span>
         </div>
       </div>
     </div>

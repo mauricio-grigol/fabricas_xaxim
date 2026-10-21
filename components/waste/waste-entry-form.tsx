@@ -89,22 +89,22 @@ export function WasteEntryForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className={cn("glow-card p-5 sm:p-6 space-y-5", className)}
+      className={cn("glow-card p-5 sm:p-6 space-y-5 bg-white border-2 border-slate-300", className)}
     >
-      <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex items-center justify-between pb-3 border-b-2 border-slate-200">
         <div>
-          <h2 className="text-base sm:text-lg font-bold font-heading text-slate-900 dark:text-slate-100 tracking-tight">
+          <h2 className="text-base sm:text-lg font-black font-heading text-slate-950 tracking-tight">
             Novo Lançamento Operacional
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Posto selecionado: <strong className="text-cyan-600 dark:text-cyan-400">{selectedMachine.name}</strong>
+          <p className="text-xs text-slate-700 font-bold">
+            Posto selecionado: <strong className="text-cyan-700">{selectedMachine.name}</strong>
           </p>
         </div>
       </div>
 
       {/* Tipo de Residuo */}
       <div className="space-y-2">
-        <label className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+        <label className="text-xs font-black uppercase tracking-wider text-slate-900">
           Tipo de Resíduo (3 Categorias)
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -119,17 +119,17 @@ export function WasteEntryForm({
                 type="button"
                 onClick={() => setWasteType(typeKey)}
                 className={cn(
-                  "p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col gap-1.5",
+                  "p-3 rounded-xl border-2 text-left transition-all cursor-pointer flex flex-col gap-1.5",
                   isSelected
-                    ? "bg-cyan-500/10 dark:bg-cyan-500/20 border-cyan-500 text-cyan-950 dark:text-cyan-200 ring-1 ring-cyan-500/50"
-                    : "bg-white/50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600"
+                    ? "bg-cyan-50 border-cyan-600 text-cyan-950 ring-1 ring-cyan-500/50 shadow-sm"
+                    : "bg-white border-slate-300 text-slate-800 hover:border-slate-400 hover:bg-slate-50"
                 )}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold font-heading">{meta.label}</span>
-                  <Icon className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+                  <span className="text-xs font-black font-heading">{meta.label}</span>
+                  <Icon className="w-4 h-4 text-cyan-700" />
                 </div>
-                <span className="text-[11px] text-slate-500 dark:text-slate-300 leading-tight">
+                <span className="text-[11px] text-slate-700 font-medium leading-tight">
                   {meta.description}
                 </span>
               </button>
@@ -140,9 +140,9 @@ export function WasteEntryForm({
 
       {/* Codigo da Bobina (Obrigatorio) */}
       <div className="space-y-1.5">
-        <label className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center justify-between">
+        <label className="text-xs font-black uppercase tracking-wider text-slate-950 flex items-center justify-between">
           <span>Código da Bobina *</span>
-          <span className="text-[10px] text-rose-600 font-bold">Obrigatório</span>
+          <span className="text-[10px] text-rose-700 font-black">Obrigatório</span>
         </label>
         <input
           type="text"
@@ -151,13 +151,13 @@ export function WasteEntryForm({
           placeholder="Ex: 546310 ou etiqueta da bobina..."
           maxLength={80}
           required
-          className="w-full px-3.5 py-2 text-sm font-mono font-bold rounded-xl border-2 border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+          className="w-full px-3.5 py-2 text-sm font-mono font-black rounded-xl border-2 border-slate-300 bg-white text-slate-950 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
         />
       </div>
 
       {/* Quantidade */}
       <div className="space-y-2">
-        <label className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+        <label className="text-xs font-black uppercase tracking-wider text-slate-950">
           Quantidade de Peças
         </label>
         <div className="flex flex-wrap items-center gap-2">
@@ -167,7 +167,7 @@ export function WasteEntryForm({
             max={10000}
             value={quantity}
             onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-            className="flex-1 min-w-[120px] px-4 py-2.5 text-lg font-bold font-heading rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            className="flex-1 min-w-[120px] px-4 py-2.5 text-lg font-black font-heading rounded-xl border-2 border-slate-300 bg-white text-slate-950 focus:outline-none focus:ring-2 focus:ring-cyan-500"
             required
           />
           <div className="flex items-center gap-1.5">
@@ -176,7 +176,7 @@ export function WasteEntryForm({
                 key={n}
                 type="button"
                 onClick={() => setQuantity((prev) => prev + n)}
-                className="px-3 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-cyan-500 dark:hover:border-cyan-400 hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors cursor-pointer"
+                className="px-3 py-2.5 text-xs font-black rounded-xl border-2 border-slate-300 bg-slate-50 text-slate-800 hover:border-cyan-500 hover:text-cyan-700 transition-colors cursor-pointer"
               >
                 +{n}
               </button>
@@ -187,7 +187,7 @@ export function WasteEntryForm({
 
       {/* Observacoes */}
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+        <label className="text-xs font-black uppercase tracking-wider text-slate-900">
           Observações / Motivo (Opcional)
         </label>
         <input
@@ -196,20 +196,20 @@ export function WasteEntryForm({
           onChange={(e) => setNotes(e.target.value)}
           placeholder="Ex: Quebra de urdume, desgaste da faca, lote..."
           maxLength={500}
-          className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+          className="w-full px-3.5 py-2 text-sm rounded-xl border-2 border-slate-300 bg-white text-slate-950 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
         />
       </div>
 
       {/* Notificacoes */}
       {errorMsg && (
-        <div className="flex items-center gap-2 p-3 text-xs font-medium rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400">
-          <AlertCircle className="w-4 h-4 shrink-0" />
+        <div className="flex items-center gap-2 p-3 text-xs font-bold rounded-xl border-2 border-rose-300 bg-rose-50 text-rose-800">
+          <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
           <span>{errorMsg}</span>
         </div>
       )}
       {successMsg && (
-        <div className="flex items-center gap-2 p-3 text-xs font-medium rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
+        <div className="flex items-center gap-2 p-3 text-xs font-bold rounded-xl border-2 border-emerald-300 bg-emerald-50 text-emerald-800">
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
           <span>{successMsg}</span>
         </div>
       )}
@@ -218,7 +218,7 @@ export function WasteEntryForm({
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full py-3.5 px-4 rounded-xl font-heading font-bold text-sm tracking-wide bg-cyan-600 hover:bg-cyan-500 text-white dark:bg-cyan-500 dark:hover:bg-cyan-400 dark:text-slate-950 transition-all duration-200 shadow-md shadow-cyan-500/20 active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+        className="w-full py-3.5 px-4 rounded-xl font-heading font-black text-sm tracking-wide bg-cyan-600 hover:bg-cyan-500 text-white transition-all duration-200 shadow-md shadow-cyan-600/20 active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 border-2 border-cyan-700"
       >
         <Plus className="w-4 h-4 stroke-[3]" />
         <span>{isSubmitting ? "Registrando..." : "Registrar Lançamento"}</span>

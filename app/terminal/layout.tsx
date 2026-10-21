@@ -19,6 +19,7 @@ export default function TerminalLayout({
   return (
     <>
       <head>
+        <meta name="color-scheme" content="light" />
         <link rel="manifest" href="/manifest-terminal.json" />
         <meta name="theme-color" content="#0284c7" />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />

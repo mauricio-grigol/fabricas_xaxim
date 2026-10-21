@@ -54,11 +54,11 @@ export function AnalyticsCharts({ records, machines }: AnalyticsChartsProps) {
       <div className="glow-card p-5 sm:p-6 flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-heading font-bold text-base text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <Cpu className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+            <h3 className="font-heading font-black text-base text-slate-950 flex items-center gap-2">
+              <Cpu className="w-4 h-4 text-cyan-600" />
               <span>Desempenho por Máquina (3 Postos)</span>
             </h3>
-            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+            <span className="text-xs text-slate-700 font-bold">
               Total: {records.reduce((s, r) => s + r.quantity, 0)} peças
             </span>
           </div>
@@ -67,17 +67,17 @@ export function AnalyticsCharts({ records, machines }: AnalyticsChartsProps) {
             {machineData.map((m) => (
               <div key={m.id} className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">
+                  <span className="font-bold text-slate-900">
                     {m.name} ({m.code})
                   </span>
                   <div className="flex items-center gap-2">
-                    <span className="text-slate-500 dark:text-slate-400 text-[11px]">{m.count} logs</span>
-                    <span className="font-bold font-heading text-slate-900 dark:text-white">
+                    <span className="text-slate-600 font-bold text-[11px]">{m.count} logs</span>
+                    <span className="font-black font-heading text-slate-950">
                       {m.quantity} peças ({m.percentage}%)
                     </span>
                   </div>
                 </div>
-                <div className="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div className="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
                   <div
                     className="h-full bg-gradient-to-r from-cyan-600 to-cyan-400 transition-all duration-500 rounded-full"
                     style={{ width: `${Math.max(m.percentage, 3)}%` }}
@@ -93,11 +93,11 @@ export function AnalyticsCharts({ records, machines }: AnalyticsChartsProps) {
       <div className="glow-card p-5 sm:p-6 flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-heading font-bold text-base text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <Layers className="w-4 h-4 text-violet-600 dark:text-violet-400" />
+            <h3 className="font-heading font-black text-base text-slate-950 flex items-center gap-2">
+              <Layers className="w-4 h-4 text-violet-600" />
               <span>Incidência por Categoria de Defeito</span>
             </h3>
-            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">3 Categorias</span>
+            <span className="text-xs text-slate-700 font-bold">3 Categorias</span>
           </div>
 
           <div className="space-y-4">
@@ -113,15 +113,15 @@ export function AnalyticsCharts({ records, machines }: AnalyticsChartsProps) {
               return (
                 <div key={w.id} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                      <Icon className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                    <span className="font-bold text-slate-900 flex items-center gap-1.5">
+                      <Icon className="w-3.5 h-3.5 text-slate-700" />
                       {w.label}
                     </span>
-                    <span className="font-bold font-heading text-slate-900 dark:text-white">
+                    <span className="font-black font-heading text-slate-950">
                       {w.quantity} peças ({w.percentage}%)
                     </span>
                   </div>
-                  <div className="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                  <div className="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
                     <div
                       className={`h-full bg-gradient-to-r ${barGradient} transition-all duration-500 rounded-full`}
                       style={{ width: `${Math.max(w.percentage, 3)}%` }}

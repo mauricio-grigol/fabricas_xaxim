@@ -15,7 +15,7 @@ interface WasteEntryModalProps {
     machineId: string;
     wasteType: WasteType;
     quantity: number;
-    bobinaNumero?: string;
+    bobinaNumero: string;
     notes?: string;
   }) => Promise<void>;
 }
@@ -48,11 +48,17 @@ export function WasteEntryModal({
     e.preventDefault();
     setErrorMsg(null);
 
+    const cleanBobina = bobinaNumero.trim();
+    if (!cleanBobina) {
+      setErrorMsg("O número da bobina é obrigatório para registrar resíduos.");
+      return;
+    }
+
     const validation = wasteRecordSchema.safeParse({
       machineId: selectedMachineId,
       wasteType,
       quantity,
-      bobinaNumero: bobinaNumero.trim() || undefined,
+      bobinaNumero: cleanBobina,
       notes: notes.trim() || undefined,
     });
 
@@ -67,10 +73,11 @@ export function WasteEntryModal({
         machineId: selectedMachineId,
         wasteType,
         quantity,
-        bobinaNumero: bobinaNumero.trim() || undefined,
+        bobinaNumero: cleanBobina,
         notes: notes.trim() || undefined,
       });
       setQuantity(1);
+      setBobinaNumero("");
       setNotes("");
       onClose();
     } catch (err: unknown) {
@@ -201,16 +208,18 @@ export function WasteEntryModal({
 
           {/* 4. Codigo da Bobina */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-              Etiqueta / Código da Bobina (Opcional)
+            <label className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center justify-between">
+              <span>4. Código da Bobina *</span>
+              <span className="text-[10px] text-rose-600 font-bold">Obrigatório</span>
             </label>
             <input
               type="text"
               value={bobinaNumero}
               onChange={(e) => setBobinaNumero(e.target.value)}
-              placeholder="Ex: BOB-99214 ou lote..."
+              placeholder="Ex: 546310 ou código da etiqueta..."
               maxLength={80}
-              className="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 font-mono"
+              required
+              className="w-full px-3.5 py-2 text-sm rounded-xl border-2 border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 font-mono font-bold"
             />
           </div>
 

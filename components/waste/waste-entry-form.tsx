@@ -12,6 +12,7 @@ interface WasteEntryFormProps {
     machineId: string;
     wasteType: WasteType;
     quantity: number;
+    bobinaNumero: string;
     notes?: string;
   }) => Promise<void>;
   className?: string;
@@ -24,6 +25,7 @@ export function WasteEntryForm({
 }: WasteEntryFormProps) {
   const [wasteType, setWasteType] = useState<WasteType>("falha_tecelagem");
   const [quantity, setQuantity] = useState<number>(1);
+  const [bobinaNumero, setBobinaNumero] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -42,10 +44,17 @@ export function WasteEntryForm({
     setErrorMsg(null);
     setSuccessMsg(null);
 
+    const cleanBobina = bobinaNumero.trim();
+    if (!cleanBobina) {
+      setErrorMsg("O número da bobina é obrigatório para registrar resíduos.");
+      return;
+    }
+
     const validation = wasteRecordSchema.safeParse({
       machineId: selectedMachine.id,
       wasteType,
       quantity,
+      bobinaNumero: cleanBobina,
       notes: notes.trim() || undefined,
     });
 
@@ -60,12 +69,14 @@ export function WasteEntryForm({
         machineId: selectedMachine.id,
         wasteType,
         quantity,
+        bobinaNumero: cleanBobina,
         notes: notes.trim() || undefined,
       });
       setSuccessMsg(
-        `${quantity} peça(s) de ${WASTE_TYPES[wasteType].label} lançada(s) na ${selectedMachine.name}!`
+        `${quantity} peça(s) de ${WASTE_TYPES[wasteType].label} lançada(s) na ${selectedMachine.name} (Bobina: ${cleanBobina})!`
       );
       setQuantity(1);
+      setBobinaNumero("");
       setNotes("");
       setTimeout(() => setSuccessMsg(null), 3500);
     } catch (err: unknown) {
@@ -125,6 +136,23 @@ export function WasteEntryForm({
             );
           })}
         </div>
+      </div>
+
+      {/* Codigo da Bobina (Obrigatorio) */}
+      <div className="space-y-1.5">
+        <label className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center justify-between">
+          <span>Código da Bobina *</span>
+          <span className="text-[10px] text-rose-600 font-bold">Obrigatório</span>
+        </label>
+        <input
+          type="text"
+          value={bobinaNumero}
+          onChange={(e) => setBobinaNumero(e.target.value)}
+          placeholder="Ex: 546310 ou etiqueta da bobina..."
+          maxLength={80}
+          required
+          className="w-full px-3.5 py-2 text-sm font-mono font-bold rounded-xl border-2 border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+        />
       </div>
 
       {/* Quantidade */}

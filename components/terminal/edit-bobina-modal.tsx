@@ -1,0 +1,145 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { Edit3, Check, X, QrCode } from "lucide-react";
+import { BarcodeScannerModal } from "./barcode-scanner-modal";
+
+interface EditBobinaModalProps {
+  isOpen: boolean;
+  currentBobina: string;
+  onClose: () => void;
+  onSave: (newCode: string) => void;
+}
+
+export function EditBobinaModal({
+  isOpen,
+  currentBobina,
+  onClose,
+  onSave,
+}: EditBobinaModalProps) {
+  const [code, setCode] = useState(currentBobina);
+  const [isScannerOpen, setIsScannerOpen] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    setCode(currentBobina);
+    setErrorMsg(null);
+  }, [currentBobina, isOpen]);
+
+  if (!isOpen) return null;
+
+  const handleConfirm = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const clean = code.trim();
+    if (!clean) {
+      setErrorMsg("O código da bobina não pode ficar em branco.");
+      return;
+    }
+    onSave(clean);
+    onClose();
+  };
+
+  const handleScanSuccess = (scannedCode: string) => {
+    const clean = scannedCode.trim();
+    if (clean) {
+      setCode(clean);
+      setIsScannerOpen(false);
+      onSave(clean);
+      onClose();
+    }
+  };
+
+  return (
+    <>
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm animate-in fade-in duration-150">
+        <div className="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 border-2 border-slate-300 shadow-2xl space-y-4">
+          {/* Header */}
+          <div className="flex items-center justify-between pb-3 border-b-2 border-slate-200">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 rounded-xl bg-amber-100 text-amber-900 border-2 border-amber-300">
+                <Edit3 className="w-5 h-5 stroke-[2.5]" />
+              </div>
+              <div>
+                <h3 className="font-heading font-black text-base sm:text-lg text-slate-900">
+                  Corrigir Código da Bobina
+                </h3>
+                <p className="text-xs text-slate-500 font-medium">
+                  Altere a etiqueta sem zerar as peças contadas
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <form onSubmit={handleConfirm} className="space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                Código Correto da Bobina *
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={code}
+                  onChange={(e) => {
+                    setCode(e.target.value);
+                    setErrorMsg(null);
+                  }}
+                  autoFocus
+                  placeholder="Ex: 546310..."
+                  maxLength={80}
+                  className="flex-1 px-3.5 py-2.5 text-base font-mono font-black rounded-xl border-2 border-slate-300 focus:border-cyan-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-white text-slate-900"
+                />
+                <button
+                  type="button"
+                  onClick={() => setIsScannerOpen(true)}
+                  className="px-3.5 py-2 rounded-xl border-2 border-cyan-500 bg-cyan-50 hover:bg-cyan-100 text-cyan-800 flex items-center justify-center cursor-pointer transition-colors shadow-sm"
+                  title="Rebipar com a câmera"
+                >
+                  <QrCode className="w-5 h-5" />
+                </button>
+              </div>
+              {errorMsg && (
+                <p className="text-xs text-rose-600 font-bold mt-1">
+                  {errorMsg}
+                </p>
+              )}
+            </div>
+
+            <div className="bg-amber-50 border-2 border-amber-200 rounded-xl p-3 text-xs text-amber-900 leading-relaxed font-medium">
+              As peças já lançadas na tela serão transferidas automaticamente para este novo código de bobina.
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t-2 border-slate-200">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 rounded-xl text-xs font-bold border-2 border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black bg-cyan-600 hover:bg-cyan-500 text-white shadow-md border-2 border-cyan-700 transition-all cursor-pointer active:scale-95"
+              >
+                <Check className="w-4 h-4 stroke-[3]" />
+                <span>Salvar Correção</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <BarcodeScannerModal
+        isOpen={isScannerOpen}
+        onClose={() => setIsScannerOpen(false)}
+        onScanSuccess={handleScanSuccess}
+      />
+    </>
+  );
+}

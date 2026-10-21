@@ -57,6 +57,11 @@ export async function fetchWasteRecords(): Promise<WasteRecord[]> {
 export async function createWasteRecord(
   input: WasteRecordInput
 ): Promise<WasteRecord> {
+  const cleanBobina = input.bobinaNumero?.trim();
+  if (!cleanBobina) {
+    throw new Error("O número da bobina é obrigatório para registrar resíduos.");
+  }
+
   const client = getSupabaseClient();
   const timestamp = input.loggedAt || new Date().toISOString();
 
@@ -66,7 +71,7 @@ export async function createWasteRecord(
       machineId: input.machineId,
       wasteType: input.wasteType,
       quantity: input.quantity,
-      bobinaNumero: input.bobinaNumero ?? null,
+      bobinaNumero: cleanBobina,
       notes: input.notes ?? null,
       loggedAt: timestamp,
       createdAt: new Date().toISOString(),
@@ -83,7 +88,7 @@ export async function createWasteRecord(
         machine_id: input.machineId,
         waste_type: input.wasteType,
         quantity: input.quantity,
-        bobina_numero: input.bobinaNumero ?? null,
+        bobina_numero: cleanBobina,
         notes: input.notes ?? null,
         logged_at: timestamp,
       },
@@ -112,6 +117,12 @@ export async function createBatchWasteRecords(
 ): Promise<WasteRecord[]> {
   if (inputs.length === 0) return [];
 
+  for (const input of inputs) {
+    if (!input.bobinaNumero || !input.bobinaNumero.trim()) {
+      throw new Error("O número da bobina é obrigatório para registrar resíduos.");
+    }
+  }
+
   const client = getSupabaseClient();
   const timestamp = new Date().toISOString();
 
@@ -121,7 +132,7 @@ export async function createBatchWasteRecords(
       machineId: input.machineId,
       wasteType: input.wasteType,
       quantity: input.quantity,
-      bobinaNumero: input.bobinaNumero ?? null,
+      bobinaNumero: input.bobinaNumero.trim(),
       notes: input.notes ?? null,
       loggedAt: input.loggedAt || timestamp,
       createdAt: timestamp,
@@ -135,7 +146,7 @@ export async function createBatchWasteRecords(
     machine_id: input.machineId,
     waste_type: input.wasteType,
     quantity: input.quantity,
-    bobina_numero: input.bobinaNumero ?? null,
+    bobina_numero: input.bobinaNumero.trim(),
     notes: input.notes ?? null,
     logged_at: input.loggedAt || timestamp,
   }));

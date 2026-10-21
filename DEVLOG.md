@@ -40,10 +40,10 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **10.9 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel)* |
+| **Total de Horas Trabalhadas** | **11.5 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 1.635,00** |
-| **Última Sessão Contabilizada** | 2026-10-21 (+0.2 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 1.725,00** |
+| **Última Sessão Contabilizada** | 2026-10-21 (+0.6 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
@@ -267,3 +267,25 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
     - Sincronizado com o GitHub via `git push --force origin main`.
   - **Desbloqueio do Pipeline Vercel:**
     - Como o autor e o e-mail do commit agora correspondem exatamente à conta proprietária do repositório no GitHub (`Mauthope`), o webhook de verificação de autoria da Vercel passa com validação integral.
+
+### Entrada #015 — PWA Dedicado, Bloqueio de Navegação no Tablet, Bobina Obrigatória e Modal de Correção
+- **Demanda do Usuário:**
+  > *"no modo tablet não pode ter um botão pra acessar o daschboard. deve ter um botão baixar pwa no modo tablet onde abre direto a tela do modo tablet e um botão pwa onde da acesso direto ao daschboard. tembém verifique pq tem lançamentos sem o número da bobina, isso não deve acontecer em hipotese alguma. No modo tablet se o usuário adicionar uma bobina errada como ele corrige isso, precisamos disponibilizar um meio dele corrigir o numero da bobina se captado errado ou digitado errado"*
+- **Decisões Técnicas:**
+  - **Eliminação do Acesso ao Dashboard no Modo Tablet:**
+    - Removido o botão de voltar ao dashboard na tela do tablet (`/terminal`), isolando o operador exclusivamente na interface operacional sem permitir desvio para telas administrativas.
+  - **Arquitetura PWA Dupla (Standalone para Terminal e Dashboard):**
+    - Criados dois Web App Manifests dedicados:
+      - `manifest-terminal.json`: Inicia direto em `/terminal` em tela cheia (standalone) com o nome "Terminal F1".
+      - `manifest.json`: Inicia em `/` com o nome "Dashboard F1".
+    - Adicionados botões dedicados de "Baixar PWA" tanto no terminal quanto no cabeçalho do dashboard, com suporte ao evento nativo `beforeinstallprompt` e modal assistivo com instruções passo a passo para Android (Chrome/Edge), iPad/iPhone (Safari) e Desktop.
+  - **Blindagem Integral de Bobina Estritamente Obrigatória:**
+    - **Diagnóstico:** Identificado que cliques prévios no tablet sem bobina ativa permitiam acumular contadores e disparar gravação nula.
+    - **Higienização no Banco Online:** Removidos do Supabase todos os 6 registros de teste prévios com bobina nula gerados na sessão anterior.
+    - **Restrição DDL no Postgres:** Aplicada restrição `ALTER TABLE public.waste_records ALTER COLUMN bobina_numero SET NOT NULL;` e constraint `chk_waste_records_bobina_not_empty CHECK (trim(bobina_numero) <> '');`.
+    - **Bloqueio no Tablet:** Os botões de incremento no tablet são bloqueados se não houver bobina ativa. O clique sem bobina abre automaticamente o leitor óptico com toast explicativo. Banner visual de advertência exibido caso a bobina não esteja bipada.
+    - **Validação de Formulários:** Atualizados os esquemas Zod e formulários manuais do dashboard para exigir obrigatoriamente o código da bobina.
+  - **Mecanismo de Correção de Código de Bobina:**
+    - Implementado o modal `EditBobinaModal` acessível diretamente através do botão "Corrigir" no badge da bobina ativa.
+    - Permite ao operador digitar o código correto ou rebipar com a câmera/leitor físico sem perder as peças já acumuladas na tela e sem disparar lançamentos indesejados no banco de dados.
+  - **Validação de Build:** `npm run build` aprovado com 100% de conformidade.

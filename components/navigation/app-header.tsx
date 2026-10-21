@@ -2,7 +2,8 @@
 
 import React from "react";
 import Link from "next/link";
-import { Activity, Database, Plus, BarChart3, Tablet } from "lucide-react";
+import { Activity, Plus, BarChart3, Tablet } from "lucide-react";
+import { PwaInstallButton } from "@/components/pwa/pwa-install-button";
 
 interface AppHeaderProps {
   isCloudConnected?: boolean;
@@ -40,7 +41,7 @@ export function AppHeader({
         </div>
 
         {/* Botoes de Acao Principais */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 sm:gap-2.5">
           {/* Link para o Terminal Tablet */}
           <Link
             href="/terminal"
@@ -50,6 +51,9 @@ export function AppHeader({
             <Tablet className="w-4 h-4 text-cyan-700" />
             <span className="hidden sm:inline">Modo Tablet</span>
           </Link>
+
+          {/* Botao Baixar PWA Dashboard */}
+          <PwaInstallButton mode="dashboard" />
 
           {/* Botao Power BI */}
           <button
@@ -66,7 +70,7 @@ export function AppHeader({
           <button
             type="button"
             onClick={onOpenEntryModal}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold font-heading bg-cyan-600 hover:bg-cyan-500 text-white shadow-md shadow-cyan-600/25 active:scale-95 transition-all cursor-pointer border border-cyan-700"
+            className="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-extrabold font-heading bg-cyan-600 hover:bg-cyan-500 text-white shadow-md shadow-cyan-600/25 active:scale-95 transition-all cursor-pointer border border-cyan-700"
           >
             <Plus className="w-4 h-4 stroke-[3]" />
             <span>Novo Lançamento</span>

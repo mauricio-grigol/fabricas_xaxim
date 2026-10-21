@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import Link from "next/link";
-import { ArrowLeft, QrCode, ShieldAlert, Scissors, Layers, RefreshCw, Check, Send } from "lucide-react";
+import { QrCode, ShieldAlert, Scissors, Layers, RefreshCw, Check, Send, Tablet, Edit3 } from "lucide-react";
 import { BarcodeScannerModal } from "@/components/terminal/barcode-scanner-modal";
+import { EditBobinaModal } from "@/components/terminal/edit-bobina-modal";
 import { CalculatorCounterCard } from "@/components/terminal/calculator-counter-card";
+import { PwaInstallButton } from "@/components/pwa/pwa-install-button";
 import { DEFAULT_MACHINES, WasteType } from "@/types/waste";
 import { WasteRecordInput } from "@/lib/validation/waste";
 import { createBatchWasteRecords } from "@/lib/supabase/waste-service";
@@ -18,6 +19,7 @@ export default function TabletTerminalPage() {
   const [selectedMachineId, setSelectedMachineId] = useState<string>("m1");
   const [activeBobina, setActiveBobina] = useState<string>("");
   const [isScannerOpen, setIsScannerOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isCommitting, setIsCommitting] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [counts, setCounts] = useState<Record<WasteType, number>>({
@@ -65,8 +67,14 @@ export default function TabletTerminalPage() {
         currentCounts.emenda;
       const cleanBobina = currentBobina.trim();
 
-      // Salva no banco de dados apenas se houve peças apontadas
+      // Salva no banco de dados apenas se houver pecas apontadas e bobina identificada
       if (total > 0) {
+        if (!cleanBobina) {
+          setToastMessage("Erro: Não é possível salvar sem o código da bobina!");
+          setTimeout(() => setToastMessage(null), 3500);
+          return;
+        }
+
         setIsCommitting(true);
         try {
           const toSave: WasteRecordInput[] = [];
@@ -75,8 +83,8 @@ export default function TabletTerminalPage() {
               machineId: targetMachineId,
               wasteType: "falha_tecelagem",
               quantity: currentCounts.falha_tecelagem,
-              bobinaNumero: cleanBobina || undefined,
-              notes: cleanBobina ? `Lote finalizado Bobina ${cleanBobina}` : "Lote finalizado",
+              bobinaNumero: cleanBobina,
+              notes: `Lote finalizado Bobina ${cleanBobina}`,
             });
           }
           if (currentCounts.falha_corte > 0) {
@@ -84,8 +92,8 @@ export default function TabletTerminalPage() {
               machineId: targetMachineId,
               wasteType: "falha_corte",
               quantity: currentCounts.falha_corte,
-              bobinaNumero: cleanBobina || undefined,
-              notes: cleanBobina ? `Lote finalizado Bobina ${cleanBobina}` : "Lote finalizado",
+              bobinaNumero: cleanBobina,
+              notes: `Lote finalizado Bobina ${cleanBobina}`,
             });
           }
           if (currentCounts.emenda > 0) {
@@ -93,16 +101,14 @@ export default function TabletTerminalPage() {
               machineId: targetMachineId,
               wasteType: "emenda",
               quantity: currentCounts.emenda,
-              bobinaNumero: cleanBobina || undefined,
-              notes: cleanBobina ? `Lote finalizado Bobina ${cleanBobina}` : "Lote finalizado",
+              bobinaNumero: cleanBobina,
+              notes: `Lote finalizado Bobina ${cleanBobina}`,
             });
           }
 
           await createBatchWasteRecords(toSave);
           setToastMessage(
-            cleanBobina
-              ? `Bobina ${cleanBobina} salva com sucesso (${total} pçs totalizadas)`
-              : `Lote de ${total} peças salvo com sucesso!`
+            `Bobina ${cleanBobina} salva com sucesso (${total} pçs totalizadas)`
           );
         } catch (err) {
           console.error("Erro ao salvar lote da bobina:", err);
@@ -139,7 +145,7 @@ export default function TabletTerminalPage() {
   const handleSelectMachine = async (id: string) => {
     if (id === selectedMachineId) return;
     const total = counts.falha_tecelagem + counts.falha_corte + counts.emenda;
-    if (total > 0) {
+    if (total > 0 && activeBobina) {
       await commitBobinaSession(selectedMachineId, activeBobina, counts);
     }
     setSelectedMachineId(id);
@@ -157,6 +163,16 @@ export default function TabletTerminalPage() {
     },
     [activeBobina, commitBobinaSession, counts, selectedMachineId]
   );
+
+  // Correção do código da bobina sem perder as contagens acumuladas
+  const handleSaveCorrectedBobina = (newCode: string) => {
+    const clean = newCode.trim();
+    if (!clean) return;
+    setActiveBobina(clean);
+    localStorage.setItem(STORAGE_BOBINA_KEY, clean);
+    setToastMessage(`Código da bobina corrigido para: ${clean} (contagem mantida)`);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
 
   // Concluir e iniciar nova bobina
   const handleClearBobina = async () => {
@@ -199,8 +215,15 @@ export default function TabletTerminalPage() {
     };
   }, [handleScanSuccess]);
 
-  // Incremento local (NÃO grava no banco a cada clique)
+  // Incremento local (bloqueado sem bobina ativa)
   const handleIncrement = (wasteType: WasteType) => {
+    if (!activeBobina || !activeBobina.trim()) {
+      setIsScannerOpen(true);
+      setToastMessage("Bipe ou informe a bobina antes de apontar peças!");
+      setTimeout(() => setToastMessage(null), 3500);
+      return;
+    }
+
     setCounts((prev) => {
       const next = { ...prev, [wasteType]: prev[wasteType] + 1 };
       localStorage.setItem(STORAGE_PENDING_COUNTS_KEY, JSON.stringify(next));
@@ -222,21 +245,22 @@ export default function TabletTerminalPage() {
 
   return (
     <div className="h-screen max-h-screen w-screen overflow-hidden flex flex-col p-2.5 sm:p-4 gap-2.5 sm:gap-3 select-none bg-slate-100">
-      {/* Barra Unificada Superior Compacta (Header + Maquinas + Bobina) */}
+      {/* Barra Unificada Superior Compacta (Header + Maquinas + Bobina + PWA) */}
       <header className="bg-white rounded-2xl px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3 shrink-0 border-2 border-slate-300 shadow-md">
-        {/* Esquerda: Retorno e Titulo */}
+        {/* Esquerda: Identificador F1 (Sem botão de voltar ao dashboard) */}
         <div className="flex items-center gap-2.5 shrink-0">
-          <Link
-            href="/"
-            className="p-2.5 rounded-xl text-xs font-bold border-2 border-slate-300 hover:border-cyan-600 text-slate-800 bg-slate-50 hover:bg-slate-100 transition-colors shadow-sm"
-            title="Voltar ao Dashboard"
-          >
-            <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
-          </Link>
-          <div className="hidden sm:flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse" />
-            <span className="font-heading font-black text-sm sm:text-base text-slate-900">
-              Terminal F1
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-600 to-cyan-800 flex items-center justify-center text-white shadow-md border border-cyan-700">
+            <Tablet className="w-5 h-5 stroke-[2.5]" />
+          </div>
+          <div>
+            <div className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse" />
+              <span className="font-heading font-black text-sm sm:text-base text-slate-900 leading-none">
+                Terminal F1
+              </span>
+            </div>
+            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+              Modo Operador
             </span>
           </div>
         </div>
@@ -263,19 +287,24 @@ export default function TabletTerminalPage() {
           })}
         </div>
 
-        {/* Direita: Bobina Ativa + Botoes de Acao + Total */}
+        {/* Direita: Bobina Ativa + Botoes de Acao + PWA + Total */}
         <div className="flex items-center gap-2 shrink-0">
           {activeBobina ? (
             <div className="flex items-center gap-2">
+              {/* Botao de Visualizacao e Correcao da Bobina */}
               <button
                 type="button"
-                onClick={() => setIsScannerOpen(true)}
-                className="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl border-2 border-sky-400 bg-sky-50 hover:bg-sky-100 text-sky-950 transition-colors cursor-pointer shadow-sm"
-                title="Bipar ou alterar código da bobina"
+                onClick={() => setIsEditModalOpen(true)}
+                className="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl border-2 border-sky-400 bg-sky-50 hover:bg-sky-100 text-sky-950 transition-colors cursor-pointer shadow-sm group"
+                title="Clique para corrigir o código da bobina se digitado ou captado errado"
               >
                 <QrCode className="w-4 h-4 text-sky-700" />
-                <span className="font-mono font-black text-xs sm:text-sm max-w-[130px] truncate">
+                <span className="font-mono font-black text-xs sm:text-sm max-w-[120px] truncate">
                   {activeBobina}
+                </span>
+                <span className="flex items-center gap-0.5 text-[10px] uppercase font-extrabold text-sky-800 bg-sky-200/70 px-1.5 py-0.5 rounded-md ml-0.5 group-hover:bg-sky-200">
+                  <Edit3 className="w-3 h-3 stroke-[2.5]" />
+                  <span className="hidden sm:inline">Corrigir</span>
                 </span>
               </button>
 
@@ -315,16 +344,36 @@ export default function TabletTerminalPage() {
             </button>
           )}
 
+          {/* Botao de Baixar PWA do Modo Tablet */}
+          <PwaInstallButton mode="terminal" />
+
           <div className="hidden lg:flex items-center px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm font-mono font-black text-white shadow-sm">
             {totalBobina} pçs
           </div>
         </div>
       </header>
 
+      {/* Aviso de Bobina Obrigatoria caso nenhuma esteja ativa */}
+      {!activeBobina && (
+        <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3 text-amber-950 shrink-0 shadow-sm animate-pulse">
+          <div className="flex items-center gap-2.5 text-xs sm:text-sm font-black">
+            <QrCode className="w-5 h-5 text-amber-800 shrink-0" />
+            <span>Nenhuma bobina identificada. Bipe ou digite a bobina para habilitar o lançamento de defeitos.</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsScannerOpen(true)}
+            className="px-4 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-black text-xs shadow-md border border-amber-700 cursor-pointer active:scale-95 whitespace-nowrap"
+          >
+            Bipar Bobina
+          </button>
+        </div>
+      )}
+
       {/* Feedback Toast Flutuante de Acao */}
       {toastMessage && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-xl bg-emerald-600 text-white font-heading font-bold text-xs shadow-xl flex items-center gap-2 animate-in fade-in slide-in-from-top-3 duration-200 pointer-events-none">
-          <Check className="w-4 h-4 stroke-[3]" />
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-xl bg-slate-900 text-white font-heading font-black text-xs shadow-2xl flex items-center gap-2 border-2 border-slate-700 animate-in fade-in slide-in-from-top-3 duration-200 pointer-events-none">
+          <Check className="w-4 h-4 stroke-[3] text-emerald-400" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -339,6 +388,7 @@ export default function TabletTerminalPage() {
           onIncrement={() => handleIncrement("falha_tecelagem")}
           onDecrement={() => handleDecrement("falha_tecelagem")}
           isLoading={isCommitting}
+          isDisabled={!activeBobina}
         />
 
         <CalculatorCounterCard
@@ -349,6 +399,7 @@ export default function TabletTerminalPage() {
           onIncrement={() => handleIncrement("falha_corte")}
           onDecrement={() => handleDecrement("falha_corte")}
           isLoading={isCommitting}
+          isDisabled={!activeBobina}
         />
 
         <CalculatorCounterCard
@@ -359,6 +410,7 @@ export default function TabletTerminalPage() {
           onIncrement={() => handleIncrement("emenda")}
           onDecrement={() => handleDecrement("emenda")}
           isLoading={isCommitting}
+          isDisabled={!activeBobina}
         />
       </main>
 
@@ -367,6 +419,14 @@ export default function TabletTerminalPage() {
         isOpen={isScannerOpen}
         onClose={() => setIsScannerOpen(false)}
         onScanSuccess={handleScanSuccess}
+      />
+
+      {/* Modal de Correção do Código da Bobina */}
+      <EditBobinaModal
+        isOpen={isEditModalOpen}
+        currentBobina={activeBobina}
+        onClose={() => setIsEditModalOpen(false)}
+        onSave={handleSaveCorrectedBobina}
       />
     </div>
   );

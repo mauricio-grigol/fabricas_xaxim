@@ -12,6 +12,7 @@ interface CalculatorCounterCardProps {
   onIncrement: () => void;
   onDecrement: () => void;
   isLoading?: boolean;
+  isDisabled?: boolean;
 }
 
 export function CalculatorCounterCard({
@@ -22,6 +23,7 @@ export function CalculatorCounterCard({
   onIncrement,
   onDecrement,
   isLoading,
+  isDisabled,
 }: CalculatorCounterCardProps) {
   const themeStyles = {
     rose: {

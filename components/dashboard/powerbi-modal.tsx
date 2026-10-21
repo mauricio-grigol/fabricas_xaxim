@@ -117,14 +117,14 @@ in
 
         {/* Metodo 3: Conexao Direta Postgres */}
         <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/70 space-y-1.5">
-          <span className="font-heading font-bold text-xs text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
-            <Database className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
+          <span className="font-heading font-bold text-xs text-slate-800 flex items-center gap-1.5">
+            <Database className="w-3.5 h-3.5 text-violet-600" />
             Opção 3: Conexão Nativa PostgreSQL (DirectQuery no Supabase)
           </span>
-          <p className="text-[11px] text-slate-500 dark:text-slate-300">
+          <p className="text-[11px] text-slate-500">
             No Power BI: <strong>Obter Dados &gt; Banco de dados PostgreSQL</strong>. Servidor:{" "}
-            <code className="text-cyan-600 dark:text-cyan-400 font-mono">db.suvvhpqmkpsthxyjnlxy.supabase.co:5432</code>, Banco:{" "}
-            <code className="text-cyan-600 dark:text-cyan-400 font-mono">postgres</code>. Permite atualização em tempo real sem intermediários.
+            <code className="text-cyan-700 font-mono font-semibold">db.cvqotovqlnqrctttpdjx.supabase.co:5432</code>, Banco:{" "}
+            <code className="text-cyan-700 font-mono font-semibold">postgres</code>. Permite atualização em tempo real sem intermediários.
           </p>
         </div>
       </div>

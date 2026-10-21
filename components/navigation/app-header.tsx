@@ -35,7 +35,7 @@ export function AppHeader({
               </span>
             </div>
             <p className="text-[11px] font-medium text-slate-500 hidden md:block">
-              Tecelagem • Corte • Emenda
+              Tecelagem • Corte • Emenda • Dev. Mauricio Grigol
             </p>
           </div>
         </div>
@@ -52,7 +52,7 @@ export function AppHeader({
             <span className="hidden sm:inline">Modo Tablet</span>
           </Link>
 
-          {/* Botao Baixar PWA Dashboard */}
+          {/* Botao Baixar App Dashboard */}
           <PwaInstallButton mode="dashboard" />
 
           {/* Botao Power BI */}

@@ -185,11 +185,15 @@ export default function DashboardPage() {
         </button>
       </div>
 
-      {/* Rodape Institucional */}
+      {/* Rodape Institucional com Assinatura */}
       <footer className="border-t border-slate-200 py-5 text-center text-xs text-slate-500">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <span>ResíduoBag F1 • Sistema de Controle Industrial de Perdas</span>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
+            <span className="font-semibold text-slate-700">ResíduoBag F1</span>
+            <span className="hidden sm:inline text-slate-300">•</span>
+            <span>Desenvolvido por <strong className="text-slate-900 font-black">Mauricio Grigol</strong></span>
+          </div>
+          <div className="flex items-center gap-4 text-slate-500 font-medium">
             <a href="/legal/termos" className="hover:text-cyan-600 transition-colors">Termos de Uso</a>
             <a href="/legal/privacidade" className="hover:text-cyan-600 transition-colors">Privacidade LGPD</a>
           </div>

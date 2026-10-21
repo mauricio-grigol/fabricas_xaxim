@@ -35,9 +35,10 @@ export default function TermsOfServicePage() {
             O usuário se compromete a registrar dados verídicos e aderentes aos procedimentos de qualidade.
           </p>
           <h2 className="font-heading font-bold text-base text-slate-900 dark:text-slate-100 pt-2">
-            2. Propriedade Intelectual
+            2. Propriedade Intelectual e Autoria
           </h2>
           <p>
+            O sistema <strong>ResíduoBag F1</strong> foi concebido, arquitetado e desenvolvido por <strong>Mauricio Grigol</strong>.
             Todos os direitos de código-fonte, arquitetura e interfaces pertencem à organização F1.
             As bibliotecas de terceiros utilizadas encontram-se devidamente licenciadas sob
             termos permissivos (MIT / ISC / Apache-2.0).

@@ -43,6 +43,10 @@ export default function PrivacyPolicyPage() {
             políticas de Row Level Security (RLS) e comunicação criptografada TLS 1.3.
           </p>
         </div>
+
+        <div className="pt-4 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500">
+          ResíduoBag F1 • Desenvolvido por <strong className="text-slate-800 dark:text-slate-200">Mauricio Grigol</strong>
+        </div>
       </div>
     </div>
   );

@@ -344,7 +344,7 @@ export default function TabletTerminalPage() {
             </button>
           )}
 
-          {/* Botao de Baixar PWA do Modo Tablet */}
+          {/* Botao de Baixar App do Modo Tablet */}
           <PwaInstallButton mode="terminal" />
 
           <div className="hidden xl:flex items-center px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono font-black text-white shadow-sm shrink-0">
@@ -413,6 +413,11 @@ export default function TabletTerminalPage() {
           isDisabled={!activeBobina}
         />
       </main>
+
+      {/* Rodapé do Terminal Tablet com Assinatura */}
+      <footer className="text-center py-1 text-[11px] font-bold text-slate-500 tracking-wider shrink-0 select-none">
+        ResíduoBag F1 • Desenvolvido por <span className="text-slate-800 font-black">Mauricio Grigol</span>
+      </footer>
 
       {/* Modal Scanner */}
       <BarcodeScannerModal

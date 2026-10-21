@@ -40,10 +40,10 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **12.0 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness)* |
+| **Total de Horas Trabalhadas** | **12.4 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 1.800,00** |
-| **Última Sessão Contabilizada** | 2026-10-21 (+0.5 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 1.860,00** |
+| **Última Sessão Contabilizada** | 2026-10-21 (+0.4 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
@@ -305,3 +305,22 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
     - **Blindagem dos Modais contra Teclado Virtual:**
       - [`BarcodeScannerModal`](file:///c:/temp/residuoBagF1/components/terminal/barcode-scanner-modal.tsx) e [`EditBobinaModal`](file:///c:/temp/residuoBagF1/components/terminal/edit-bobina-modal.tsx) equipados com `max-h-[94dvh] overflow-y-auto` e câmera redimensionável, assegurando que o campo de digitação e os botões "Iniciar Bobina" e "Salvar Correção" nunca fiquem fora da tela ao abrir o teclado virtual.
   - **Validação de Build:** `npm run build` aprovado sem erros.
+
+### Entrada #017 — Assinatura de Autoria Mauricio Grigol e Adequação Terminológica (PWA para App)
+- **Demanda do Usuário:**
+  > *"coloque 'Desenvolvido por Mauricio Grigol' em pontos estratégicos. também evite o termo PWA, ai invés de pwa use app por exemplo 'baixar app'."*
+- **Decisões Técnicas:**
+  - **Adequação Terminológica Amigável (Substituição de PWA por App/Aplicativo):**
+    - Eliminado o termo técnico "PWA" de todas as interfaces, rótulos de botões, tooltips e modais.
+    - Atualizados os botões de ação para:
+      - "Baixar App Tablet" (na barra do terminal de chão de fábrica).
+      - "Baixar App" (no cabeçalho do dashboard gerencial).
+    - Ajustado o modal de instalação assistida com o título `Instalar Aplicativo • {appTitle}` e instruções claras de adição à tela inicial.
+  - **Inserção Estratégica da Assinatura "Desenvolvido por Mauricio Grigol":**
+    - **Rodapé do Terminal Tablet (`app/terminal/page.tsx`):** Assinatura discreta e elegante abaixo dos cartões de defeitos, garantindo autoria permanente na tela dos operadores sem interferir na ergonomia tátil.
+    - **Rodapé do Dashboard Gerencial (`app/page.tsx`):** Crédito em destaque com divisão profissional ao lado dos links de termos e privacidade.
+    - **Cabeçalho Principal (`components/navigation/app-header.tsx`):** Subtítulo atualizado com menção executiva `Dev. Mauricio Grigol`.
+    - **Modal de Instalação do App (`components/pwa/pwa-install-button.tsx`):** Assinatura no rodapé do diálogo de instalação assistida.
+    - **Modal de Integração com Power BI (`components/dashboard/powerbi-modal.tsx`):** Crédito de engenharia de software e modelagem de dados.
+    - **Termos de Uso e Política de Privacidade (`app/legal/termos/page.tsx` e `app/legal/privacidade/page.tsx`):** Cláusula de propriedade intelectual e autoria atestando a concepção do sistema por Mauricio Grigol.
+  - **Validação de Build:** `npm run build` executado com êxito (zero erros TypeScript/Next.js).

@@ -76,11 +76,11 @@ export function PwaInstallButton({
             : "px-3 py-2 text-xs border-2 border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100",
           className
         )}
-        title={`Baixar PWA - Instalar aplicativo ${appTitle}`}
+        title={`Baixar App - Instalar aplicativo ${appTitle}`}
       >
         <Download className="w-4 h-4 stroke-[2.5] text-indigo-700" />
         <span className="hidden sm:inline">
-          {isTerminal ? "Baixar PWA Tablet" : "Baixar PWA"}
+          {isTerminal ? "Baixar App Tablet" : "Baixar App"}
         </span>
       </button>
 
@@ -99,7 +99,7 @@ export function PwaInstallButton({
                 </div>
                 <div>
                   <h3 className="font-heading font-black text-base sm:text-lg text-slate-900">
-                    Instalar PWA • {appTitle}
+                    Instalar Aplicativo • {appTitle}
                   </h3>
                   <p className="text-xs text-slate-500 font-medium">
                     Abra direto em tela cheia como aplicativo na fábrica
@@ -165,7 +165,10 @@ export function PwaInstallButton({
               </div>
             </div>
 
-            <div className="flex justify-end pt-3 border-t-2 border-slate-200">
+            <div className="flex items-center justify-between pt-3 border-t-2 border-slate-200">
+              <span className="text-[11px] font-bold text-slate-500">
+                Desenvolvido por <strong className="text-slate-800 font-black">Mauricio Grigol</strong>
+              </span>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}

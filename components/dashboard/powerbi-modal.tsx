@@ -127,6 +127,18 @@ in
             <code className="text-cyan-700 font-mono font-semibold">postgres</code>. Permite atualização em tempo real sem intermediários.
           </p>
         </div>
+
+        {/* Rodape com Assinatura */}
+        <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500 font-medium">
+          <span>Engenharia de Dados e Software desenvolvida por <strong className="text-slate-800 font-bold">Mauricio Grigol</strong></span>
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
+          >
+            Fechar
+          </button>
+        </div>
       </div>
     </div>
   );

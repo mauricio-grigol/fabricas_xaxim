@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { X, QrCode, Camera, Check, AlertCircle, ScanLine } from "lucide-react";
 import { Html5Qrcode } from "html5-qrcode";
+import { filterBobinaCode } from "@/lib/utils";
 
 interface BarcodeScannerModalProps {
   isOpen: boolean;
@@ -79,11 +80,12 @@ export function BarcodeScannerModal({
   function handleSuccess(code: string) {
     const trimmed = code.trim();
     if (!trimmed) return;
+    const filtered = filterBobinaCode(trimmed);
     if (typeof navigator !== "undefined" && navigator.vibrate) {
       navigator.vibrate([50]);
     }
     stopCamera();
-    onScanSuccess(trimmed);
+    onScanSuccess(filtered);
     onClose();
   }
 
@@ -93,6 +95,8 @@ export function BarcodeScannerModal({
   }
 
   if (!isOpen) return null;
+
+  const previewFiltered = manualCode.trim().length > 1 ? filterBobinaCode(manualCode) : null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto">
@@ -107,7 +111,9 @@ export function BarcodeScannerModal({
               <h2 className="font-heading font-black text-sm sm:text-base text-slate-900">
                 Leitor de Etiqueta da Bobina
               </h2>
-              <p className="text-[11px] text-slate-500 font-medium">Aponte a câmera ou digite o código de barras da nova bobina</p>
+              <p className="text-[11px] text-slate-500 font-medium">
+                O último dígito verificador da etiqueta é removido automaticamente
+              </p>
             </div>
           </div>
           <button
@@ -132,9 +138,16 @@ export function BarcodeScannerModal({
 
         {/* Entrada Manual ou Leitor USB / Bluetooth */}
         <form onSubmit={handleManualSubmit} className="space-y-2 pt-1">
-          <label className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-            <QrCode className="w-3.5 h-3.5 text-cyan-600" />
-            <span>Código da Bobina (Bip ou Digitação) *</span>
+          <label className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center justify-between gap-1.5">
+            <span className="flex items-center gap-1.5">
+              <QrCode className="w-3.5 h-3.5 text-cyan-600" />
+              <span>Código da Etiqueta (Bip ou Digitação) *</span>
+            </span>
+            {previewFiltered && (
+              <span className="text-[11px] font-mono font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md normal-case">
+                Salva: {previewFiltered}
+              </span>
+            )}
           </label>
           <div className="flex items-center gap-2">
             <input
@@ -142,7 +155,7 @@ export function BarcodeScannerModal({
               autoFocus
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
-              placeholder="Ex: 546310 ou bipar..."
+              placeholder="Ex: 5463109 (salvará 546310)..."
               className="flex-1 px-3.5 py-2.5 text-sm font-mono font-black rounded-xl border-2 border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500"
             />
             <button

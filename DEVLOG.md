@@ -40,9 +40,9 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **13.8 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit)* |
+| **Total de Horas Trabalhadas** | **14.1 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 2.070,00** |
+| **Valor Total Acumulado do Projeto** | **R$ 2.115,00** |
 | **Última Sessão Contabilizada** | 2026-10-21 (+0.3 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
@@ -394,3 +394,18 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
     - **Rótulo Conciso "Baixar App":** Simplificado de "Baixar App Tablet" para "Baixar App", economizando 50px adicionais.
     - **Flex-Wrap Seguro com Altura Flexível nos Cards:** Reativado `flex-wrap` no cabeçalho combinado com `fixed inset-0 overflow-hidden` na página e `flex-1 min-h-0` nos cartões, garantindo que todos os botões caibam 100% dentro da tela horizontalmente e nunca gerem rolagem vertical.
   - **Validação de Build:** `npm run build` aprovado sem erros.
+
+### Entrada #022 — Filtro Automático para Descartar o Último Dígito (Verificador) da Bobina
+- **Demanda do Usuário:**
+  > *"ótimo a leitura está perfeita porém ao salvar o numero da bobina precisamos criar um filtro onde o ultimo numero registrado é deixado de fora"*
+- **Decisões Técnicas:**
+  - **Utilitário Centralizado `filterBobinaCode` (`lib/utils.ts`):**
+    - Criada função `filterBobinaCode(rawCode)` que higieniza espaços em branco e remove automaticamente o último caractere registrado (`trimmed.slice(0, -1)`), correspondente ao dígito verificador presente nas etiquetas de código de barras fabris (ex: etiqueta `5463109` é salva como bobina `546310`).
+  - **Integração no Leitor de Câmera e Campo do Scanner (`BarcodeScannerModal`):**
+    - A função `handleSuccess` aplica `filterBobinaCode` antes de retornar o código lido.
+    - Adicionado indicador visual em tempo real no campo do scanner (`Salva: XXXXX`) para demonstrar imediatamente como o número será registrado sem o último dígito.
+  - **Integração no Leitor Óptico USB/Bluetooth Direto na Tela (`app/terminal/page.tsx`):**
+    - O listener global `handleKeyDown` aplica `filterBobinaCode(buffer.trim())` e ignora eventos de segundo plano caso algum modal já esteja aberto, garantindo que o filtro seja executado exatamente uma única vez por leitura.
+  - **Preservação na Edição Manual ("Corrigir"):**
+    - No modal `EditBobinaModal`, caso o operador edite manualmente o número já filtrado na caixa de texto, o valor editado é mantido integralmente; caso use o botão de rebipar com a câmera dentro do modal, o filtro de código de barras é aplicado normalmente.
+  - **Validação de Build:** `npm run build` aprovado com 100% de sucesso.

@@ -11,7 +11,7 @@ import { PwaInstallButton } from "@/components/pwa/pwa-install-button";
 import { DEFAULT_MACHINES, WasteType } from "@/types/waste";
 import { WasteRecordInput } from "@/lib/validation/waste";
 import { createBatchWasteRecords } from "@/lib/supabase/waste-service";
-import { cn } from "@/lib/utils";
+import { cn, filterBobinaCode } from "@/lib/utils";
 
 const STORAGE_MACHINE_KEY = "f1_tablet_machine_id";
 const STORAGE_BOBINA_KEY = "f1_tablet_active_bobina";
@@ -230,6 +230,9 @@ export default function TabletTerminalPage() {
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (
+        isScannerOpen ||
+        isEditModalOpen ||
+        isCancelModalOpen ||
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement
       ) {
@@ -244,7 +247,7 @@ export default function TabletTerminalPage() {
 
       if (e.key === "Enter") {
         if (buffer.trim().length >= 3) {
-          handleScanSuccess(buffer.trim());
+          handleScanSuccess(filterBobinaCode(buffer.trim()));
           buffer = "";
         }
       } else if (e.key.length === 1) {
@@ -256,7 +259,7 @@ export default function TabletTerminalPage() {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [handleScanSuccess]);
+  }, [handleScanSuccess, isScannerOpen, isEditModalOpen, isCancelModalOpen]);
 
   // Incremento local (bloqueado sem bobina ativa)
   const handleIncrement = (wasteType: WasteType) => {

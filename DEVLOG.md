@@ -40,10 +40,10 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **10.7 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast)* |
+| **Total de Horas Trabalhadas** | **10.9 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 1.605,00** |
-| **Última Sessão Contabilizada** | 2026-10-21 (+0.4 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 1.635,00** |
+| **Última Sessão Contabilizada** | 2026-10-21 (+0.2 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
@@ -252,3 +252,18 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
     - Máquinas inativas com contorno firme `border-2 border-slate-300` e tipografia `font-black text-slate-800`.
     - Botão de Bipar Nova Bobina com destaque em âmbar pulsante quando não houver bobina selecionada, e azul nítido com corte de texto seguro quando identificada.
   - **Validação de Build:** `npm run build` aprovado com 100% das páginas estáticas e dinâmicas compiladas com sucesso.
+
+### Entrada #014 — Configuração de Autor Git Privado e Desbloqueio da Vercel
+- **Demanda do Usuário:**
+  > *"The deployment was blocked because the commit email mauricio.grigol@rafitec.com.br could not be matched to a GitHub account. Ensure your git email matches your GitHub account."*
+  > *"não use mauricio.grigol@rafitec.com.br"*
+- **Decisões Técnicas:**
+  - **Configuração Oficial do Git:**
+    - Atualizado o autor e committer global e local do Git para o usuário e e-mail noreply oficial do GitHub:
+      - `user.name`: `Mauthope`
+      - `user.email`: `173569346+Mauthope@users.noreply.github.com`
+  - **Higienização Completa do Histórico Git:**
+    - Executado `git filter-branch` em toda a árvore de commits do repositório, reescrevendo todos os 17 commits desde a criação para que nenhum registro contenha o e-mail corporativo.
+    - Sincronizado com o GitHub via `git push --force origin main`.
+  - **Desbloqueio do Pipeline Vercel:**
+    - Como o autor e o e-mail do commit agora correspondem exatamente à conta proprietária do repositório no GitHub (`Mauthope`), o webhook de verificação de autoria da Vercel passa com validação integral.

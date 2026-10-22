@@ -5,10 +5,10 @@ import Link from "next/link";
 import { Plus, QrCode, X, Tablet } from "lucide-react";
 import { AppHeader } from "@/components/navigation/app-header";
 import { KpiSummary } from "@/components/dashboard/kpi-summary";
-import { AnalyticsCharts } from "@/components/dashboard/analytics-charts";
+import { TecelagemAlertBanner } from "@/components/dashboard/tecelagem-alert-banner";
+import { BobinaOverviewPanel } from "@/components/dashboard/bobina-overview-panel";
 import { WasteMatrixTable } from "@/components/dashboard/waste-matrix-table";
 import { TimelineChart } from "@/components/dashboard/timeline-chart";
-import { ParetoAnalysis } from "@/components/dashboard/pareto-analysis";
 import { WasteHistoryTable } from "@/components/dashboard/waste-history-table";
 import { WasteEntryModal } from "@/components/waste/waste-entry-modal";
 import { PowerBiModal } from "@/components/dashboard/powerbi-modal";
@@ -106,6 +106,15 @@ export default function DashboardPage() {
           </Link>
         </div>
 
+        {/* ALERTA PRINCIPAL: Monitoramento de Bobinas com Mais de 3 Falhas de Tecelagem */}
+        <section>
+          <TecelagemAlertBanner
+            records={displayedRecords}
+            machines={machines}
+            onSelectBobina={(b) => setSelectedBobina(b)}
+          />
+        </section>
+
         {/* Barra de Filtro Global de Bobina */}
         <section className="glow-card p-3.5 flex flex-wrap items-center justify-between gap-3 bg-white border-2 border-slate-300 shadow-sm">
           <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
@@ -116,7 +125,7 @@ export default function DashboardPage() {
               onChange={(e) => setSelectedBobina(e.target.value)}
               className="text-xs px-3 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-900 font-mono font-bold focus:outline-none focus:ring-1 focus:ring-cyan-500"
             >
-              <option value="all">Todas as Bobinas ({records.length} apontamentos)</option>
+              <option value="all">Todas as Bobinas ({distinctBobinas.length} bobinas)</option>
               {distinctBobinas.map((b) => (
                 <option key={b} value={b}>
                   Bobina: {b}
@@ -142,27 +151,28 @@ export default function DashboardPage() {
           <KpiSummary records={displayedRecords} isRealtimeActive={true} />
         </section>
 
-        {/* Nivel 1: Matriz Cruzada Postos x Defeitos & Analise de Pareto */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <div className="lg:col-span-7 w-full flex">
-            <WasteMatrixTable records={displayedRecords} machines={machines} className="w-full" />
-          </div>
-          <div className="lg:col-span-5 w-full flex">
-            <ParetoAnalysis records={displayedRecords} machines={machines} className="w-full" />
-          </div>
+        {/* Painel Executivo: Quantidade de Bobinas com Visão Expandida de Falhas */}
+        <section>
+          <BobinaOverviewPanel
+            records={displayedRecords}
+            machines={machines}
+            onDeleteRecord={handleDeleteRecord}
+            selectedBobinaFilter={selectedBobina}
+            onFilterByBobina={(b) => setSelectedBobina(b)}
+          />
         </section>
 
-        {/* Nivel 2: Evolucao Diaria & Desempenho Comparativo */}
+        {/* Nivel Operacional: Matriz Postos x Defeitos & Evolucao Diaria */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div className="lg:col-span-6 w-full flex">
+            <WasteMatrixTable records={displayedRecords} machines={machines} className="w-full" />
+          </div>
           <div className="lg:col-span-6 w-full flex">
             <TimelineChart records={displayedRecords} className="w-full" />
           </div>
-          <div className="lg:col-span-6 w-full flex">
-            <AnalyticsCharts records={displayedRecords} machines={machines} />
-          </div>
         </section>
 
-        {/* Nivel 3: Tabela de Auditoria e Historico em Tempo Real */}
+        {/* Nivel Auditoria: Tabela de Auditoria e Historico em Tempo Real */}
         <section>
           <WasteHistoryTable
             records={records}

@@ -40,10 +40,10 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **14.9 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits)* |
+| **Total de Horas Trabalhadas** | **15.3 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 2.235,00** |
-| **Última Sessão Contabilizada** | 2026-10-22 (+0.5 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 2.295,00** |
+| **Última Sessão Contabilizada** | 2026-10-22 (+0.4 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
@@ -465,3 +465,26 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
   - **Suíte de Testes Automatizados (`tests/poka-yoke.test.ts`):**
     - Testes cobrindo leituras válidas, rejeição de prefixo incorreto, rejeição de tamanho menor/maior e caracteres não numéricos. Todos os testes aprovados com 100% de sucesso.
   - **Validação de Build:** `npm run build` aprovado sem erros (Turbopack, 7 rotas geradas).
+
+### Entrada #025 — Modernização do Dashboard Executivo: Alerta Prioritário de Tecelagem (>3), Painel Expansível de Bobinas e Erradicação de "Logs"
+- **Demanda do Usuário:**
+  > *"temos que melhorar o daschboard, precisamos pensar em informação util onde bate o olho e já enxerga a visão completa, também quero um informe de quantidade de bobinas e expandir essa bobina pra ver quais foram as falhas geradas nela, também quero um alerta, este deve ser o principal, sempre que uma bobina registrar mais de 3 falhas de tecelagem, quero que dispare esse alerta no daschbord. pode retirar estes quadros: Priorização Estratégica (Curva de Pareto), Desempenho por Máquina (3 Postos), Incidência por Categoria de Defeito. também quero que tire a informação de 24 logs, o que seriam logs?, esta informação confundo a liderança do setor."*
+- **Decisões Técnicas:**
+  - **Banner de Alerta Prioritário de Tecelagem (`TecelagemAlertBanner`):**
+    - Componente de destaque máximo no topo da tela inicial (`app/page.tsx`).
+    - Agrupa todos os lançamentos por bobina e calcula a soma de resíduos do tipo `falha_tecelagem`.
+    - Se qualquer bobina tiver `falha_tecelagem > 3`, exibe banner de emergência em tom vermelho com badge pulsante ("ALERTA CRÍTICO: FALHAS DE TECELAGEM EXCEDIDAS"), discriminando o número da bobina (`1000XXXXXXXX`), as máquinas envolvidas, o total de peças descartadas e badge de excesso.
+    - Se todas as bobinas estiverem dentro da tolerância (<= 3), renderiza confirmação em verde-esmeralda ("Tolerância de Tecelagem Atendida: Nenhuma bobina em produção ultrapassou o limite de 3 falhas").
+  - **Painel Executivo de Bobinas com Gaveta Expansível (`BobinaOverviewPanel`):**
+    - Substitui gráficos estáticos por uma visualização dinâmica focada nas unidades reais de produção: contagem total de bobinas apontadas, contagem de bobinas críticas e total de peças descartadas.
+    - Barra de busca instantânea (por número de bobina ou máquina) e seletor de ordenação ("Críticas (>3 Tec.)", "Maior Volume", "Mais Recentes").
+    - Mini barra proporcional de distribuição por cores oficiais (Vermelho: Tecelagem, Âmbar: Corte, Azul: Emenda).
+    - Gaveta expansível individual: ao clicar na bobina, revela a tabela com horário exato, máquina, categoria, quantidade, operador e observações.
+  - **Reestruturação dos Cartões de Indicadores (`KpiSummary`):**
+    - 4 cartões objetivos: Perdas do Dia (Hoje), Bobinas Apontadas (Hoje), Alerta de Tecelagem (>3) (com destaque cromático rose/emerald) e Acumulado do Mês.
+  - **Higienização de Vocabulário & Remoção de Gráficos:**
+    - Removidos os blocos de Pareto, Desempenho por Máquina e Incidência por Categoria de Defeito.
+    - Erradicada a palavra "logs" em toda a aplicação (substituída por "peças", "bobinas" ou "lançamentos").
+    - Layout balanceado 50% / 50% entre Matriz de Perdas por Posto e Gráfico de Linha do Tempo.
+  - **Validação de Build:** `npm run build` aprovado sem erros (Turbopack, 7 rotas geradas).
+

@@ -71,7 +71,7 @@ export function AnalyticsCharts({ records, machines }: AnalyticsChartsProps) {
                     {m.name} ({m.code})
                   </span>
                   <div className="flex items-center gap-2">
-                    <span className="text-slate-600 font-bold text-[11px]">{m.count} logs</span>
+                    <span className="text-slate-600 font-bold text-[11px]">{m.count} lançamentos</span>
                     <span className="font-black font-heading text-slate-950">
                       {m.quantity} peças ({m.percentage}%)
                     </span>

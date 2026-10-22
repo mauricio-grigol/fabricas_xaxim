@@ -1,7 +1,7 @@
 import React from "react";
-import { Activity, Calendar, Award, AlertTriangle } from "lucide-react";
+import { Activity, Calendar, QrCode, ShieldAlert, CheckCircle2 } from "lucide-react";
 import { MetricCard } from "@/components/ui/metric-card";
-import { WasteRecord, WASTE_TYPES, WasteType } from "@/types/waste";
+import { WasteRecord } from "@/types/waste";
 
 interface KpiSummaryProps {
   records: WasteRecord[];
@@ -25,87 +25,85 @@ export function KpiSummary({ records }: KpiSummaryProps) {
   const todayTotal = todayRecords.reduce((sum, r) => sum + r.quantity, 0);
   const monthTotal = monthRecords.reduce((sum, r) => sum + r.quantity, 0);
 
-  // Maquina mais afetada no mes
-  const machineTotals: Record<string, number> = {};
+  // Bobinas distintas apontadas hoje e no mês
+  const todayBobinasCount = new Set(
+    todayRecords.map((r) => r.bobinaNumero?.trim()).filter(Boolean)
+  ).size;
+
+  const monthBobinasCount = new Set(
+    monthRecords.map((r) => r.bobinaNumero?.trim()).filter(Boolean)
+  ).size;
+
+  // Calculo do Poka-Yoke de Alerta de Tecelagem (> 3 falhas por bobina)
+  const tecelagemPorBobina: Record<string, number> = {};
   records.forEach((r) => {
-    machineTotals[r.machineId] = (machineTotals[r.machineId] || 0) + r.quantity;
+    const b = r.bobinaNumero?.trim();
+    if (!b) return;
+    if (r.wasteType === "falha_tecelagem") {
+      tecelagemPorBobina[b] = (tecelagemPorBobina[b] || 0) + r.quantity;
+    }
   });
 
-  const topMachineEntry = Object.entries(machineTotals).sort(
-    (a, b) => b[1] - a[1]
-  )[0];
-
-  const topMachineName = topMachineEntry
-    ? topMachineEntry[0] === "m1"
-      ? "Máquina 01"
-      : topMachineEntry[0] === "m2"
-      ? "Máquina 02"
-      : "Máquina 03"
-    : "Sem dados";
-
-  // Tipo de residuo predominante
-  const typeTotals: Record<WasteType, number> = {
-    falha_tecelagem: 0,
-    falha_corte: 0,
-    emenda: 0,
-  };
-  records.forEach((r) => {
-    typeTotals[r.wasteType] = (typeTotals[r.wasteType] || 0) + r.quantity;
-  });
-
-  const topType = (Object.keys(typeTotals) as WasteType[]).sort(
-    (a, b) => typeTotals[b] - typeTotals[a]
-  )[0];
+  const criticalBobinasCount = Object.values(tecelagemPorBobina).filter(
+    (qtd) => qtd > 3
+  ).length;
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 1. Perdas do Dia */}
       <MetricCard
         title="Perdas do Dia (Hoje)"
         value={`${todayTotal.toLocaleString("pt-BR")} peças`}
-        subtitle={`${todayRecords.length} apontamento(s) hoje`}
+        subtitle="Volume de refugos hoje"
         icon={Activity}
         accentColor="cyan"
         trend={{
-          value: "Monitoramento ativo",
+          value: "Monitoramento em tempo real",
           isNeutral: true,
         }}
       />
+
+      {/* 2. Quantidade de Bobinas Monitoradas */}
+      <MetricCard
+        title="Bobinas Apontadas (Hoje)"
+        value={`${todayBobinasCount} bobina(s)`}
+        subtitle={`${monthBobinasCount} acumuladas no mês`}
+        icon={QrCode}
+        accentColor="cyan"
+        trend={{
+          value: `${todayRecords.length} lançamentos hoje`,
+          isNeutral: true,
+        }}
+      />
+
+      {/* 3. Alerta Crítico de Tecelagem (> 3) */}
+      <MetricCard
+        title="Alerta de Tecelagem (>3)"
+        value={
+          criticalBobinasCount === 0
+            ? "Conforme"
+            : `${criticalBobinasCount} bobina(s)`
+        }
+        subtitle={
+          criticalBobinasCount === 0
+            ? "Todas com ≤ 3 falhas de tecelagem"
+            : "Ultrapassaram o teto de 3 peças"
+        }
+        icon={criticalBobinasCount === 0 ? CheckCircle2 : ShieldAlert}
+        accentColor={criticalBobinasCount === 0 ? "emerald" : "rose"}
+      />
+
+      {/* 4. Total Acumulado do Mês */}
       <MetricCard
         title="Acumulado do Mês"
         value={`${monthTotal.toLocaleString("pt-BR")} peças`}
-        subtitle="Mês contábil vigente"
+        subtitle={`Em ${monthBobinasCount} bobina(s) no mês`}
         icon={Calendar}
         accentColor="violet"
         trend={{
-          value: `${monthRecords.length} lançamentos`,
+          value: "Mês contábil vigente",
           isNeutral: true,
         }}
-      />
-      <MetricCard
-        title="Maior Concentração"
-        value={topMachineName}
-        subtitle={
-          topMachineEntry
-            ? `${topMachineEntry[1]} peças registradas`
-            : "Aguardando dados"
-        }
-        icon={AlertTriangle}
-        accentColor="amber"
-      />
-      <MetricCard
-        title="Resíduo Crítico"
-        value={topType ? WASTE_TYPES[topType].label : "N/D"}
-        subtitle={
-          topType
-            ? `${typeTotals[topType]} peças (${
-                records.length > 0
-                  ? Math.round((typeTotals[topType] / (monthTotal || 1)) * 100)
-                  : 0
-              }%)`
-            : "Nenhum apontamento"
-        }
-        icon={Award}
-        accentColor="rose"
       />
     </div>
   );

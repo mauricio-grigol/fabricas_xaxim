@@ -47,11 +47,8 @@ export function WasteHistoryChart({ filteredRecords }: WasteHistoryChartProps) {
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] text-slate-700 font-mono font-bold">
-            {filteredRecords.length} logs
-          </span>
-          <span className="text-xs font-heading font-black px-2 py-0.5 rounded-lg bg-cyan-100 text-cyan-800 border border-cyan-300">
-            {totalQuantity} pçs
+          <span className="text-xs font-heading font-black px-2.5 py-1 rounded-lg bg-cyan-100 text-cyan-800 border border-cyan-300 shadow-xs">
+            {totalQuantity} peças filtradas
           </span>
         </div>
       </div>

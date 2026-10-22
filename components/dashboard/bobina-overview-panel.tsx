@@ -1,0 +1,481 @@
+"use client";
+
+import React, { useState, useMemo } from "react";
+import {
+  QrCode,
+  ChevronDown,
+  ChevronUp,
+  ShieldAlert,
+  Scissors,
+  Layers,
+  Cpu,
+  Clock,
+  Trash2,
+  Search,
+  Filter,
+  CheckCircle2,
+  AlertTriangle,
+} from "lucide-react";
+import { WasteRecord, Machine, WasteType, WASTE_TYPES } from "@/types/waste";
+
+interface BobinaOverviewPanelProps {
+  records: WasteRecord[];
+  machines: Machine[];
+  onDeleteRecord?: (id: string) => Promise<void>;
+  selectedBobinaFilter?: string;
+  onFilterByBobina?: (bobinaNumero: string) => void;
+}
+
+interface BobinaAggregate {
+  bobinaNumero: string;
+  machineId: string;
+  machineName: string;
+  totalQuantity: number;
+  breakdown: Record<WasteType, number>;
+  records: WasteRecord[];
+  isCriticalTecelagem: boolean;
+  firstLoggedAt: string;
+  lastLoggedAt: string;
+}
+
+export function BobinaOverviewPanel({
+  records,
+  machines,
+  onDeleteRecord,
+  selectedBobinaFilter,
+  onFilterByBobina,
+}: BobinaOverviewPanelProps) {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortBy, setSortBy] = useState<"critical" | "quantity" | "recent">("critical");
+  const [expandedBobinas, setExpandedBobinas] = useState<Record<string, boolean>>({});
+
+  const getMachineName = (id: string) =>
+    machines.find((m) => m.id === id)?.name || id;
+
+  // Agrega todos os registros por bobina
+  const bobinasData = useMemo(() => {
+    const map: Record<string, BobinaAggregate> = {};
+
+    records.forEach((r) => {
+      const bobina = r.bobinaNumero?.trim();
+      if (!bobina) return;
+
+      if (!map[bobina]) {
+        map[bobina] = {
+          bobinaNumero: bobina,
+          machineId: r.machineId,
+          machineName: getMachineName(r.machineId),
+          totalQuantity: 0,
+          breakdown: {
+            falha_tecelagem: 0,
+            falha_corte: 0,
+            emenda: 0,
+          },
+          records: [],
+          isCriticalTecelagem: false,
+          firstLoggedAt: r.loggedAt,
+          lastLoggedAt: r.loggedAt,
+        };
+      }
+
+      map[bobina].totalQuantity += r.quantity;
+      if (map[bobina].breakdown[r.wasteType] !== undefined) {
+        map[bobina].breakdown[r.wasteType] += r.quantity;
+      }
+      map[bobina].records.push(r);
+
+      if (new Date(r.loggedAt) > new Date(map[bobina].lastLoggedAt)) {
+        map[bobina].lastLoggedAt = r.loggedAt;
+        map[bobina].machineId = r.machineId;
+        map[bobina].machineName = getMachineName(r.machineId);
+      }
+      if (new Date(r.loggedAt) < new Date(map[bobina].firstLoggedAt)) {
+        map[bobina].firstLoggedAt = r.loggedAt;
+      }
+    });
+
+    // Identifica criticidade de tecelagem (> 3 falhas)
+    Object.values(map).forEach((b) => {
+      b.isCriticalTecelagem = b.breakdown.falha_tecelagem > 3;
+      // Ordena registros internos da bobina por data decrescente
+      b.records.sort((x, y) => new Date(y.loggedAt).getTime() - new Date(x.loggedAt).getTime());
+    });
+
+    return Object.values(map);
+  }, [records, machines]);
+
+  // Filtra por termo de busca
+  const filteredBobinas = useMemo(() => {
+    return bobinasData
+      .filter((b) => {
+        if (!searchTerm.trim()) return true;
+        const term = searchTerm.trim().toLowerCase();
+        return (
+          b.bobinaNumero.toLowerCase().includes(term) ||
+          b.machineName.toLowerCase().includes(term)
+        );
+      })
+      .sort((a, b) => {
+        if (sortBy === "critical") {
+          // Prioriza as críticas primeiro, depois maior tecelagem
+          if (a.isCriticalTecelagem && !b.isCriticalTecelagem) return -1;
+          if (!a.isCriticalTecelagem && b.isCriticalTecelagem) return 1;
+          return b.breakdown.falha_tecelagem - a.breakdown.falha_tecelagem || b.totalQuantity - a.totalQuantity;
+        }
+        if (sortBy === "quantity") {
+          return b.totalQuantity - a.totalQuantity;
+        }
+        // recent
+        return new Date(b.lastLoggedAt).getTime() - new Date(a.lastLoggedAt).getTime();
+      });
+  }, [bobinasData, searchTerm, sortBy]);
+
+  const toggleExpand = (bobinaNumero: string) => {
+    setExpandedBobinas((prev) => ({
+      ...prev,
+      [bobinaNumero]: !prev[bobinaNumero],
+    }));
+  };
+
+  const criticalCount = bobinasData.filter((b) => b.isCriticalTecelagem).length;
+  const totalPecas = bobinasData.reduce((sum, b) => sum + b.totalQuantity, 0);
+
+  const formatTime = (iso: string) => {
+    const d = new Date(iso);
+    return d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  };
+
+  const formatDate = (iso: string) => {
+    const d = new Date(iso);
+    return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+  };
+
+  return (
+    <div className="glow-card p-5 sm:p-6 space-y-4 bg-white border-2 border-slate-300 shadow-sm">
+      {/* Header do Painel */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b-2 border-slate-200">
+        <div>
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 rounded-lg bg-cyan-100 text-cyan-800 border border-cyan-300">
+              <QrCode className="w-4 h-4 stroke-[2.5]" />
+            </div>
+            <h3 className="font-heading font-black text-base sm:text-lg text-slate-950">
+              Gestão e Desempenho por Bobina
+            </h3>
+            <span className="px-2 py-0.5 rounded-lg bg-cyan-100 text-cyan-900 border border-cyan-300 font-mono font-black text-xs">
+              {bobinasData.length} bobina(s)
+            </span>
+          </div>
+          <p className="text-xs text-slate-700 font-bold mt-0.5">
+            Clique na bobina para expandir e auditar todas as falhas discriminadas.
+          </p>
+        </div>
+
+        {/* Controles de Busca e Ordenacao */}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Busca Textual */}
+          <div className="relative">
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Buscar bobina ou máquina..."
+              className="text-xs pl-8 pr-3 py-1.5 rounded-xl border-2 border-slate-300 bg-white text-slate-950 placeholder:text-slate-500 w-44 sm:w-56 font-mono font-bold focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            />
+            <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-500 pointer-events-none" />
+          </div>
+
+          {/* Ordenacao */}
+          <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-xl border-2 border-slate-300 text-xs">
+            <button
+              type="button"
+              onClick={() => setSortBy("critical")}
+              className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                sortBy === "critical"
+                  ? "bg-rose-600 text-white shadow-sm font-black"
+                  : "text-slate-700 hover:text-slate-950"
+              }`}
+            >
+              Críticas (&gt;3 Tec.)
+            </button>
+            <button
+              type="button"
+              onClick={() => setSortBy("quantity")}
+              className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                sortBy === "quantity"
+                  ? "bg-cyan-700 text-white shadow-sm font-black"
+                  : "text-slate-700 hover:text-slate-950"
+              }`}
+            >
+              Maior Volume
+            </button>
+            <button
+              type="button"
+              onClick={() => setSortBy("recent")}
+              className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                sortBy === "recent"
+                  ? "bg-slate-800 text-white shadow-sm font-black"
+                  : "text-slate-700 hover:text-slate-950"
+              }`}
+            >
+              Mais Recentes
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Resumo Rápido Superior */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs font-bold">
+        <div className="p-2.5 rounded-xl bg-slate-50 border-2 border-slate-200 flex items-center justify-between">
+          <span className="text-slate-700">Total de Bobinas Apontadas:</span>
+          <span className="font-mono font-black text-slate-950 text-sm">{bobinasData.length}</span>
+        </div>
+        <div className="p-2.5 rounded-xl bg-rose-50 border-2 border-rose-300 flex items-center justify-between text-rose-950">
+          <span className="flex items-center gap-1.5">
+            <AlertTriangle className="w-4 h-4 text-rose-600" />
+            <span>Bobinas em Alerta (&gt;3 Tecelagem):</span>
+          </span>
+          <span className="font-mono font-black text-rose-900 text-sm">{criticalCount}</span>
+        </div>
+        <div className="p-2.5 rounded-xl bg-cyan-50 border-2 border-cyan-300 flex items-center justify-between text-cyan-950">
+          <span className="text-cyan-900">Total de Peças Defeituosas:</span>
+          <span className="font-mono font-black text-cyan-950 text-sm">{totalPecas} pçs</span>
+        </div>
+      </div>
+
+      {/* Lista Executiva de Bobinas com Expansao */}
+      {filteredBobinas.length === 0 ? (
+        <div className="py-10 text-center text-slate-600 font-bold border-2 border-dashed border-slate-200 rounded-2xl">
+          Nenhuma bobina encontrada no filtro selecionado.
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          {filteredBobinas.map((b) => {
+            const isExpanded = Boolean(expandedBobinas[b.bobinaNumero]);
+            const isCritical = b.isCriticalTecelagem;
+
+            return (
+              <div
+                key={b.bobinaNumero}
+                className={`rounded-2xl border-2 transition-all overflow-hidden ${
+                  isCritical
+                    ? "border-rose-400 bg-rose-50/20"
+                    : "border-slate-300 bg-white"
+                }`}
+              >
+                {/* Cabecalho da Bobina (Linha Clicavel de Resumo) */}
+                <div
+                  onClick={() => toggleExpand(b.bobinaNumero)}
+                  className="p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 select-none transition-colors"
+                >
+                  {/* Identificacao da Bobina + Maquina */}
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`p-2 rounded-xl shrink-0 border ${
+                        isCritical
+                          ? "bg-rose-100 text-rose-800 border-rose-300 animate-pulse"
+                          : "bg-slate-100 text-slate-800 border-slate-300"
+                      }`}
+                    >
+                      {isCritical ? (
+                        <ShieldAlert className="w-5 h-5 text-rose-600 stroke-[2.5]" />
+                      ) : (
+                        <QrCode className="w-5 h-5 text-cyan-700 stroke-[2.5]" />
+                      )}
+                    </div>
+
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono font-black text-sm sm:text-base text-slate-950">
+                          {b.bobinaNumero}
+                        </span>
+                        {isCritical && (
+                          <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black uppercase tracking-wider shadow-xs">
+                            Alerta Tecelagem (&gt;3)
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-slate-700 font-bold mt-0.5">
+                        <span className="flex items-center gap-1 text-slate-900">
+                          <Cpu className="w-3.5 h-3.5 text-cyan-700" />
+                          {b.machineName}
+                        </span>
+                        <span>•</span>
+                        <span className="text-slate-600 font-medium">
+                          Último registro às {formatTime(b.lastLoggedAt)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Resumo das 3 Falhas + Totalizador + Botao Expandir */}
+                  <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                    {/* Badge Tecelagem */}
+                    <div
+                      className={`px-2.5 py-1 rounded-xl border flex items-center gap-1 text-xs font-black ${
+                        b.breakdown.falha_tecelagem > 3
+                          ? "bg-rose-600 text-white border-rose-700 shadow-sm"
+                          : b.breakdown.falha_tecelagem > 0
+                          ? "bg-rose-50 text-rose-900 border-rose-200"
+                          : "bg-slate-50 text-slate-400 border-slate-200"
+                      }`}
+                      title="Falhas de Tecelagem"
+                    >
+                      <ShieldAlert className="w-3.5 h-3.5" />
+                      <span>{b.breakdown.falha_tecelagem} tec</span>
+                    </div>
+
+                    {/* Badge Corte */}
+                    <div
+                      className={`px-2.5 py-1 rounded-xl border flex items-center gap-1 text-xs font-black ${
+                        b.breakdown.falha_corte > 0
+                          ? "bg-amber-50 text-amber-950 border-amber-300"
+                          : "bg-slate-50 text-slate-400 border-slate-200"
+                      }`}
+                      title="Falhas de Corte"
+                    >
+                      <Scissors className="w-3.5 h-3.5 text-amber-600" />
+                      <span>{b.breakdown.falha_corte} corte</span>
+                    </div>
+
+                    {/* Badge Emenda */}
+                    <div
+                      className={`px-2.5 py-1 rounded-xl border flex items-center gap-1 text-xs font-black ${
+                        b.breakdown.emenda > 0
+                          ? "bg-cyan-50 text-cyan-950 border-cyan-300"
+                          : "bg-slate-50 text-slate-400 border-slate-200"
+                      }`}
+                      title="Emendas de Bobina"
+                    >
+                      <Layers className="w-3.5 h-3.5 text-cyan-700" />
+                      <span>{b.breakdown.emenda} emenda</span>
+                    </div>
+
+                    {/* Total Geral da Bobina */}
+                    <div className="px-3 py-1 rounded-xl bg-slate-900 text-white font-mono font-black text-xs sm:text-sm shadow-sm">
+                      {b.totalQuantity} pçs
+                    </div>
+
+                    {/* Toggle Icon */}
+                    <button
+                      type="button"
+                      className="p-1 rounded-lg text-slate-600 hover:text-slate-950 hover:bg-slate-200 transition-colors cursor-pointer"
+                      title={isExpanded ? "Recolher detalhes" : "Expandir detalhes"}
+                    >
+                      {isExpanded ? (
+                        <ChevronUp className="w-5 h-5" />
+                      ) : (
+                        <ChevronDown className="w-5 h-5" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Corpo Expandido da Bobina com Auditoria Completa */}
+                {isExpanded && (
+                  <div className="border-t-2 border-slate-200 bg-slate-50/70 p-4 space-y-3.5 animate-in fade-in duration-150">
+                    {/* Barra de Proporcao Cromatica dos Defeitos */}
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs font-bold text-slate-800">
+                        <span>Distribuição de Perdas nesta Bobina:</span>
+                        <span className="font-mono">{b.totalQuantity} peças totais</span>
+                      </div>
+                      <div className="w-full h-3 rounded-full bg-slate-200 overflow-hidden flex border border-slate-300">
+                        {b.breakdown.falha_tecelagem > 0 && (
+                          <div
+                            style={{
+                              width: `${(b.breakdown.falha_tecelagem / b.totalQuantity) * 100}%`,
+                            }}
+                            className="bg-rose-600 h-full transition-all"
+                            title={`Tecelagem: ${b.breakdown.falha_tecelagem} pçs`}
+                          />
+                        )}
+                        {b.breakdown.falha_corte > 0 && (
+                          <div
+                            style={{
+                              width: `${(b.breakdown.falha_corte / b.totalQuantity) * 100}%`,
+                            }}
+                            className="bg-amber-500 h-full transition-all"
+                            title={`Corte: ${b.breakdown.falha_corte} pçs`}
+                          />
+                        )}
+                        {b.breakdown.emenda > 0 && (
+                          <div
+                            style={{
+                              width: `${(b.breakdown.emenda / b.totalQuantity) * 100}%`,
+                            }}
+                            className="bg-cyan-600 h-full transition-all"
+                            title={`Emenda: ${b.breakdown.emenda} pçs`}
+                          />
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Tabela com Lançamentos Individuais da Bobina */}
+                    <div className="rounded-xl border-2 border-slate-300 overflow-hidden bg-white shadow-xs">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-slate-100 border-b-2 border-slate-200 text-slate-900 uppercase tracking-wider font-black text-[10px]">
+                          <tr>
+                            <th className="py-2 px-3">Horário</th>
+                            <th className="py-2 px-3">Posto / Máquina</th>
+                            <th className="py-2 px-3">Defeito</th>
+                            <th className="py-2 px-3 text-right">Qtd</th>
+                            <th className="py-2 px-3">Observações do Operador</th>
+                            {onDeleteRecord && <th className="py-2 px-3 text-right">Ação</th>}
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200">
+                          {b.records.map((rec) => (
+                            <tr key={rec.id} className="hover:bg-slate-50 transition-colors">
+                              <td className="py-2 px-3 font-mono font-bold text-slate-800">
+                                {formatTime(rec.loggedAt)} ({formatDate(rec.loggedAt)})
+                              </td>
+                              <td className="py-2 px-3 font-bold text-slate-900">
+                                {getMachineName(rec.machineId)}
+                              </td>
+                              <td className="py-2 px-3">
+                                <span
+                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black border ${
+                                    rec.wasteType === "falha_tecelagem"
+                                      ? "bg-rose-100 text-rose-900 border-rose-300"
+                                      : rec.wasteType === "falha_corte"
+                                      ? "bg-amber-100 text-amber-950 border-amber-300"
+                                      : "bg-cyan-100 text-cyan-950 border-cyan-300"
+                                  }`}
+                                >
+                                  {WASTE_TYPES[rec.wasteType]?.label}
+                                </span>
+                              </td>
+                              <td className="py-2 px-3 text-right font-mono font-black text-sm text-slate-950">
+                                {rec.quantity}
+                              </td>
+                              <td className="py-2 px-3 text-slate-800 font-medium truncate max-w-[200px]">
+                                {rec.notes || "-"}
+                              </td>
+                              {onDeleteRecord && (
+                                <td className="py-2 px-3 text-right">
+                                  <button
+                                    type="button"
+                                    onClick={() => onDeleteRecord(rec.id)}
+                                    className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                    title="Excluir este lançamento"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </td>
+                              )}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

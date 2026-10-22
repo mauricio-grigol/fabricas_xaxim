@@ -40,10 +40,10 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **15.3 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview)* |
+| **Total de Horas Trabalhadas** | **15.6 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 2.295,00** |
-| **Última Sessão Contabilizada** | 2026-10-22 (+0.4 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 2.340,00** |
+| **Última Sessão Contabilizada** | 2026-10-22 (+0.3 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
@@ -487,4 +487,27 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
     - Erradicada a palavra "logs" em toda a aplicação (substituída por "peças", "bobinas" ou "lançamentos").
     - Layout balanceado 50% / 50% entre Matriz de Perdas por Posto e Gráfico de Linha do Tempo.
   - **Validação de Build:** `npm run build` aprovado sem erros (Turbopack, 7 rotas geradas).
+
+### Entrada #026 — Expansão do Card de Bobinas com Totais das 3 Falhas e Interatividade Touch no Gráfico Diário (Mobile)
+- **Demanda do Usuário:**
+  > *"acho que neste card pode ter a quantidade de bobina hj, no mês, e mostrando as 3 falhas e suas quantidade totais. também no grafico Evolução Temporal Diária (Últimos 14 Dias), na versão de celular não consigo saber o valor de cada barra, pois ao clicar na barra o valor não é mostrado."*
+- **Decisões Técnicas:**
+  - **Card de Bobinas & Totais por Falha (`KpiSummary` & `MetricCard`):**
+    - Atualizado o componente base `MetricCard` para aceitar `children?: React.ReactNode` e `value` dinâmico (`React.ReactNode`), garantindo altura uniforme (`h-full flex flex-col justify-between`) em todos os 4 cards da linha.
+    - O Card exibe no topo a contagem de bobinas com visual limpo e contrastante: `{hoje} hoje | {mês} no mês`.
+    - No rodapé do cartão, foi adicionada uma grade com 3 micro-cards individuais correspondentes às 3 falhas industriais oficiais:
+      - **Tecelagem:** Total acumulado de peças (em vermelho/rose) e peças de hoje.
+      - **Corte:** Total acumulado de peças (em âmbar) e peças de hoje.
+      - **Emenda:** Total acumulado de peças (em azul/cyan) e peças de hoje.
+  - **Interatividade Tátil no Gráfico Diário (`TimelineChart`):**
+    - **Causa Raiz no Mobile:** O gráfico anterior utilizava apenas pseudo-classes CSS `:hover` e `pointer-events-none`, que não funcionam em telas de toque de celulares (Android/iOS).
+    - **Transformação em Elementos Interativos (`button`):** Cada coluna de dia agora é um botão tátil acessível, com gerenciamento de estado React `selectedDate` (iniciando por padrão no dia de "Hoje").
+    - **Feedback Visual na Barra Selecionada:** Ao tocar na barra, a coluna recebe realce com anel ciano vibrante (`ring-2 ring-cyan-500 shadow-md`), o valor numérico acima da barra é enfatizado e o tooltip de topo permanece fixo.
+    - **Painel Responsivo de Detalhes do Dia:** Inserido abaixo das barras um card que atualiza instantaneamente ao tocar em qualquer dia dos últimos 14 dias, apresentando:
+      - Data selecionada e dia da semana por extenso;
+      - Total de peças descartadas no dia;
+      - Contagem de bobinas e lançamentos da data;
+      - Pílulas com os quantitativos individuais das 3 falhas naquele dia específico (`Tec`, `Corte`, `Emd`).
+  - **Validação:** Testes automatizados aprovados e `npm run build` gerado com sucesso (código 0).
+
 

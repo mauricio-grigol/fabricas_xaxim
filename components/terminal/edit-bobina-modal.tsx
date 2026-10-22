@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Edit3, Check, X, QrCode } from "lucide-react";
+import { Edit3, Check, X, QrCode, ShieldAlert } from "lucide-react";
 import { BarcodeScannerModal } from "./barcode-scanner-modal";
+import { validateBobinaCode } from "@/lib/utils";
+import { playPokaYokeBeep } from "@/lib/audio-feedback";
 
 interface EditBobinaModalProps {
   isOpen: boolean;
@@ -30,22 +32,26 @@ export function EditBobinaModal({
 
   const handleConfirm = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const clean = code.trim();
-    if (!clean) {
-      setErrorMsg("O código da bobina não pode ficar em branco.");
+    const validation = validateBobinaCode(code);
+    if (!validation.isValid) {
+      playPokaYokeBeep("error");
+      setErrorMsg(validation.errorMessage || "Código de bobina inválido.");
       return;
     }
-    onSave(clean);
+    playPokaYokeBeep("success");
+    onSave(validation.cleanFilteredCode);
     onClose();
   };
 
   const handleScanSuccess = (scannedCode: string) => {
-    const clean = scannedCode.trim();
-    if (clean) {
-      setCode(clean);
+    const validation = validateBobinaCode(scannedCode);
+    if (validation.isValid) {
+      setCode(validation.cleanFilteredCode);
       setIsScannerOpen(false);
-      onSave(clean);
+      onSave(validation.cleanFilteredCode);
       onClose();
+    } else {
+      setErrorMsg(validation.errorMessage || "Leitura errada.");
     }
   };
 
@@ -64,7 +70,7 @@ export function EditBobinaModal({
                   Corrigir Código da Bobina
                 </h3>
                 <p className="text-xs text-slate-700 font-bold">
-                  Altere a etiqueta sem zerar as peças contadas
+                  Padrão fabril: 12 dígitos iniciando por 1000
                 </p>
               </div>
             </div>
@@ -79,8 +85,9 @@ export function EditBobinaModal({
 
           <form onSubmit={handleConfirm} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-black uppercase tracking-wider text-slate-950">
-                Código Correto da Bobina *
+              <label className="text-xs font-black uppercase tracking-wider text-slate-950 flex items-center justify-between">
+                <span>Código Correto da Bobina (12 Dígitos) *</span>
+                <span className="text-[10px] text-cyan-800 font-black normal-case">Inicia com 1000</span>
               </label>
               <div className="flex gap-2">
                 <input
@@ -91,8 +98,8 @@ export function EditBobinaModal({
                     setErrorMsg(null);
                   }}
                   autoFocus
-                  placeholder="Ex: 546310..."
-                  maxLength={80}
+                  placeholder="Ex: 100012345678 (12 dígitos)..."
+                  maxLength={12}
                   className="flex-1 px-3.5 py-2.5 text-base font-mono font-black rounded-xl border-2 border-slate-300 focus:border-cyan-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-white text-slate-950 placeholder:text-slate-500"
                 />
                 <button
@@ -105,9 +112,10 @@ export function EditBobinaModal({
                 </button>
               </div>
               {errorMsg && (
-                <p className="text-xs text-rose-600 font-bold mt-1">
-                  {errorMsg}
-                </p>
+                <div className="flex items-center gap-1.5 p-2.5 rounded-xl bg-rose-50 border-2 border-rose-400 text-xs text-rose-950 font-black mt-1">
+                  <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
+                  <span>{errorMsg}</span>
+                </div>
               )}
             </div>
 

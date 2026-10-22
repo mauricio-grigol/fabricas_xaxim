@@ -40,17 +40,17 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **14.4 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce)* |
+| **Total de Horas Trabalhadas** | **14.9 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 2.160,00** |
-| **Última Sessão Contabilizada** | 2026-10-21 (+0.3 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 2.235,00** |
+| **Última Sessão Contabilizada** | 2026-10-22 (+0.5 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
 | :--- | :--- | :--- | :--- |
 | **Arquitetura & Setup Inicial** (`start`) | 1.0 h | 7% | R$ 150,00 |
-| **Design, UI & UX Writing** (`designer` + `copywriter`) | 4.3 h | 42% | R$ 645,00 |
-| **Engenharia de Software Lean** (`cleancod`) | 3.5 h | 35% | R$ 525,00 |
+| **Design, UI & UX Writing** (`designer` + `copywriter`) | 4.5 h | 42% | R$ 675,00 |
+| **Engenharia de Software Lean** (`cleancod`) | 3.8 h | 35% | R$ 570,00 |
 | **Segurança & Supabase RLS** (`security-expert`) | 0.6 h | 6% | R$ 90,00 |
 | **Compliance Jurídico & DEVLOG** (`legal-counsel` + `chronicler`) | 0.7 h | 7% | R$ 105,00 |
 
@@ -362,7 +362,7 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
   - **Higienização Completa de Classes `dark:*` e Aumento de Contraste:**
     - Removidas todas as classes `dark:*` residuais de todos os componentes da aplicação (`waste-entry-modal.tsx`, `supabase-config-modal.tsx`, `powerbi-modal.tsx`, `barcode-scanner-modal.tsx`, `edit-bobina-modal.tsx`, `cancel-bobina-modal.tsx`, `bobina-transition-modal.tsx`, `pwa-install-button.tsx`, `waste-history-table.tsx`, `waste-history-chart.tsx`, `analytics-charts.tsx`, `pareto-analysis.tsx`, `timeline-chart.tsx`, `machine-selector.tsx`, `waste-entry-form.tsx`, e páginas legais).
     - Substituídas cores atenuadas (`text-slate-400`, `text-slate-500`) em títulos, legendas e formulários por tons sólidos de alto contraste (`text-slate-950`, `text-slate-900`, `text-slate-800` com `font-black` ou `font-bold`), garantindo leitura impecável mesmo sob iluminação fluorescente e telas de tablet com brilho reduzido.
-  - **Validação de Build:** `npm run build` aprovado com 100% de sucesso (todas as 7 rotas geradas estaticamente).
+  - **Validação de Build:** `npm run build` executado com êxito (zero erros TypeScript/Next.js).
 
 ### Entrada #020 — Blindagem Definitiva de Rolagem Vertical e Botão Cancelar com Pop-up de Confirmação
 - **Demanda do Usuário:**
@@ -441,3 +441,27 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
     - Removidas todas as classes `dark:*` residuais de todos os componentes da aplicação (`waste-entry-modal.tsx`, `supabase-config-modal.tsx`, `powerbi-modal.tsx`, `barcode-scanner-modal.tsx`, `edit-bobina-modal.tsx`, `cancel-bobina-modal.tsx`, `bobina-transition-modal.tsx`, `pwa-install-button.tsx`, `waste-history-table.tsx`, `waste-history-chart.tsx`, `analytics-charts.tsx`, `pareto-analysis.tsx`, `timeline-chart.tsx`, `machine-selector.tsx`, `waste-entry-form.tsx`, e páginas legais).
     - Substituídas cores atenuadas (`text-slate-400`, `text-slate-500`) em títulos, legendas e formulários por tons sólidos de alto contraste (`text-slate-950`, `text-slate-900`, `text-slate-800` com `font-black` ou `font-bold`), garantindo leitura impecável mesmo sob iluminação fluorescente e telas de tablet com brilho reduzido.
   - **Validação de Build:** `npm run build` aprovado com 100% de sucesso (todas as 7 rotas geradas estaticamente).
+
+### Entrada #024 — Poka-Yoke de Leitura da Bobina (Prefixo 1000 e 12 Dígitos Exatos) com Áudio e Vibração
+- **Demanda do Usuário:**
+  > *"o filtro onde exclui o ultimo numero está funcionando, porém notei que algumas leituras tem números a menos e não começam por 1000, precisamos criar um poka yoke, e não permitir leituras onde não começe por 1000 e tenha mais 8 numeros subsequentes, ou seja a leitura vai captar 13 números o ultimo já é excluido atualmente restando 12 numeros logo 12 é o minimo aceitavel, alem disto temos que criar um filtro onde se não começar por 1000 também avise leitura errada, e se tiver menos de 12 números tbm é leitura errada. não deve aceitar numeros acima de 12, se futuramente precisar de ajuste eu mesmo faço, mas por enquanto está bloqueado 12 é o padrão"*
+- **Decisões Técnicas:**
+  - **Especificação Industrial do Poka-Yoke:**
+    - A etiqueta física de código de barras possui estritamente **13 dígitos numéricos**: prefixo fixo `1000` (4 dígitos) + `XXXXXXXX` (8 dígitos da bobina) + `V` (1 dígito verificador final).
+    - O filtro descarta o 13º dígito (verificador), restando **estritamente 12 dígitos úteis** (`1000XXXXXXXX`).
+    - Leituras que não iniciem com `1000`, ou que possuam menos de 13 dígitos, ou que possuam mais de 13 dígitos brutos (ou seja, fora de exatamente 12 dígitos úteis pós-filtro), são sumariamente rejeitadas como **"Leitura errada"**.
+  - **Módulo Central de Validação Poka-Yoke (`lib/utils.ts`):**
+    - `validateAndFilterBobinaRaw`: Valida a leitura bruta de 13 dígitos iniciando por 1000, descarta o dígito verificador e entrega os 12 dígitos válidos.
+    - `validateBobinaCode`: Valida códigos diretos ou correções manuais exigindo exatamente 12 dígitos iniciando por 1000.
+  - **Feedback Auditivo e Tátil Industrial (`lib/audio-feedback.ts`):**
+    - Utiliza `AudioContext` nativo do navegador para sintetizar tom duplo grave descendente (220Hz / 160Hz) e vibrar o aparelho (`navigator.vibrate([150, 80, 150])`) em caso de erro, garantindo que o operador perceba o erro em ambientes industriais com ruído.
+    - Emite tom agudo limpo (880Hz -> 1320Hz) e vibração curta (`[50ms]`) em leituras bem-sucedidas.
+  - **Blindagem nos Pontos de Entrada:**
+    - **Scanner Câmera (`BarcodeScannerModal`):** Não fecha o modal nem altera o estado em leitura errada; exibe banner vermelho vibrante de "Poka-Yoke: Leitura Rejeitada", toca o alarme sonoro e aplica cooldown de 1.8s.
+    - **Entrada Manual (`BarcodeScannerModal`):** Validação dinâmica com feedback visual em tempo real e bloqueio do botão até atingir o padrão estrito.
+    - **Leitor Óptico USB/Bluetooth (`app/terminal/page.tsx`):** Valida a leitura bruta no evento `Enter`; rejeita códigos fora do padrão com Toast e som de erro.
+    - **Modal de Correção (`EditBobinaModal`):** Exige exatamente 12 dígitos iniciando por 1000 para salvar.
+    - **Esquema Zod (`lib/validation/waste.ts`):** Campo `bobinaNumero` travado com a expressão regular `/^1000\d{8}$/`.
+  - **Suíte de Testes Automatizados (`tests/poka-yoke.test.ts`):**
+    - Testes cobrindo leituras válidas, rejeição de prefixo incorreto, rejeição de tamanho menor/maior e caracteres não numéricos. Todos os testes aprovados com 100% de sucesso.
+  - **Validação de Build:** `npm run build` aprovado sem erros (Turbopack, 7 rotas geradas).

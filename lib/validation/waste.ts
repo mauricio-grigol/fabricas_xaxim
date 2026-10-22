@@ -12,7 +12,10 @@ export const wasteRecordSchema = z.object({
     .string()
     .trim()
     .min(1, "O número da bobina é obrigatório para registrar resíduos")
-    .max(80, "Código da bobina não pode exceder 80 caracteres"),
+    .regex(
+      /^1000\d{8}$/,
+      "O código da bobina deve começar com 1000 e conter exatamente 12 números"
+    ),
   notes: z
     .string()
     .max(500, "Observações não podem exceder 500 caracteres")

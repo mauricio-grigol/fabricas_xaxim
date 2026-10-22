@@ -141,15 +141,15 @@ export function WasteEntryForm({
       {/* Codigo da Bobina (Obrigatorio) */}
       <div className="space-y-1.5">
         <label className="text-xs font-black uppercase tracking-wider text-slate-950 flex items-center justify-between">
-          <span>Código da Bobina *</span>
-          <span className="text-[10px] text-rose-700 font-black">Obrigatório</span>
+          <span>Código da Bobina (12 Dígitos) *</span>
+          <span className="text-[10px] text-cyan-800 font-black normal-case">Inicia com 1000</span>
         </label>
         <input
           type="text"
           value={bobinaNumero}
           onChange={(e) => setBobinaNumero(e.target.value)}
-          placeholder="Ex: 546310 ou etiqueta da bobina..."
-          maxLength={80}
+          placeholder="Ex: 100012345678 (12 dígitos)..."
+          maxLength={12}
           required
           className="w-full px-3.5 py-2 text-sm font-mono font-black rounded-xl border-2 border-slate-300 bg-white text-slate-950 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
         />

@@ -11,7 +11,8 @@ import { PwaInstallButton } from "@/components/pwa/pwa-install-button";
 import { DEFAULT_MACHINES, WasteType } from "@/types/waste";
 import { WasteRecordInput } from "@/lib/validation/waste";
 import { createBatchWasteRecords } from "@/lib/supabase/waste-service";
-import { cn, filterBobinaCode } from "@/lib/utils";
+import { cn, filterBobinaCode, validateAndFilterBobinaRaw, validateBobinaCode } from "@/lib/utils";
+import { playPokaYokeBeep } from "@/lib/audio-feedback";
 
 const STORAGE_MACHINE_KEY = "f1_tablet_machine_id";
 const STORAGE_BOBINA_KEY = "f1_tablet_active_bobina";
@@ -25,7 +26,7 @@ export default function TabletTerminalPage() {
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [transitionData, setTransitionData] = useState<BobinaTransitionData | null>(null);
   const [isCommitting, setIsCommitting] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<{ text: string; isError?: boolean } | null>(null);
   const [counts, setCounts] = useState<Record<WasteType, number>>({
     falha_tecelagem: 0,
     falha_corte: 0,
@@ -123,7 +124,7 @@ export default function TabletTerminalPage() {
           await createBatchWasteRecords(toSave);
         } catch (err) {
           console.error("Erro ao salvar lote da bobina:", err);
-          setToastMessage("Erro ao gravar dados no banco de dados.");
+          setToastMessage({ text: "Erro ao gravar dados no banco de dados.", isError: true });
           setTimeout(() => setToastMessage(null), 3500);
         } finally {
           setIsCommitting(false);
@@ -165,9 +166,23 @@ export default function TabletTerminalPage() {
       const cleanCode = code.trim();
       if (!cleanCode) return;
 
+      // Validação de Poka-Yoke do código da bobina
+      const validation = validateBobinaCode(cleanCode);
+      if (!validation.isValid) {
+        playPokaYokeBeep("error");
+        setToastMessage({
+          text: `Poka-Yoke: ${validation.errorMessage || "Leitura errada"}`,
+          isError: true,
+        });
+        setTimeout(() => setToastMessage(null), 4500);
+        return;
+      }
+
+      const validBobina = validation.cleanFilteredCode;
+
       // Se for exatamente a mesma bobina já ativa
-      if (cleanCode === activeBobina) {
-        setToastMessage(`A Bobina ${cleanCode} já é a bobina ativa atual.`);
+      if (validBobina === activeBobina) {
+        setToastMessage({ text: `A Bobina ${validBobina} já é a bobina ativa atual.` });
         setTimeout(() => setToastMessage(null), 3000);
         setIsScannerOpen(false);
         return;
@@ -181,7 +196,7 @@ export default function TabletTerminalPage() {
         prevCounts.emenda;
 
       // Executa o salvamento no banco e atualiza a bobina ativa
-      await commitBobinaSession(selectedMachineId, activeBobina, counts, cleanCode);
+      await commitBobinaSession(selectedMachineId, activeBobina, counts, validBobina);
       setIsScannerOpen(false);
 
       // Abre o Pop-up com as informações da bobina salva e da nova bobina
@@ -189,7 +204,7 @@ export default function TabletTerminalPage() {
         previousBobina: prevBobina,
         previousTotal: prevTotal,
         previousBreakdown: prevCounts,
-        newBobina: cleanCode,
+        newBobina: validBobina,
       });
     },
     [activeBobina, commitBobinaSession, counts, selectedMachineId]
@@ -201,7 +216,7 @@ export default function TabletTerminalPage() {
     if (!clean) return;
     setActiveBobina(clean);
     localStorage.setItem(STORAGE_BOBINA_KEY, clean);
-    setToastMessage(`Código da bobina corrigido para: ${clean} (contagem mantida)`);
+    setToastMessage({ text: `Código da bobina corrigido para: ${clean} (contagem mantida)` });
     setTimeout(() => setToastMessage(null), 3500);
   };
 
@@ -219,7 +234,7 @@ export default function TabletTerminalPage() {
     localStorage.removeItem(STORAGE_BOBINA_KEY);
 
     setIsCancelModalOpen(false);
-    setToastMessage("Apontamento cancelado. As informações foram descartadas.");
+    setToastMessage({ text: "Apontamento cancelado. As informações foram descartadas." });
     setTimeout(() => setToastMessage(null), 3500);
   };
 
@@ -247,8 +262,23 @@ export default function TabletTerminalPage() {
 
       if (e.key === "Enter") {
         if (buffer.trim().length >= 3) {
-          handleScanSuccess(filterBobinaCode(buffer.trim()));
+          const rawBuffer = buffer.trim();
           buffer = "";
+
+          // Poka-Yoke na leitura ótica direta: 13 dígitos brutos iniciando com 1000
+          const validation = validateAndFilterBobinaRaw(rawBuffer);
+          if (!validation.isValid) {
+            playPokaYokeBeep("error");
+            setToastMessage({
+              text: `Poka-Yoke: ${validation.errorMessage || "Leitura errada"}`,
+              isError: true,
+            });
+            setTimeout(() => setToastMessage(null), 4500);
+            return;
+          }
+
+          playPokaYokeBeep("success");
+          handleScanSuccess(validation.cleanFilteredCode);
         }
       } else if (e.key.length === 1) {
         buffer += e.key;
@@ -265,7 +295,8 @@ export default function TabletTerminalPage() {
   const handleIncrement = (wasteType: WasteType) => {
     if (!activeBobina || !activeBobina.trim()) {
       setIsScannerOpen(true);
-      setToastMessage("Bipe ou informe a bobina antes de apontar peças!");
+      playPokaYokeBeep("error");
+      setToastMessage({ text: "Bipe ou informe a bobina antes de apontar peças!", isError: true });
       setTimeout(() => setToastMessage(null), 3500);
       return;
     }
@@ -415,11 +446,22 @@ export default function TabletTerminalPage() {
         </div>
       )}
 
-      {/* Feedback Toast Flutuante de Acao */}
+      {/* Feedback Toast Flutuante de Acao com Poka-Yoke */}
       {toastMessage && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-xl bg-slate-900 text-white font-heading font-black text-xs shadow-2xl flex items-center gap-2 border-2 border-slate-700 animate-in fade-in slide-in-from-top-3 duration-200 pointer-events-none">
-          <Check className="w-4 h-4 stroke-[3] text-emerald-400" />
-          <span>{toastMessage}</span>
+        <div
+          className={cn(
+            "fixed top-16 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-2xl font-heading font-black text-xs sm:text-sm shadow-2xl flex items-center gap-2.5 border-2 animate-in fade-in slide-in-from-top-3 duration-200 pointer-events-none max-w-[92vw]",
+            toastMessage.isError
+              ? "bg-rose-700 text-white border-rose-900 shadow-rose-900/40"
+              : "bg-slate-900 text-white border-slate-700"
+          )}
+        >
+          {toastMessage.isError ? (
+            <ShieldAlert className="w-5 h-5 stroke-[2.5] text-rose-200 shrink-0" />
+          ) : (
+            <Check className="w-5 h-5 stroke-[3] text-emerald-400 shrink-0" />
+          )}
+          <span>{toastMessage.text}</span>
         </div>
       )}
 

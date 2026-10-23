@@ -40,10 +40,10 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **16.2 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production)* |
+| **Total de Horas Trabalhadas** | **16.5 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production + 0.3h Timezone Fix & Strict Local Day Boundary)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 2.430,00** |
-| **Última Sessão Contabilizada** | 2026-10-23 (+0.2 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 2.475,00** |
+| **Última Sessão Contabilizada** | 2026-10-23 (+0.3 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
@@ -557,6 +557,27 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
   - **Validação de Qualidade:**
     - `npm run build` aprovado sem erros (código 0).
     - `npx tsx tests/poka-yoke.test.ts` aprovado com 100% de sucesso.
+
+### Entrada #029 — Correção de Fuso Horário e Delimitação Estrita de "Hoje" (Meia-Noite às 23:59:59)
+- **Demanda do Usuário:**
+  > *"também há um engano com peças de hoje, verifique os horarios e datas, hoje = meia noite até a 23:59"*
+- **Decisões Técnicas:**
+  - **Identificação da Causa Raiz de Fuso Horário:**
+    - O código anterior realizava a filtragem através de `r.loggedAt.split("T")[0] === now.toISOString().split("T")[0]`.
+    - O método `.toISOString()` converte a data para UTC (GMT 0). No fuso horário brasileiro (UTC-3), entre 21h00 e 23h59 o UTC já corresponde ao dia seguinte (+3h). Lançamentos realizados à noite eram gravados com data UTC do dia seguinte, fazendo com que lançamentos da noite anterior aparecessem como "hoje" na manhã seguinte e lançamentos noturnos do próprio dia fossem excluídos de "hoje".
+  - **Criação de Módulo de Comparação Temporal Robusto (`lib/utils.ts`):**
+    - `isToday(dateInput, referenceDate)`: Valida se o timestamp está matematicamente e estritamente no intervalo entre `00:00:00.000` e `23:59:59.999` do dia local corrente (`time >= startOfToday && time <= endOfToday`).
+    - `isCurrentMonth(dateInput, referenceDate)`: Valida pertencimento ao mês calendário local.
+    - `getLocalDateKey(dateInput)`: Gera a chave `YYYY-MM-DD` baseada no calendário local (`getFullYear`, `getMonth`, `getDate`), eliminando dependência de `toISOString()`.
+    - `isSameDay(dateA, dateB)`: Compara igualdade de data local entre dois registros.
+  - **Atualização dos Componentes Afetados:**
+    - **`components/dashboard/kpi-summary.tsx`:** `todayRecords` agora utiliza `isToday(r.loggedAt, now)`, e `monthRecords` utiliza `isCurrentMonth(r.loggedAt, now)`.
+    - **`components/dashboard/timeline-chart.tsx`:** As 14 barras diárias agrupam estritamente por `isSameDay(r.loggedAt, d)` e identificam "Hoje" via `isToday(d, now)`.
+    - **`components/dashboard/waste-history-table.tsx`:** Filtro de período "Hoje" utiliza `isToday(r.loggedAt, now)` e exibe data/hora inteligente (`HH:mm` para hoje e `DD/MM HH:mm` para dias anteriores).
+  - **Suíte de Testes Automatizados (`tests/date-utils.test.ts`):**
+    - Testes cobrindo limites de 00:00:00, 14:15:30, 23:59:59.999, ontem às 23:59 e amanhã às 00:00:01. Todos aprovados com 100% de sucesso.
+  - **Validação de Build:** `npm run build` aprovado sem erros (código 0).
+
 
 
 

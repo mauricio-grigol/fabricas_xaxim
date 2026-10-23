@@ -4,7 +4,7 @@ import React from "react";
 import { Activity, Calendar, QrCode, Target } from "lucide-react";
 import { MetricCard } from "@/components/ui/metric-card";
 import { WasteRecord, WasteType } from "@/types/waste";
-import { cn } from "@/lib/utils";
+import { cn, isToday, isCurrentMonth } from "@/lib/utils";
 
 interface KpiSummaryProps {
   records: WasteRecord[];
@@ -13,18 +13,10 @@ interface KpiSummaryProps {
 
 export function KpiSummary({ records }: KpiSummaryProps) {
   const now = new Date();
-  const todayStr = now.toISOString().split("T")[0];
-  const currentMonth = now.getMonth();
-  const currentYear = now.getFullYear();
 
-  // Filtragem de hoje e do mês
-  const todayRecords = records.filter(
-    (r) => r.loggedAt.split("T")[0] === todayStr
-  );
-  const monthRecords = records.filter((r) => {
-    const d = new Date(r.loggedAt);
-    return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
-  });
+  // Filtragem estrita: Hoje = 00:00:00 até 23:59:59 no horário local
+  const todayRecords = records.filter((r) => isToday(r.loggedAt, now));
+  const monthRecords = records.filter((r) => isCurrentMonth(r.loggedAt, now));
 
   const todayTotal = todayRecords.reduce((sum, r) => sum + r.quantity, 0);
   const monthTotal = monthRecords.reduce((sum, r) => sum + r.quantity, 0);

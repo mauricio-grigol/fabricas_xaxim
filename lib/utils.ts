@@ -154,3 +154,68 @@ export function filterBobinaCode(rawCode: string): string {
   }
   return trimmed;
 }
+
+/**
+ * Retorna true se a data informada pertencer estritamente ao dia de "Hoje":
+ * Da meia-noite (00:00:00.000) até 23:59:59.999 no horário local.
+ * Previne desvios causados por conversoes UTC do toISOString().
+ */
+export function isToday(dateInput: string | Date, referenceDate: Date = new Date()): boolean {
+  if (!dateInput) return false;
+  const d = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
+  if (isNaN(d.getTime())) return false;
+
+  const startOfToday = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate(),
+    0, 0, 0, 0
+  ).getTime();
+
+  const endOfToday = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate(),
+    23, 59, 59, 999
+  ).getTime();
+
+  const time = d.getTime();
+  return time >= startOfToday && time <= endOfToday;
+}
+
+/**
+ * Retorna true se a data informada pertencer ao mês corrente no horário local:
+ * Do primeiro dia do mês às 00:00:00 até o último dia às 23:59:59.
+ */
+export function isCurrentMonth(dateInput: string | Date, referenceDate: Date = new Date()): boolean {
+  if (!dateInput) return false;
+  const d = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
+  if (isNaN(d.getTime())) return false;
+
+  return (
+    d.getFullYear() === referenceDate.getFullYear() &&
+    d.getMonth() === referenceDate.getMonth()
+  );
+}
+
+/**
+ * Retorna a chave de data local no formato YYYY-MM-DD.
+ * Não utiliza toISOString(), prevenindo desvios de fuso horário.
+ */
+export function getLocalDateKey(dateInput: string | Date): string {
+  if (!dateInput) return "";
+  const d = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
+  if (isNaN(d.getTime())) return "";
+
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Verifica se dois timestamps pertencem exatamente ao mesmo dia local (00:00 a 23:59).
+ */
+export function isSameDay(dateA: string | Date, dateB: string | Date): boolean {
+  return getLocalDateKey(dateA) === getLocalDateKey(dateB);
+}

@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { Trash2, Inbox, Clock, QrCode, Layers } from "lucide-react";
 import { WasteRecord, WASTE_TYPES, Machine } from "@/types/waste";
 import { WasteHistoryChart } from "./waste-history-chart";
-import { cn } from "@/lib/utils";
+import { cn, isToday, isCurrentMonth } from "@/lib/utils";
 
 interface WasteHistoryTableProps {
   records: WasteRecord[];
@@ -27,20 +27,15 @@ export function WasteHistoryTable({
   const [bobinaSearch, setBobinaSearch] = useState<string>("");
 
   const now = new Date();
-  const todayStr = now.toISOString().split("T")[0];
-  const currentMonth = now.getMonth();
-  const currentYear = now.getFullYear();
 
   const distinctBobinas = Array.from(
     new Set(records.map((r) => r.bobinaNumero).filter(Boolean) as string[])
   ).sort();
 
   const filtered = records.filter((r) => {
-    if (periodFilter === "today" && r.loggedAt.split("T")[0] !== todayStr) return false;
-    if (periodFilter === "month") {
-      const d = new Date(r.loggedAt);
-      if (d.getMonth() !== currentMonth || d.getFullYear() !== currentYear) return false;
-    }
+    // Filtragem estrita no horário local: Hoje = 00:00:00 até 23:59:59
+    if (periodFilter === "today" && !isToday(r.loggedAt, now)) return false;
+    if (periodFilter === "month" && !isCurrentMonth(r.loggedAt, now)) return false;
     if (machineFilter !== "all" && r.machineId !== machineFilter) return false;
     if (bobinaFilter !== "all" && r.bobinaNumero !== bobinaFilter) return false;
     if (
@@ -55,9 +50,14 @@ export function WasteHistoryTable({
   const getMachineName = (id: string) =>
     machines.find((m) => m.id === id)?.name || id;
 
-  const formatDate = (iso: string) => {
+  const formatDateTime = (iso: string) => {
     const d = new Date(iso);
-    return d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    const timeStr = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    if (isToday(d, now)) {
+      return timeStr;
+    }
+    const dateStr = d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+    return `${dateStr} ${timeStr}`;
   };
 
   return (
@@ -182,7 +182,7 @@ export function WasteHistoryTable({
                   {filtered.map((item) => (
                     <tr key={item.id} className="hover:bg-cyan-50/60 transition-colors">
                       <td className="py-2.5 px-3 font-mono font-bold text-slate-800">
-                        {formatDate(item.loggedAt)}
+                        {formatDateTime(item.loggedAt)}
                       </td>
                       <td className="py-2.5 px-3 font-black text-slate-950">
                         {getMachineName(item.machineId)}

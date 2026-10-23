@@ -3,7 +3,7 @@
 import React, { useState, useMemo } from "react";
 import { TrendingDown, Calendar, MousePointerClick } from "lucide-react";
 import { WasteRecord } from "@/types/waste";
-import { cn } from "@/lib/utils";
+import { cn, isToday, isSameDay, getLocalDateKey } from "@/lib/utils";
 
 interface TimelineChartProps {
   records: WasteRecord[];
@@ -18,23 +18,22 @@ export function TimelineChart({ records, className }: TimelineChartProps) {
   ];
 
   const now = new Date();
-  const todayStr = now.toISOString().split("T")[0];
+  const todayKey = getLocalDateKey(now);
 
-  // Gera os últimos 14 dias com métricas completas
+  // Gera os últimos 14 dias com métricas completas no fuso local (00:00 às 23:59)
   const days = useMemo(() => {
     const list = [];
     for (let i = 13; i >= 0; i--) {
       const d = new Date();
       d.setDate(now.getDate() - i);
-      const dateStr = d.toISOString().split("T")[0];
+      const dateStr = getLocalDateKey(d);
       const dayNum = String(d.getDate()).padStart(2, "0");
       const monthNum = String(d.getMonth() + 1).padStart(2, "0");
       const weekday = weekdaysMap[d.getDay()];
       const fullDateLabel = `${dayNum} de ${monthsMap[d.getMonth()]}`;
 
-      const dayRecords = records.filter(
-        (r) => r.loggedAt.split("T")[0] === dateStr
-      );
+      // Compara estritamente a data local
+      const dayRecords = records.filter((r) => isSameDay(r.loggedAt, d));
       const total = dayRecords.reduce((sum, r) => sum + r.quantity, 0);
 
       const breakdown = {
@@ -63,14 +62,14 @@ export function TimelineChart({ records, className }: TimelineChartProps) {
         breakdown,
         bobinasCount,
         recordsCount: dayRecords.length,
-        isToday: dateStr === todayStr,
+        isToday: isToday(d, now),
       });
     }
     return list;
-  }, [records, todayStr]);
+  }, [records, now]);
 
   // Dia ativo selecionado para inspeção (no celular ou desktop)
-  const [selectedDate, setSelectedDate] = useState<string>(todayStr);
+  const [selectedDate, setSelectedDate] = useState<string>(todayKey);
 
   const activeDay = useMemo(() => {
     return days.find((d) => d.dateStr === selectedDate) || days[days.length - 1];

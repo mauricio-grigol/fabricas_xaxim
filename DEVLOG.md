@@ -40,10 +40,10 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **16.9 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production + 0.3h Timezone Fix & Strict Local Day Boundary + 0.4h Plant Shifts Architecture & Bobina Panel Integration)* |
+| **Total de Horas Trabalhadas** | **17.1 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production + 0.3h Timezone Fix & Strict Local Day Boundary + 0.4h Plant Shifts Architecture & Bobina Panel Integration + 0.2h Shift & Month KPI Card Sequence Swap & Indicator Streamlining)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 2.535,00** |
-| **Última Sessão Contabilizada** | 2026-10-23 (+0.4 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 2.565,00** |
+| **Última Sessão Contabilizada** | 2026-10-23 (+0.2 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
@@ -604,6 +604,25 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
   - **Validação de Qualidade:**
     - `npm run build` aprovado sem erros (código 0).
     - Suítes de testes `tests/date-utils.test.ts` e `tests/poka-yoke.test.ts` aprovadas com 100% de sucesso.
+
+### Entrada #031 — Reordenação dos Cards de KPI (Turnos e Mês) e Supressão de Termos Confusos ("Lançamentos")
+- **Demanda do Usuário:**
+  > *"esta informação é irrelevante ao operacionar, retire isto pra não confundir. também alterou a sequencia dos cards, o card dos turnos e o card do mês devem trocar de lugar"*
+- **Decisões Técnicas:**
+  - **Reordenação Rigorosa dos 5 Cards Executivos (`components/dashboard/kpi-summary.tsx`):**
+    - **Card 1:** *Perdas do Dia (Hoje)* — Peças descartadas hoje + decomposição por tipo de refugo (Tecelagem, Corte, Emenda).
+    - **Card 2:** *Acumulado do Mês* — Total acumulado do mês + decomposição por tipo de refugo.
+    - **Card 3:** *Total de Bobinas* — Visão 50/50 com bobinas distintas no dia e no mês.
+    - **Card 4:** *Média & Meta por Bobina* — Média ponderada com bullet chart comparado à meta fabril ($\le 3.0$ falhas).
+    - **Card 5:** *Turnos Operacionais* — Turno 1 (05:00-14:48) e Turno 2 (14:49-00:16) com bobinas e refugos por falha.
+  - **Eliminação de Jargões Operacionalmente Irrelevantes:**
+    - Removidos os badges de "X lançamentos hoje" e "X lançamentos no mês" dos cabeçalhos dos cards de KPI para manter o foco exclusivo em peças descartadas e bobinas físicas.
+    - Ajustado o título do Card 3 para "Total de Bobinas" (eliminando o termo "Apontadas").
+    - Refatorado o painel interativo de toque do gráfico temporal (`components/dashboard/timeline-chart.tsx`) para exibir diretamente o número de bobinas registradas, sem menção a contagem de registros no banco.
+  - **Validação de Qualidade:**
+    - `npm run build` aprovado sem erros (código 0).
+    - Suítes de testes `tests/date-utils.test.ts` e `tests/poka-yoke.test.ts` aprovadas com 100% de sucesso.
+
 
 
 

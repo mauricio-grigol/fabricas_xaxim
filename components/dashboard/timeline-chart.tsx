@@ -195,8 +195,8 @@ export function TimelineChart({ records, className }: TimelineChartProps) {
               </div>
               <span className="text-[11px] text-slate-700 font-semibold block">
                 {activeDay.bobinasCount > 0
-                  ? `${activeDay.bobinasCount} bobina(s) · ${activeDay.recordsCount} lançamento(s)`
-                  : "Nenhum apontamento nesta data"}
+                  ? `${activeDay.bobinasCount} bobina(s) registradas`
+                  : "Sem registro nesta data"}
               </span>
             </div>
           </div>

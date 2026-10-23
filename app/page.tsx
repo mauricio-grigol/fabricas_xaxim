@@ -9,6 +9,7 @@ import { BobinaOverviewPanel } from "@/components/dashboard/bobina-overview-pane
 import { WasteMatrixTable } from "@/components/dashboard/waste-matrix-table";
 import { TimelineChart } from "@/components/dashboard/timeline-chart";
 import { WasteTrendLineChart } from "@/components/dashboard/waste-trend-line-chart";
+import { RealtimeFeedBoard } from "@/components/dashboard/realtime-feed-board";
 import { WasteEntryModal } from "@/components/waste/waste-entry-modal";
 import { PowerBiModal } from "@/components/dashboard/powerbi-modal";
 import { SupabaseConfigModal } from "@/components/waste/supabase-config-modal";
@@ -34,19 +35,45 @@ export default function DashboardPage() {
   useEffect(() => {
     loadData();
 
+    // 1. Escuta eventos customizados de atualização na mesma aba
+    const handleLocalUpdate = () => {
+      loadData();
+    };
+    window.addEventListener("waste-records-updated", handleLocalUpdate);
+
+    // 2. Escuta eventos do localStorage entre abas e terminais no mesmo navegador
+    const handleStorage = (e: StorageEvent) => {
+      if (!e.key || e.key === "residuo_bag_records_v1") {
+        loadData();
+      }
+    };
+    window.addEventListener("storage", handleStorage);
+
+    // 3. Supabase Realtime: Sincronização instantânea na nuvem multi-dispositivos
+    let channel: ReturnType<NonNullable<ReturnType<typeof getSupabaseClient>>["channel"]> | null = null;
     const client = getSupabaseClient();
     if (client && isSupabaseConfigured()) {
-      const channel = client
+      channel = client
         .channel("realtime-waste-records")
         .on("postgres_changes", { event: "*", schema: "public", table: "waste_records" }, () => {
           loadData();
         })
         .subscribe();
-
-      return () => {
-        client.removeChannel(channel);
-      };
     }
+
+    // 4. Polling heartbeat periódico a cada 3 segundos como redundância garantida
+    const interval = setInterval(() => {
+      loadData();
+    }, 3000);
+
+    return () => {
+      window.removeEventListener("waste-records-updated", handleLocalUpdate);
+      window.removeEventListener("storage", handleStorage);
+      clearInterval(interval);
+      if (client && channel) {
+        client.removeChannel(channel);
+      }
+    };
   }, [loadData]);
 
   const handleCreateRecord = async (data: {
@@ -160,6 +187,16 @@ export default function DashboardPage() {
         {/* Nivel Estrategico: Evolucao Temporal em Linha (Diario, Mensal e Anual com Meta em 3 Defeitos) */}
         <section>
           <WasteTrendLineChart records={displayedRecords} />
+        </section>
+
+        {/* Quadro de Acompanhamento em Tempo Real (Lançamento por Lançamento) */}
+        <section>
+          <RealtimeFeedBoard
+            records={displayedRecords}
+            machines={machines}
+            onDeleteRecord={handleDeleteRecord}
+            onFilterByBobina={(b) => setSelectedBobina(b)}
+          />
         </section>
       </main>
 

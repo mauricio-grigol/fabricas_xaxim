@@ -40,10 +40,10 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **18.9 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production + 0.3h Timezone Fix & Strict Local Day Boundary + 0.4h Plant Shifts Architecture & Bobina Panel Integration + 0.2h Shift & Month KPI Card Sequence Swap & Indicator Streamlining + 0.2h Bobina Panel Height Limit & Scroll Container Enforce + 0.2h Card 4 Tecelagem Defects Specialization & Target Harmonization + 0.2h Month Shift KPI Card & 6-Card Executive Layout + 0.4h Multi-Period Defects Line Chart with Target & History Table Retirement + 0.2h Dynamic Proportional Target Curve Bobinas Times Three + 0.2h Continuous Benchmark Target Line & Rate Normalization Mode + 0.2h Emerald Green Target & Unobstructed Chart Layout)* |
+| **Total de Horas Trabalhadas** | **19.3 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production + 0.3h Timezone Fix & Strict Local Day Boundary + 0.4h Plant Shifts Architecture & Bobina Panel Integration + 0.2h Shift & Month KPI Card Sequence Swap & Indicator Streamlining + 0.2h Bobina Panel Height Limit & Scroll Container Enforce + 0.2h Card 4 Tecelagem Defects Specialization & Target Harmonization + 0.2h Month Shift KPI Card & 6-Card Executive Layout + 0.4h Multi-Period Defects Line Chart with Target & History Table Retirement + 0.2h Dynamic Proportional Target Curve Bobinas Times Three + 0.2h Continuous Benchmark Target Line & Rate Normalization Mode + 0.2h Emerald Green Target & Unobstructed Chart Layout + 0.4h Realtime Live Feed Board for Leadership)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 2.835,00** |
-| **Última Sessão Contabilizada** | 2026-10-23 (+0.2 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 2.895,00** |
+| **Última Sessão Contabilizada** | 2026-10-23 (+0.4 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
@@ -753,6 +753,43 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
   - **Sincronização no Painel de Ponto e Cabeçalho:**
     - O seletor de modo exibe `Média / Bobina (Meta fixa: 3.0)` com destaque verde esmeralda quando selecionado.
     - O card de inspeção da meta no rodapé do painel foi ajustado para paleta `bg-emerald-50 border-emerald-300 text-emerald-950` com o título `"Meta fixa: 3.0"`.
+  - **Validação de Qualidade:**
+    - `npm run build` aprovado sem erros (código 0, 7 rotas estáticas geradas com sucesso).
+    - Suítes de testes `tests/date-utils.test.ts` e `tests/poka-yoke.test.ts` aprovadas com 100% de sucesso.
+
+
+### Entrada #039 — Quadro de Acompanhamento em Tempo Real (Lançamento por Lançamento) com Auto-Refresh Instantâneo
+- **Demanda do Usuário:**
+  > *"vamos criar por ultimo um quadro de acompanhamento em tempo real, lançamento por lançamento, assim a liderança pode verificar lançamento pontuais, este quadro precisa atuaizar sozinho a cada lançamento, ou sejá a cada vez que o operador contabilizar uma falha, aparece no quadro"*
+- **Decisões Técnicas:**
+  - **Novo Componente Executivo `RealtimeFeedBoard` (`components/dashboard/realtime-feed-board.tsx`):**
+    - **Header em Tempo Real:**
+      - Beacon verde com efeito de radar pulsante (`Radio` com ping animado) e badge `AO VIVO · AUTO-REFRESH`.
+      - Relógio de sincronização contínua com carimbo do último batimento (`Sincronizado: HH:MM:SS`).
+    - **Micro-Painel de Indicadores do Dia:**
+      - Contagem de lançamentos de hoje, volume total de peças descartadas hoje (com detalhamento Tecelagem/Corte/Emenda), total de bobinas únicas movimentadas e indicador do lançamento mais recente com tempo relativo humanizado (`Agora mesmo`, `Há 45s`, `Há 3 min`).
+    - **Filtros Ágeis para Liderança de Turno:**
+      - Campo de busca instantânea (por código da bobina `1000XXXXXXXX`, observações ou máquina).
+      - Filtro de período: `Hoje (Ao Vivo)` *(padrão)*, `Últimas 24h` ou `Histórico Completo`.
+      - Filtros seletores por Máquina (`Todas`, `Máq. 01`, `Máq. 02`, `Máq. 03`), Tipo de Refugo (`Todos`, `Tecelagem`, `Corte`, `Emenda`) e Turno Operacional (`Todos`, `Turno 1: 05:00-14:48`, `Turno 2: 14:49-00:16`, `Fora de Turno`).
+      - Seletor de limite de visualização: `15`, `30`, `50` ou `Todos`.
+    - **Feed Lançamento por Lançamento:**
+      - Exibição de cada apontamento pontual contendo:
+        - Horário exato (`HH:MM:SS`) e data.
+        - Turno operacional com pill colorida específica (Turno 1 em Índigo, Turno 2 em Violeta).
+        - Tempo decorrido dinâmico (`Agora`, `Há 2 min`, etc.), atualizado a cada 5 segundos sem reload.
+        - Efeito visual de destaque (*flash ring* em esmeralda e badge `NOVO`) no lançamento recém-chegado.
+        - Código da bobina com botão de atalho para filtrar todo o dashboard.
+        - Posto / Máquina com identificação visual.
+        - Categoria oficial de refugo com badge e indicador de cor (Tecelagem: Rose, Corte: Âmbar, Emenda: Ciano).
+        - Quantidade de peças descartadas no lançamento em destaque numérico (`+X peças`).
+        - Botão de estorno pontual exclusivo da liderança com modal de confirmação seguro.
+      - Altura do feed limitada com barra de rolagem customizada suave (`max-h-[540px] overflow-y-auto custom-scrollbar`), mantendo a estabilidade visual da página.
+  - **Mecanismo de Reatividade e Auto-Refresh Quádruplo:**
+    - 1. **Eventos Customizados na Mesma Aba (`waste-records-updated`):** Disparados no `waste-service.ts` após qualquer mutação (`createWasteRecord`, `createBatchWasteRecords`, `deleteWasteRecord`, `saveLocalRecords`).
+    - 2. **Eventos de Armazenamento entre Abas (`storage`):** Ouve mudanças de `localStorage` entre diferentes abas e terminais no mesmo navegador.
+    - 3. **Supabase Realtime (WebSockets):** Ouve eventos `postgres_changes` em tempo real na nuvem entre múltiplos aparelhos na rede fabril.
+    - 4. **Heartbeat Redundante a cada 3 segundos (`setInterval`):** Garante atualização autônoma e contínua do dashboard mesmo em caso de oscilações ou reconexões de rede sem que o usuário precise recarregar a página.
   - **Validação de Qualidade:**
     - `npm run build` aprovado sem erros (código 0, 7 rotas estáticas geradas com sucesso).
     - Suítes de testes `tests/date-utils.test.ts` e `tests/poka-yoke.test.ts` aprovadas com 100% de sucesso.

@@ -306,3 +306,48 @@ export function getShiftInfo(dateInput: string | Date): ShiftInfo {
 export function getCurrentShift(): ShiftInfo {
   return getShiftInfo(new Date());
 }
+
+/**
+ * Formata um timestamp em horário exato HH:MM:SS no horário local.
+ */
+export function formatTimeExact(dateInput: string | Date): string {
+  if (!dateInput) return "--:--:--";
+  const d = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
+  if (isNaN(d.getTime())) return "--:--:--";
+  const h = String(d.getHours()).padStart(2, "0");
+  const m = String(d.getMinutes()).padStart(2, "0");
+  const s = String(d.getSeconds()).padStart(2, "0");
+  return `${h}:${m}:${s}`;
+}
+
+/**
+ * Formata um timestamp em data exata DD/MM/YYYY no horário local.
+ */
+export function formatDateExact(dateInput: string | Date): string {
+  if (!dateInput) return "--/--/----";
+  const d = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
+  if (isNaN(d.getTime())) return "--/--/----";
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const year = d.getFullYear();
+  return `${day}/${month}/${year}`;
+}
+
+/**
+ * Formata a diferença de tempo relativa humanizada (ex: "Agora mesmo", "Há 45s", "Há 3 min", "Há 2h").
+ */
+export function formatRelativeTime(dateInput: string | Date, now: Date = new Date()): string {
+  if (!dateInput) return "";
+  const d = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
+  if (isNaN(d.getTime())) return "";
+
+  const diffSec = Math.max(0, Math.floor((now.getTime() - d.getTime()) / 1000));
+  if (diffSec < 10) return "Agora mesmo";
+  if (diffSec < 60) return `Há ${diffSec}s`;
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `Há ${diffMin} min`;
+  const diffHours = Math.floor(diffMin / 60);
+  if (diffHours < 24) return `Há ${diffHours}h`;
+  const diffDays = Math.floor(diffHours / 24);
+  return `Há ${diffDays}d`;
+}

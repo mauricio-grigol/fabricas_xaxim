@@ -20,9 +20,16 @@ function getLocalRecords(): WasteRecord[] {
   }
 }
 
+function notifyRecordsChanged(): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("waste-records-updated"));
+  }
+}
+
 function saveLocalRecords(records: WasteRecord[]): void {
   if (typeof window !== "undefined") {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    notifyRecordsChanged();
   }
 }
 
@@ -100,6 +107,8 @@ export async function createWasteRecord(
     throw new Error(error?.message || "Erro ao salvar registro de resíduo");
   }
 
+  notifyRecordsChanged();
+
   return {
     id: data.id,
     machineId: data.machine_id,
@@ -159,6 +168,8 @@ export async function createBatchWasteRecords(
   if (error || !data) {
     throw new Error(error?.message || "Erro ao salvar lote de resíduos");
   }
+
+  notifyRecordsChanged();
 
   return data.map((row) => ({
     id: row.id,
@@ -271,5 +282,8 @@ export async function deleteWasteRecord(id: string): Promise<boolean> {
   }
 
   const { error } = await client.from("waste_records").delete().eq("id", id);
+  if (!error) {
+    notifyRecordsChanged();
+  }
   return !error;
 }

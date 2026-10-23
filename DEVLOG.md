@@ -40,10 +40,10 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **15.6 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction)* |
+| **Total de Horas Trabalhadas** | **16.0 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 2.340,00** |
-| **Última Sessão Contabilizada** | 2026-10-22 (+0.3 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 2.400,00** |
+| **Última Sessão Contabilizada** | 2026-10-23 (+0.4 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
@@ -509,5 +509,39 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
       - Contagem de bobinas e lançamentos da data;
       - Pílulas com os quantitativos individuais das 3 falhas naquele dia específico (`Tec`, `Corte`, `Emd`).
   - **Validação:** Testes automatizados aprovados e `npm run build` gerado com sucesso (código 0).
+
+### Entrada #027 — Reformulação da Grade Executiva dos 4 Cards de KPI e Minigráfico de Meta Ponderada
+- **Demanda do Usuário:**
+  > *"vamos melhorar estes cards da foto, no primeiroao qual tem as peças do dia, coloque embaixo a quantidade de cada resíduo. No segundo colocamos a quantidade total do mês e abaixo total de cada residuo, no terceiro card dividimos ao meio e colocamos o total de bobinas do dia e o total de bobinas do mês, no quarto card colocamos o total de bobinas o total de residuo e a média por bobina e um minigrafico com uma meta setada em 3 falahas por bobina logo a média ponderada."*
+- **Decisões Técnicas:**
+  - **Reestruturação Completa dos 4 Cards Executivos (`components/dashboard/kpi-summary.tsx`):**
+    1. **Card 1 — Perdas do Dia (Hoje):**
+       - Métrica principal: total de peças descartadas no dia (`todayTotal`).
+       - Subtítulo e badge com número de lançamentos do dia.
+       - Subseção inferior: grid com 3 micro-cards individuais exibindo a quantidade de cada resíduo **hoje** (Tecelagem, Corte e Emenda) com percentual relativo do dia.
+    2. **Card 2 — Acumulado do Mês:**
+       - Métrica principal: total de peças descartadas no mês vigente (`monthTotal`).
+       - Subtítulo e badge com número de lançamentos acumulados no mês.
+       - Subseção inferior: grid com 3 micro-cards individuais exibindo a quantidade de cada resíduo **no mês** (Tecelagem, Corte e Emenda) com percentual relativo do mês.
+    3. **Card 3 — Bobinas Apontadas (Dividido ao Meio: Dia & Mês):**
+       - Dividido em 2 colunas com divisor vertical sólido (`grid-cols-2 divide-x-2 divide-slate-200`).
+       - Lado esquerdo: Total de bobinas apontadas no dia (`todayBobinasCount`) e total de lançamentos do dia.
+       - Lado direito: Total de bobinas acumuladas no mês (`monthBobinasCount`) e total de lançamentos do mês.
+       - Rodapé: Indicador de taxa de giro diário vs mês e status de monitoramento ativo.
+    4. **Card 4 — Média & Meta por Bobina:**
+       - Métrica principal: Média ponderada de resíduos por bobina (`totalResiduo / totalBobinas`), formatada em 1 casa decimal.
+       - Bloco de suporte: total de bobinas e total de peças computadas.
+       - Minigráfico de Meta (Bullet Chart):
+         - Meta fabril setada estritamente em **3.0 falhas por bobina**.
+         - Marcador vertical de precisão posicionado no teto tolerável de `3.0` com pino visual.
+         - Barra de progresso da média ponderada com preenchimento gradiente dinâmico (esmeralda se $\le 3.0$ ou âmbar/vermelho se $> 3.0$).
+         - Badge de conformidade: `"Dentro da Meta"` ou `"Acima (+X.X)"`.
+         - Resumo estatístico de conformidade: quantidade e percentual de bobinas no período que excederam a meta de 3 peças.
+  - **Aprimoramento do Componente Base (`components/ui/metric-card.tsx`):**
+    - Tratamento de `value` polimórfico (`string | number | React.ReactNode`) para evitar herança indevida de classes tipográficas quando o valor for um grid estruturado.
+  - **Validação de Qualidade:**
+    - `npm run build` aprovado sem erros (código 0, 7 rotas geradas).
+    - `npx tsx tests/poka-yoke.test.ts` aprovado com 100% de sucesso.
+
 
 

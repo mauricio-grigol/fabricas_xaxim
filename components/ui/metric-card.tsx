@@ -51,9 +51,13 @@ export function MetricCard({
             <Icon className="w-5 h-5 stroke-[2.5]" />
           </div>
         </div>
-        <div className="text-3xl font-extrabold font-heading text-slate-950 mb-1 tracking-tight">
-          {value}
-        </div>
+        {typeof value === "string" || typeof value === "number" ? (
+          <div className="text-3xl font-extrabold font-heading text-slate-950 mb-1 tracking-tight">
+            {value}
+          </div>
+        ) : (
+          <div className="mb-1">{value}</div>
+        )}
         {(subtitle || trend) && (
           <div className="flex items-center gap-2 text-xs text-slate-600 font-medium pt-1">
             {trend && (

@@ -1,7 +1,10 @@
+"use client";
+
 import React from "react";
-import { Activity, Calendar, QrCode, ShieldAlert, CheckCircle2 } from "lucide-react";
+import { Activity, Calendar, QrCode, Target } from "lucide-react";
 import { MetricCard } from "@/components/ui/metric-card";
 import { WasteRecord, WasteType } from "@/types/waste";
+import { cn } from "@/lib/utils";
 
 interface KpiSummaryProps {
   records: WasteRecord[];
@@ -14,6 +17,7 @@ export function KpiSummary({ records }: KpiSummaryProps) {
   const currentMonth = now.getMonth();
   const currentYear = now.getFullYear();
 
+  // Filtragem de hoje e do mês
   const todayRecords = records.filter(
     (r) => r.loggedAt.split("T")[0] === todayStr
   );
@@ -34,163 +38,353 @@ export function KpiSummary({ records }: KpiSummaryProps) {
     monthRecords.map((r) => r.bobinaNumero?.trim()).filter(Boolean)
   ).size;
 
-  // Calculo dos totais por tipo de falha (acumulado geral / filtrado)
-  const totalsByWasteType: Record<WasteType, number> = {
-    falha_tecelagem: 0,
-    falha_corte: 0,
-    emenda: 0,
-  };
-
-  records.forEach((r) => {
-    if (totalsByWasteType[r.wasteType] !== undefined) {
-      totalsByWasteType[r.wasteType] += r.quantity;
-    }
-  });
-
-  // Calculo dos totais de hoje por tipo de falha
+  // Totais do dia por tipo de falha
   const todayTotalsByWasteType: Record<WasteType, number> = {
     falha_tecelagem: 0,
     falha_corte: 0,
     emenda: 0,
   };
-
   todayRecords.forEach((r) => {
     if (todayTotalsByWasteType[r.wasteType] !== undefined) {
       todayTotalsByWasteType[r.wasteType] += r.quantity;
     }
   });
 
-  // Calculo do Poka-Yoke de Alerta de Tecelagem (> 3 falhas por bobina)
-  const tecelagemPorBobina: Record<string, number> = {};
-  records.forEach((r) => {
-    const b = r.bobinaNumero?.trim();
-    if (!b) return;
-    if (r.wasteType === "falha_tecelagem") {
-      tecelagemPorBobina[b] = (tecelagemPorBobina[b] || 0) + r.quantity;
+  // Totais do mês por tipo de falha
+  const monthTotalsByWasteType: Record<WasteType, number> = {
+    falha_tecelagem: 0,
+    falha_corte: 0,
+    emenda: 0,
+  };
+  monthRecords.forEach((r) => {
+    if (monthTotalsByWasteType[r.wasteType] !== undefined) {
+      monthTotalsByWasteType[r.wasteType] += r.quantity;
     }
   });
 
-  const criticalBobinasCount = Object.values(tecelagemPorBobina).filter(
-    (qtd) => qtd > 3
+  // Card 4: Calculo da Media Ponderada e Meta de 3 falhas por bobina
+  const totalBobinasMeta = monthBobinasCount > 0 ? monthBobinasCount : todayBobinasCount;
+  const totalResiduoMeta = monthTotal > 0 ? monthTotal : todayTotal;
+  const mediaPorBobina = totalBobinasMeta > 0 ? totalResiduoMeta / totalBobinasMeta : 0;
+  const META_FALHAS = 3.0;
+  const isWithinMeta = mediaPorBobina <= META_FALHAS;
+  const diffFromMeta = mediaPorBobina - META_FALHAS;
+
+  // Calculo de bobinas que ultrapassaram a meta de 3 no período do mês
+  const bobinaDefeitosNoMes: Record<string, number> = {};
+  monthRecords.forEach((r) => {
+    const b = r.bobinaNumero?.trim();
+    if (b) {
+      bobinaDefeitosNoMes[b] = (bobinaDefeitosNoMes[b] || 0) + r.quantity;
+    }
+  });
+  const bobinasAcimaDaMeta = Object.values(bobinaDefeitosNoMes).filter(
+    (qtd) => qtd > META_FALHAS
   ).length;
+
+  // Escala para o minigráfico (bullet chart)
+  const maxScale = Math.max(6, Math.ceil(Math.max(mediaPorBobina, META_FALHAS) * 1.25));
+  const metaPercent = Math.min(100, Math.round((META_FALHAS / maxScale) * 100));
+  const mediaPercent = Math.min(100, Math.round((mediaPorBobina / maxScale) * 100));
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
-      {/* 1. Perdas do Dia */}
+      {/* 1. PERDAS DO DIA (HOJE) + TOTAL DE CADA RESÍDUO HOJE */}
       <MetricCard
         title="Perdas do Dia (Hoje)"
         value={`${todayTotal.toLocaleString("pt-BR")} peças`}
-        subtitle="Volume de refugos hoje"
         icon={Activity}
         accentColor="cyan"
         trend={{
           value: `${todayRecords.length} lançamentos hoje`,
           isNeutral: true,
         }}
-      />
-
-      {/* 2. Quantidade de Bobinas & Totais das 3 Falhas */}
-      <MetricCard
-        title="Bobinas & Totais por Falha"
-        value={
-          <div className="flex flex-wrap items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-extrabold font-heading text-slate-950">
-              {todayBobinasCount}
-            </span>
-            <span className="text-xs font-bold text-slate-600">hoje</span>
-            <span className="text-slate-300 font-bold">|</span>
-            <span className="text-xl sm:text-2xl font-black font-heading text-cyan-800">
-              {monthBobinasCount}
-            </span>
-            <span className="text-xs font-bold text-slate-600">no mês</span>
-          </div>
-        }
-        icon={QrCode}
-        accentColor="cyan"
+        subtitle="Volume de refugos hoje"
       >
         <div className="pt-2.5 border-t border-slate-200 mt-2">
           <div className="text-[10px] font-black uppercase tracking-wider text-slate-700 mb-1.5 flex items-center justify-between">
-            <span>Totais das 3 Falhas:</span>
+            <span>Resíduos de Hoje:</span>
             <span className="text-slate-500 font-mono font-bold">
-              {todayRecords.length} lançamentos hoje
+              Total: {todayTotal} pçs
             </span>
           </div>
           <div className="grid grid-cols-3 gap-1.5">
-            {/* 1. Falha de Tecelagem */}
+            {/* Tecelagem Hoje */}
             <div className="bg-rose-50 border border-rose-200 rounded-lg p-1.5 flex flex-col justify-between">
               <span className="text-[10px] font-black text-rose-800 uppercase leading-tight truncate">
                 Tecelagem
               </span>
               <span className="text-xs sm:text-sm font-mono font-black text-rose-950 mt-0.5">
-                {totalsByWasteType.falha_tecelagem} pçs
+                {todayTotalsByWasteType.falha_tecelagem} pçs
               </span>
               <span className="text-[9px] text-rose-700 font-bold mt-0.5">
-                {todayTotalsByWasteType.falha_tecelagem} hoje
+                {todayTotal > 0
+                  ? Math.round((todayTotalsByWasteType.falha_tecelagem / todayTotal) * 100)
+                  : 0}
+                % do dia
               </span>
             </div>
 
-            {/* 2. Falha de Corte */}
+            {/* Corte Hoje */}
             <div className="bg-amber-50 border border-amber-200 rounded-lg p-1.5 flex flex-col justify-between">
               <span className="text-[10px] font-black text-amber-800 uppercase leading-tight truncate">
                 Corte
               </span>
               <span className="text-xs sm:text-sm font-mono font-black text-amber-950 mt-0.5">
-                {totalsByWasteType.falha_corte} pçs
+                {todayTotalsByWasteType.falha_corte} pçs
               </span>
               <span className="text-[9px] text-amber-700 font-bold mt-0.5">
-                {todayTotalsByWasteType.falha_corte} hoje
+                {todayTotal > 0
+                  ? Math.round((todayTotalsByWasteType.falha_corte / todayTotal) * 100)
+                  : 0}
+                % do dia
               </span>
             </div>
 
-            {/* 3. Emenda */}
+            {/* Emenda Hoje */}
             <div className="bg-cyan-50 border border-cyan-200 rounded-lg p-1.5 flex flex-col justify-between">
               <span className="text-[10px] font-black text-cyan-800 uppercase leading-tight truncate">
                 Emenda
               </span>
               <span className="text-xs sm:text-sm font-mono font-black text-cyan-950 mt-0.5">
-                {totalsByWasteType.emenda} pçs
+                {todayTotalsByWasteType.emenda} pçs
               </span>
               <span className="text-[9px] text-cyan-700 font-bold mt-0.5">
-                {todayTotalsByWasteType.emenda} hoje
+                {todayTotal > 0
+                  ? Math.round((todayTotalsByWasteType.emenda / todayTotal) * 100)
+                  : 0}
+                % do dia
               </span>
             </div>
           </div>
         </div>
       </MetricCard>
 
-      {/* 3. Alerta Crítico de Tecelagem (> 3) */}
-      <MetricCard
-        title="Alerta de Tecelagem (>3)"
-        value={
-          criticalBobinasCount === 0
-            ? "Conforme"
-            : `${criticalBobinasCount} bobina(s)`
-        }
-        subtitle={
-          criticalBobinasCount === 0
-            ? "Todas com ≤ 3 falhas de tecelagem"
-            : "Ultrapassaram o teto de 3 peças"
-        }
-        icon={criticalBobinasCount === 0 ? CheckCircle2 : ShieldAlert}
-        accentColor={criticalBobinasCount === 0 ? "emerald" : "rose"}
-        trend={{
-          value: criticalBobinasCount === 0 ? "Tolerância atendida" : "Ação requerida",
-          isPositive: criticalBobinasCount === 0,
-        }}
-      />
-
-      {/* 4. Total Acumulado do Mês */}
+      {/* 2. ACUMULADO DO MÊS + TOTAL DE CADA RESÍDUO NO MÊS */}
       <MetricCard
         title="Acumulado do Mês"
         value={`${monthTotal.toLocaleString("pt-BR")} peças`}
-        subtitle={`Em ${monthBobinasCount} bobina(s) no mês`}
         icon={Calendar}
         accentColor="violet"
         trend={{
-          value: "Mês contábil vigente",
+          value: `${monthRecords.length} lançamentos no mês`,
           isNeutral: true,
         }}
-      />
+        subtitle="Mês contábil vigente"
+      >
+        <div className="pt-2.5 border-t border-slate-200 mt-2">
+          <div className="text-[10px] font-black uppercase tracking-wider text-slate-700 mb-1.5 flex items-center justify-between">
+            <span>Resíduos do Mês:</span>
+            <span className="text-slate-500 font-mono font-bold">
+              Total: {monthTotal} pçs
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-1.5">
+            {/* Tecelagem Mês */}
+            <div className="bg-rose-50 border border-rose-200 rounded-lg p-1.5 flex flex-col justify-between">
+              <span className="text-[10px] font-black text-rose-800 uppercase leading-tight truncate">
+                Tecelagem
+              </span>
+              <span className="text-xs sm:text-sm font-mono font-black text-rose-950 mt-0.5">
+                {monthTotalsByWasteType.falha_tecelagem} pçs
+              </span>
+              <span className="text-[9px] text-rose-700 font-bold mt-0.5">
+                {monthTotal > 0
+                  ? Math.round((monthTotalsByWasteType.falha_tecelagem / monthTotal) * 100)
+                  : 0}
+                % do mês
+              </span>
+            </div>
+
+            {/* Corte Mês */}
+            <div className="bg-amber-50 border border-amber-200 rounded-lg p-1.5 flex flex-col justify-between">
+              <span className="text-[10px] font-black text-amber-800 uppercase leading-tight truncate">
+                Corte
+              </span>
+              <span className="text-xs sm:text-sm font-mono font-black text-amber-950 mt-0.5">
+                {monthTotalsByWasteType.falha_corte} pçs
+              </span>
+              <span className="text-[9px] text-amber-700 font-bold mt-0.5">
+                {monthTotal > 0
+                  ? Math.round((monthTotalsByWasteType.falha_corte / monthTotal) * 100)
+                  : 0}
+                % do mês
+              </span>
+            </div>
+
+            {/* Emenda Mês */}
+            <div className="bg-cyan-50 border border-cyan-200 rounded-lg p-1.5 flex flex-col justify-between">
+              <span className="text-[10px] font-black text-cyan-800 uppercase leading-tight truncate">
+                Emenda
+              </span>
+              <span className="text-xs sm:text-sm font-mono font-black text-cyan-950 mt-0.5">
+                {monthTotalsByWasteType.emenda} pçs
+              </span>
+              <span className="text-[9px] text-cyan-700 font-bold mt-0.5">
+                {monthTotal > 0
+                  ? Math.round((monthTotalsByWasteType.emenda / monthTotal) * 100)
+                  : 0}
+                % do mês
+              </span>
+            </div>
+          </div>
+        </div>
+      </MetricCard>
+
+      {/* 3. BOBINAS APONTADAS (DIVIDIDO AO MEIO: DIA & MÊS) */}
+      <MetricCard
+        title="Bobinas Apontadas"
+        value={
+          <div className="grid grid-cols-2 divide-x-2 divide-slate-200 py-1">
+            {/* Lado Esquerdo: Total de Bobinas do Dia */}
+            <div className="pr-3">
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-600 block">
+                No Dia (Hoje)
+              </span>
+              <div className="text-3xl font-extrabold font-heading text-slate-950 mt-0.5">
+                {todayBobinasCount}
+              </div>
+              <span className="text-[11px] text-cyan-800 font-bold block mt-0.5">
+                bobina(s) hoje
+              </span>
+              <span className="text-[10px] text-slate-500 font-semibold block mt-0.5">
+                {todayRecords.length} apontamento(s)
+              </span>
+            </div>
+
+            {/* Lado Direito: Total de Bobinas do Mês */}
+            <div className="pl-3">
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-600 block">
+                No Mês
+              </span>
+              <div className="text-3xl font-extrabold font-heading text-slate-950 mt-0.5">
+                {monthBobinasCount}
+              </div>
+              <span className="text-[11px] text-violet-800 font-bold block mt-0.5">
+                bobinas no mês
+              </span>
+              <span className="text-[10px] text-slate-500 font-semibold block mt-0.5">
+                {monthRecords.length} apontamento(s)
+              </span>
+            </div>
+          </div>
+        }
+        icon={QrCode}
+        accentColor="cyan"
+      >
+        <div className="pt-2.5 border-t border-slate-200 mt-2 flex items-center justify-between text-[11px] text-slate-700 font-semibold">
+          <span>
+            Giro diário:{" "}
+            <strong className="text-slate-900">
+              {monthBobinasCount > 0
+                ? Math.round((todayBobinasCount / monthBobinasCount) * 100)
+                : 0}
+              %
+            </strong>{" "}
+            do mês
+          </span>
+          <span className="text-cyan-800 font-bold bg-cyan-50 px-2 py-0.5 rounded border border-cyan-200">
+            Monitoramento ativo
+          </span>
+        </div>
+      </MetricCard>
+
+      {/* 4. TOTAL DE BOBINAS, TOTAL DE RESÍDUO, MÉDIA POR BOBINA & MINIGRÁFICO COM META (3 FALHAS) */}
+      <MetricCard
+        title="Média & Meta por Bobina"
+        value={
+          <div className="flex items-baseline gap-2">
+            <span className="text-3xl font-extrabold font-heading text-slate-950">
+              {mediaPorBobina.toFixed(1)}
+            </span>
+            <span className="text-xs font-bold text-slate-600">pçs / bobina</span>
+          </div>
+        }
+        icon={Target}
+        accentColor={isWithinMeta ? "emerald" : "rose"}
+      >
+        {/* Totais de Suporte (Total de Bobinas e Total de Resíduo) */}
+        <div className="flex items-center gap-2 text-xs text-slate-700 font-bold pb-2">
+          <span className="bg-slate-100 px-2 py-0.5 rounded border border-slate-300 font-mono text-[11px]">
+            {totalBobinasMeta} bobinas
+          </span>
+          <span className="text-slate-400">·</span>
+          <span className="bg-slate-100 px-2 py-0.5 rounded border border-slate-300 font-mono text-[11px]">
+            {totalResiduoMeta} peças
+          </span>
+        </div>
+
+        {/* Minigráfico de Meta (Setada em 3 falhas por bobina e média ponderada) */}
+        <div className="pt-2.5 border-t border-slate-200 space-y-1.5">
+          <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider">
+            <span className="text-slate-700">Meta: ≤ 3.0 Falhas/Bobina</span>
+            <span
+              className={cn(
+                "px-1.5 py-0.5 rounded font-black border text-[10px]",
+                isWithinMeta
+                  ? "bg-emerald-100 text-emerald-900 border-emerald-300"
+                  : "bg-rose-100 text-rose-900 border-rose-300"
+              )}
+            >
+              {isWithinMeta
+                ? "Dentro da Meta"
+                : `Acima (+${diffFromMeta.toFixed(1)})`}
+            </span>
+          </div>
+
+          {/* Bullet Bar com Marcador da Meta (3.0) e Barra de Média */}
+          <div className="relative pt-3 pb-1">
+            {/* Trilho de Fundo */}
+            <div className="h-3.5 bg-slate-100 rounded-full border border-slate-300 relative overflow-hidden flex">
+              {/* Faixa Segura da Meta (0 a 3.0) */}
+              <div
+                style={{ width: `${metaPercent}%` }}
+                className="h-full bg-emerald-100/60 border-r border-dashed border-slate-400 shrink-0"
+              />
+              {/* Barra de Progresso Real da Média Ponderada */}
+              <div
+                style={{ width: `${mediaPercent}%` }}
+                className={cn(
+                  "absolute top-0 bottom-0 left-0 rounded-full transition-all duration-300",
+                  isWithinMeta
+                    ? "bg-gradient-to-r from-emerald-500 to-emerald-400"
+                    : "bg-gradient-to-r from-amber-500 via-rose-500 to-rose-600"
+                )}
+              />
+            </div>
+
+            {/* Marcador Vertical da Meta de 3.0 */}
+            <div
+              style={{ left: `${metaPercent}%` }}
+              className="absolute top-0 bottom-1 w-0.5 bg-slate-900 z-10 -translate-x-1/2 pointer-events-none"
+            >
+              <span className="absolute -top-3.5 -translate-x-1/2 text-[9px] font-mono font-black text-slate-800 bg-white px-1 rounded shadow-xs border border-slate-300">
+                3.0
+              </span>
+            </div>
+          </div>
+
+          {/* Legenda dos Limites do Gráfico */}
+          <div className="flex items-center justify-between text-[10px] text-slate-600 font-bold px-0.5">
+            <span>0</span>
+            <span className="text-slate-800 font-extrabold">Meta: 3.0</span>
+            <span className="font-mono">{maxScale.toFixed(1)}</span>
+          </div>
+
+          {/* Resumo de Bobinas em Desvio no Período */}
+          <div className="flex items-center justify-between text-[10px] text-slate-700 font-semibold pt-1 border-t border-slate-100">
+            <span>Bobinas &gt; 3 falhas:</span>
+            <span
+              className={cn(
+                "font-bold font-mono",
+                bobinasAcimaDaMeta > 0 ? "text-rose-700" : "text-emerald-700"
+              )}
+            >
+              {bobinasAcimaDaMeta} de {totalBobinasMeta} ({totalBobinasMeta > 0 ? Math.round((bobinasAcimaDaMeta / totalBobinasMeta) * 100) : 0}%)
+            </span>
+          </div>
+        </div>
+      </MetricCard>
     </div>
   );
 }

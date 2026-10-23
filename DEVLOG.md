@@ -40,9 +40,9 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **18.3 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production + 0.3h Timezone Fix & Strict Local Day Boundary + 0.4h Plant Shifts Architecture & Bobina Panel Integration + 0.2h Shift & Month KPI Card Sequence Swap & Indicator Streamlining + 0.2h Bobina Panel Height Limit & Scroll Container Enforce + 0.2h Card 4 Tecelagem Defects Specialization & Target Harmonization + 0.2h Month Shift KPI Card & 6-Card Executive Layout + 0.4h Multi-Period Defects Line Chart with Target & History Table Retirement + 0.2h Dynamic Proportional Target Curve Bobinas Times Three)* |
+| **Total de Horas Trabalhadas** | **18.7 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production + 0.3h Timezone Fix & Strict Local Day Boundary + 0.4h Plant Shifts Architecture & Bobina Panel Integration + 0.2h Shift & Month KPI Card Sequence Swap & Indicator Streamlining + 0.2h Bobina Panel Height Limit & Scroll Container Enforce + 0.2h Card 4 Tecelagem Defects Specialization & Target Harmonization + 0.2h Month Shift KPI Card & 6-Card Executive Layout + 0.4h Multi-Period Defects Line Chart with Target & History Table Retirement + 0.2h Dynamic Proportional Target Curve Bobinas Times Three + 0.2h Continuous Benchmark Target Line & Rate Normalization Mode)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 2.745,00** |
+| **Valor Total Acumulado do Projeto** | **R$ 2.805,00** |
 | **Última Sessão Contabilizada** | 2026-10-23 (+0.2 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
@@ -715,3 +715,25 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 
 
+
+
+### Entrada #037 — Linha de Meta Contínua e Modo de Normalização por Bobina (Benchmark Horizontal 3.0)
+- **Demanda do Usuário:**
+  > *"a meta deve ser uma linha continua no grafico, como podemos fazer isto ?"*
+- **Decisões Técnicas:**
+  - **Fundamento Metodológico:**
+    - Uma linha de meta com traço tracejado (`strokeDasharray`) não é contínua visualmente.
+    - Além disso, se o gráfico avaliar volume bruto de peças, a meta varia dia a dia conforme o número de bobinas (ex: 10 bobinas = meta 30; 2 bobinas = meta 6), formando um zigue-zague ao invés de uma reta de referência contínua.
+    - No controle estatístico de qualidade (CEP / Six Sigma), para a meta ser uma **linha reta contínua horizontal nivelada**, a métrica é expressa em **Média por Bobina (Defeitos por Bobina)**, onde a meta é uma reta cravada em **3,0** de ponta a ponta do gráfico.
+  - **Seletor de Modo no Gráfico de Tendência (`components/dashboard/waste-trend-line-chart.tsx`):**
+    - `[ Média / Bobina (Meta = 3.0) ]` *(Padrão)*:
+      - Traça uma **linha contínua reta horizontal ininterrupta** `<line>` em $y = 3,0$ com `strokeWidth="2.5"` e badge `META FIXA: 3.0 / BOB`.
+      - As curvas de falha (Tecelagem, Corte, Emenda e Total) são normalizadas pela quantidade de bobinas de cada ponto ($\text{defeitos} / \text{bobinas}$), permitindo aos gestores avaliar instantaneamente se o processo fabril operou acima ou abaixo do benchmark de 3 falhas por bobina.
+    - `[ Volume em Peças ]`:
+      - Exibe as quantidades absolutas de peças com uma linha contínua sólida conectando os tetos de tolerância do período ($\text{bobinas} \times 3$).
+    - Removido `strokeDasharray` em ambos os modos, garantindo traço 100% sólido e contínuo.
+  - **Painel Interativo de Ponto:**
+    - No modo de média, exibe a taxa por bobina em fonte de destaque (ex: `1.85 /bob`) e o total absoluto de peças logo abaixo (`24 peças`), comparando estritamente com a meta fixa de `3.00 /bob`.
+  - **Validação de Qualidade:**
+    - `npm run build` aprovado sem erros (código 0).
+    - Suítes de testes `tests/date-utils.test.ts` e `tests/poka-yoke.test.ts` aprovadas com 100% de sucesso.

@@ -95,30 +95,36 @@ export function KpiSummary({ records }: KpiSummaryProps) {
 
   const currentShift = getCurrentShift();
 
-  // Card 4: Calculo da Media Ponderada e Meta de 3 falhas por bobina
+  // Card 4: Calculo da Media Ponderada e Meta de 3 falhas de tecelagem por bobina
+  const targetRecords = monthBobinasCount > 0 ? monthRecords : todayRecords;
   const totalBobinasMeta = monthBobinasCount > 0 ? monthBobinasCount : todayBobinasCount;
-  const totalResiduoMeta = monthTotal > 0 ? monthTotal : todayTotal;
-  const mediaPorBobina = totalBobinasMeta > 0 ? totalResiduoMeta / totalBobinasMeta : 0;
-  const META_FALHAS = 3.0;
-  const isWithinMeta = mediaPorBobina <= META_FALHAS;
-  const diffFromMeta = mediaPorBobina - META_FALHAS;
+  const totalTecelagemMeta = targetRecords
+    .filter((r) => r.wasteType === "falha_tecelagem")
+    .reduce((sum, r) => sum + r.quantity, 0);
 
-  // Calculo de bobinas que ultrapassaram a meta de 3 no período do mês
-  const bobinaDefeitosNoMes: Record<string, number> = {};
-  monthRecords.forEach((r) => {
-    const b = r.bobinaNumero?.trim();
-    if (b) {
-      bobinaDefeitosNoMes[b] = (bobinaDefeitosNoMes[b] || 0) + r.quantity;
+  const mediaTecelagemPorBobina = totalBobinasMeta > 0 ? totalTecelagemMeta / totalBobinasMeta : 0;
+  const META_TECELAGEM = 3.0;
+  const isWithinMeta = mediaTecelagemPorBobina <= META_TECELAGEM;
+  const diffFromMeta = mediaTecelagemPorBobina - META_TECELAGEM;
+
+  // Calculo de bobinas que ultrapassaram a meta de 3 falhas de tecelagem no período
+  const bobinaTecelagemCount: Record<string, number> = {};
+  targetRecords.forEach((r) => {
+    if (r.wasteType === "falha_tecelagem") {
+      const b = r.bobinaNumero?.trim();
+      if (b) {
+        bobinaTecelagemCount[b] = (bobinaTecelagemCount[b] || 0) + r.quantity;
+      }
     }
   });
-  const bobinasAcimaDaMeta = Object.values(bobinaDefeitosNoMes).filter(
-    (qtd) => qtd > META_FALHAS
+  const bobinasAcimaDaMeta = Object.values(bobinaTecelagemCount).filter(
+    (qtd) => qtd > META_TECELAGEM
   ).length;
 
   // Escala para o minigráfico (bullet chart)
-  const maxScale = Math.max(6, Math.ceil(Math.max(mediaPorBobina, META_FALHAS) * 1.25));
-  const metaPercent = Math.min(100, Math.round((META_FALHAS / maxScale) * 100));
-  const mediaPercent = Math.min(100, Math.round((mediaPorBobina / maxScale) * 100));
+  const maxScale = Math.max(6, Math.ceil(Math.max(mediaTecelagemPorBobina, META_TECELAGEM) * 1.25));
+  const metaPercent = Math.min(100, Math.round((META_TECELAGEM / maxScale) * 100));
+  const mediaPercent = Math.min(100, Math.round((mediaTecelagemPorBobina / maxScale) * 100));
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 items-stretch">
@@ -292,35 +298,35 @@ export function KpiSummary({ records }: KpiSummaryProps) {
         accentColor="cyan"
       />
 
-      {/* 4. TOTAL DE BOBINAS, TOTAL DE RESÍDUO, MÉDIA POR BOBINA & MINIGRÁFICO COM META (3 FALHAS) */}
+      {/* 4. TOTAL DE BOBINAS, TOTAL DE RESÍDUO DE TECELAGEM, MÉDIA POR BOBINA & MINIGRÁFICO COM META (3 FALHAS) */}
       <MetricCard
-        title="Média & Meta por Bobina"
+        title="Média & Meta de Tecelagem"
         value={
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-extrabold font-heading text-slate-950">
-              {mediaPorBobina.toFixed(1)}
+              {mediaTecelagemPorBobina.toFixed(1)}
             </span>
-            <span className="text-xs font-bold text-slate-600">pçs / bobina</span>
+            <span className="text-xs font-bold text-slate-600">tec / bobina</span>
           </div>
         }
         icon={Target}
         accentColor={isWithinMeta ? "emerald" : "rose"}
       >
-        {/* Totais de Suporte (Total de Bobinas e Total de Resíduo) */}
+        {/* Totais de Suporte (Total de Bobinas e Total de Resíduo de Tecelagem) */}
         <div className="flex items-center gap-2 text-xs text-slate-700 font-bold pb-2">
           <span className="bg-slate-100 px-2 py-0.5 rounded border border-slate-300 font-mono text-[11px]">
             {totalBobinasMeta} bobinas
           </span>
           <span className="text-slate-400">·</span>
-          <span className="bg-slate-100 px-2 py-0.5 rounded border border-slate-300 font-mono text-[11px]">
-            {totalResiduoMeta} peças
+          <span className="bg-rose-50 text-rose-950 px-2 py-0.5 rounded border border-rose-300 font-mono text-[11px]">
+            {totalTecelagemMeta} pçs tecelagem
           </span>
         </div>
 
-        {/* Minigráfico de Meta (Setada em 3 falhas por bobina e média ponderada) */}
+        {/* Minigráfico de Meta (Setada em 3 falhas de tecelagem por bobina e média ponderada) */}
         <div className="pt-2.5 border-t border-slate-200 space-y-1.5">
           <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider">
-            <span className="text-slate-700">Meta: ≤ 3.0 Falhas/Bobina</span>
+            <span className="text-slate-700">Meta: ≤ 3.0 Tec./Bobina</span>
             <span
               className={cn(
                 "px-1.5 py-0.5 rounded font-black border text-[10px]",
@@ -344,7 +350,7 @@ export function KpiSummary({ records }: KpiSummaryProps) {
                 style={{ width: `${metaPercent}%` }}
                 className="h-full bg-emerald-100/60 border-r border-dashed border-slate-400 shrink-0"
               />
-              {/* Barra de Progresso Real da Média Ponderada */}
+              {/* Barra de Progresso Real da Média Ponderada de Tecelagem */}
               <div
                 style={{ width: `${mediaPercent}%` }}
                 className={cn(
@@ -376,7 +382,7 @@ export function KpiSummary({ records }: KpiSummaryProps) {
 
           {/* Resumo de Bobinas em Desvio no Período */}
           <div className="flex items-center justify-between text-[10px] text-slate-700 font-semibold pt-1 border-t border-slate-100">
-            <span>Bobinas &gt; 3 falhas:</span>
+            <span>Bobinas &gt; 3 tecelagem:</span>
             <span
               className={cn(
                 "font-bold font-mono",

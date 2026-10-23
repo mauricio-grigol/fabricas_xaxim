@@ -40,9 +40,9 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **17.3 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production + 0.3h Timezone Fix & Strict Local Day Boundary + 0.4h Plant Shifts Architecture & Bobina Panel Integration + 0.2h Shift & Month KPI Card Sequence Swap & Indicator Streamlining + 0.2h Bobina Panel Height Limit & Scroll Container Enforce)* |
+| **Total de Horas Trabalhadas** | **17.5 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production + 0.3h Timezone Fix & Strict Local Day Boundary + 0.4h Plant Shifts Architecture & Bobina Panel Integration + 0.2h Shift & Month KPI Card Sequence Swap & Indicator Streamlining + 0.2h Bobina Panel Height Limit & Scroll Container Enforce + 0.2h Card 4 Tecelagem Defects Specialization & Target Harmonization)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 2.595,00** |
+| **Valor Total Acumulado do Projeto** | **R$ 2.625,00** |
 | **Última Sessão Contabilizada** | 2026-10-23 (+0.2 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
@@ -634,6 +634,19 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
     - Atualizado o título interno do resumo para `"Total de Bobinas:"` (sem jargão de "Apontadas") e o tooltip de exclusão para `"Excluir este registro"`.
   - **Aperfeiçoamento do Estilo de Rolagem (`app/globals.css`):**
     - Incluídas propriedades nativas CSS `scrollbar-width: thin` e `scrollbar-color: var(--scroll-thumb) var(--scroll-track)` na classe `.custom-scrollbar` para compatibilidade total entre navegadores (WebKit, Blink e Gecko).
+  - **Validação de Qualidade:**
+    - `npm run build` aprovado sem erros (código 0).
+    - Suítes de testes `tests/date-utils.test.ts` e `tests/poka-yoke.test.ts` aprovadas com 100% de sucesso.
+
+### Entrada #033 — Especialização do Card 4 em Média & Meta de Tecelagem por Bobina
+- **Demanda do Usuário:**
+  > *"esqueci de mensionar pra mostrar neste carde a media somente do residuo de tecelagem, ou sejá vai mostra média de defeitos de tecelagem por bobina"*
+- **Decisões Técnicas:**
+  - **Especialização do Card 4 (`components/dashboard/kpi-summary.tsx`):**
+    - **Métrica Principal:** Substituída a média de todos os tipos de refugos para calcular estritamente a **média de falhas de tecelagem por bobina** (`totalTecelagem / totalBobinas`), expressa em `tec / bobina`.
+    - **Pílulas de Suporte:** Ajustado o total de peças para exibir com precisão `{totalTecelagemMeta} pçs tecelagem` (com destaque visual em tom rose) ao lado da contagem de `{totalBobinasMeta} bobinas`.
+    - **Bullet Chart de Tolerância:** Alinhado ao teto fabril de $\le 3.0$ falhas de tecelagem por bobina (`Meta: ≤ 3.0 Tec./Bobina`), com escala dinâmica e marcação visual nítida em 3.0.
+    - **Contador de Bobinas Críticas:** Harmonizado com o painel de bobinas para contar estritamente as bobinas cuja soma de `falha_tecelagem > 3` (`Bobinas > 3 tecelagem: X de Y`).
   - **Validação de Qualidade:**
     - `npm run build` aprovado sem erros (código 0).
     - Suítes de testes `tests/date-utils.test.ts` e `tests/poka-yoke.test.ts` aprovadas com 100% de sucesso.

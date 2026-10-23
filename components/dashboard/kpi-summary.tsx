@@ -1,10 +1,10 @@
 "use client";
 
 import React from "react";
-import { Activity, Calendar, QrCode, Target } from "lucide-react";
+import { Activity, Calendar, QrCode, Target, Clock } from "lucide-react";
 import { MetricCard } from "@/components/ui/metric-card";
 import { WasteRecord, WasteType } from "@/types/waste";
-import { cn, isToday, isCurrentMonth } from "@/lib/utils";
+import { cn, isToday, isCurrentMonth, getShiftInfo, getCurrentShift } from "@/lib/utils";
 
 interface KpiSummaryProps {
   records: WasteRecord[];
@@ -54,6 +54,47 @@ export function KpiSummary({ records }: KpiSummaryProps) {
     }
   });
 
+  // Partição dos registros de hoje por turno operacional da fábrica:
+  // - Turno 1: 05:00 às 14:48
+  // - Turno 2: 14:49 às 00:16
+  const t1Records = todayRecords.filter((r) => getShiftInfo(r.loggedAt).id === "T1");
+  const t2Records = todayRecords.filter((r) => getShiftInfo(r.loggedAt).id === "T2");
+
+  const t1BobinasCount = new Set(
+    t1Records.map((r) => r.bobinaNumero?.trim()).filter(Boolean)
+  ).size;
+
+  const t2BobinasCount = new Set(
+    t2Records.map((r) => r.bobinaNumero?.trim()).filter(Boolean)
+  ).size;
+
+  const t1Total = t1Records.reduce((sum, r) => sum + r.quantity, 0);
+  const t2Total = t2Records.reduce((sum, r) => sum + r.quantity, 0);
+
+  const t1TotalsByWasteType: Record<WasteType, number> = {
+    falha_tecelagem: 0,
+    falha_corte: 0,
+    emenda: 0,
+  };
+  t1Records.forEach((r) => {
+    if (t1TotalsByWasteType[r.wasteType] !== undefined) {
+      t1TotalsByWasteType[r.wasteType] += r.quantity;
+    }
+  });
+
+  const t2TotalsByWasteType: Record<WasteType, number> = {
+    falha_tecelagem: 0,
+    falha_corte: 0,
+    emenda: 0,
+  };
+  t2Records.forEach((r) => {
+    if (t2TotalsByWasteType[r.wasteType] !== undefined) {
+      t2TotalsByWasteType[r.wasteType] += r.quantity;
+    }
+  });
+
+  const currentShift = getCurrentShift();
+
   // Card 4: Calculo da Media Ponderada e Meta de 3 falhas por bobina
   const totalBobinasMeta = monthBobinasCount > 0 ? monthBobinasCount : todayBobinasCount;
   const totalResiduoMeta = monthTotal > 0 ? monthTotal : todayTotal;
@@ -80,7 +121,7 @@ export function KpiSummary({ records }: KpiSummaryProps) {
   const mediaPercent = Math.min(100, Math.round((mediaPorBobina / maxScale) * 100));
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 items-stretch">
       {/* 1. PERDAS DO DIA (HOJE) + TOTAL DE CADA RESÍDUO HOJE */}
       <MetricCard
         title="Perdas do Dia (Hoje)"
@@ -152,73 +193,102 @@ export function KpiSummary({ records }: KpiSummaryProps) {
         </div>
       </MetricCard>
 
-      {/* 2. ACUMULADO DO MÊS + TOTAL DE CADA RESÍDUO NO MÊS */}
+      {/* 2. TURNOS OPERACIONAIS (TOTAL BOBINAS POR TURNO E RESÍDUOS POR TIPO) */}
       <MetricCard
-        title="Acumulado do Mês"
-        value={`${monthTotal.toLocaleString("pt-BR")} peças`}
-        icon={Calendar}
-        accentColor="violet"
-        trend={{
-          value: `${monthRecords.length} lançamentos no mês`,
-          isNeutral: true,
-        }}
-        subtitle="Mês contábil vigente"
-      >
-        <div className="pt-2.5 border-t border-slate-200 mt-2">
-          <div className="text-[10px] font-black uppercase tracking-wider text-slate-700 mb-1.5 flex items-center justify-between">
-            <span>Resíduos do Mês:</span>
-            <span className="text-slate-500 font-mono font-bold">
-              Total: {monthTotal} pçs
-            </span>
+        title="Turnos Operacionais"
+        value={
+          <div className="grid grid-cols-2 divide-x-2 divide-slate-200">
+            {/* Turno 1: 05:00 - 14:48 */}
+            <div className="pr-2.5">
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-[10px] font-black uppercase tracking-wider text-slate-800">
+                  Turno 1
+                </span>
+                <span className="text-[8px] font-mono font-bold text-slate-500">
+                  05:00-14:48
+                </span>
+              </div>
+              <div className="flex items-baseline gap-1 mt-0.5">
+                <span className="text-2xl font-extrabold font-heading text-slate-950">
+                  {t1BobinasCount}
+                </span>
+                <span className="text-[10px] font-bold text-slate-600">bobinas</span>
+              </div>
+              <span className="text-xs font-mono font-black text-cyan-800 block mt-0.5">
+                {t1Total} peças
+              </span>
+            </div>
+
+            {/* Turno 2: 14:49 - 00:16 */}
+            <div className="pl-2.5">
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-[10px] font-black uppercase tracking-wider text-slate-800">
+                  Turno 2
+                </span>
+                <span className="text-[8px] font-mono font-bold text-slate-500">
+                  14:49-00:16
+                </span>
+              </div>
+              <div className="flex items-baseline gap-1 mt-0.5">
+                <span className="text-2xl font-extrabold font-heading text-slate-950">
+                  {t2BobinasCount}
+                </span>
+                <span className="text-[10px] font-bold text-slate-600">bobinas</span>
+              </div>
+              <span className="text-xs font-mono font-black text-violet-800 block mt-0.5">
+                {t2Total} peças
+              </span>
+            </div>
           </div>
-          <div className="grid grid-cols-3 gap-1.5">
-            {/* Tecelagem Mês */}
-            <div className="bg-rose-50 border border-rose-200 rounded-lg p-1.5 flex flex-col justify-between">
-              <span className="text-[10px] font-black text-rose-800 uppercase leading-tight truncate">
-                Tecelagem
+        }
+        icon={Clock}
+        accentColor="cyan"
+      >
+        <div className="pt-2 border-t border-slate-200 mt-2 space-y-1.5">
+          {/* Resíduos do Turno 1 por tipo */}
+          <div>
+            <div className="flex items-center justify-between text-[9px] font-black uppercase text-slate-700 mb-0.5">
+              <span>Resíduos Turno 1:</span>
+              <span className="font-mono text-cyan-900 font-bold">{t1Total} pçs</span>
+            </div>
+            <div className="grid grid-cols-3 gap-1 text-center">
+              <span className="px-1 py-0.5 rounded bg-rose-50 text-rose-950 border border-rose-200 font-mono text-[9px] font-bold truncate">
+                Tec: {t1TotalsByWasteType.falha_tecelagem}
               </span>
-              <span className="text-xs sm:text-sm font-mono font-black text-rose-950 mt-0.5">
-                {monthTotalsByWasteType.falha_tecelagem} pçs
+              <span className="px-1 py-0.5 rounded bg-amber-50 text-amber-950 border border-amber-200 font-mono text-[9px] font-bold truncate">
+                Cor: {t1TotalsByWasteType.falha_corte}
               </span>
-              <span className="text-[9px] text-rose-700 font-bold mt-0.5">
-                {monthTotal > 0
-                  ? Math.round((monthTotalsByWasteType.falha_tecelagem / monthTotal) * 100)
-                  : 0}
-                % do mês
+              <span className="px-1 py-0.5 rounded bg-cyan-50 text-cyan-950 border border-cyan-200 font-mono text-[9px] font-bold truncate">
+                Emd: {t1TotalsByWasteType.emenda}
               </span>
             </div>
+          </div>
 
-            {/* Corte Mês */}
-            <div className="bg-amber-50 border border-amber-200 rounded-lg p-1.5 flex flex-col justify-between">
-              <span className="text-[10px] font-black text-amber-800 uppercase leading-tight truncate">
-                Corte
+          {/* Resíduos do Turno 2 por tipo */}
+          <div className="pt-1 border-t border-slate-100">
+            <div className="flex items-center justify-between text-[9px] font-black uppercase text-slate-700 mb-0.5">
+              <span>Resíduos Turno 2:</span>
+              <span className="font-mono text-violet-900 font-bold">{t2Total} pçs</span>
+            </div>
+            <div className="grid grid-cols-3 gap-1 text-center">
+              <span className="px-1 py-0.5 rounded bg-rose-50 text-rose-950 border border-rose-200 font-mono text-[9px] font-bold truncate">
+                Tec: {t2TotalsByWasteType.falha_tecelagem}
               </span>
-              <span className="text-xs sm:text-sm font-mono font-black text-amber-950 mt-0.5">
-                {monthTotalsByWasteType.falha_corte} pçs
+              <span className="px-1 py-0.5 rounded bg-amber-50 text-amber-950 border border-amber-200 font-mono text-[9px] font-bold truncate">
+                Cor: {t2TotalsByWasteType.falha_corte}
               </span>
-              <span className="text-[9px] text-amber-700 font-bold mt-0.5">
-                {monthTotal > 0
-                  ? Math.round((monthTotalsByWasteType.falha_corte / monthTotal) * 100)
-                  : 0}
-                % do mês
+              <span className="px-1 py-0.5 rounded bg-cyan-50 text-cyan-950 border border-cyan-200 font-mono text-[9px] font-bold truncate">
+                Emd: {t2TotalsByWasteType.emenda}
               </span>
             </div>
+          </div>
 
-            {/* Emenda Mês */}
-            <div className="bg-cyan-50 border border-cyan-200 rounded-lg p-1.5 flex flex-col justify-between">
-              <span className="text-[10px] font-black text-cyan-800 uppercase leading-tight truncate">
-                Emenda
-              </span>
-              <span className="text-xs sm:text-sm font-mono font-black text-cyan-950 mt-0.5">
-                {monthTotalsByWasteType.emenda} pçs
-              </span>
-              <span className="text-[9px] text-cyan-700 font-bold mt-0.5">
-                {monthTotal > 0
-                  ? Math.round((monthTotalsByWasteType.emenda / monthTotal) * 100)
-                  : 0}
-                % do mês
-              </span>
-            </div>
+          {/* Status do Turno Atual */}
+          <div className="pt-1 border-t border-slate-100 flex items-center justify-between text-[10px]">
+            <span className="text-slate-600 font-bold">Turno Atual:</span>
+            <span className="px-1.5 py-0.5 rounded font-black font-mono text-[9px] bg-slate-100 text-slate-900 border border-slate-300">
+              {currentShift.name} ({currentShift.range})
+            </span>
           </div>
         </div>
       </MetricCard>
@@ -352,6 +422,77 @@ export function KpiSummary({ records }: KpiSummaryProps) {
             >
               {bobinasAcimaDaMeta} de {totalBobinasMeta} ({totalBobinasMeta > 0 ? Math.round((bobinasAcimaDaMeta / totalBobinasMeta) * 100) : 0}%)
             </span>
+          </div>
+        </div>
+      </MetricCard>
+
+      {/* 5. ACUMULADO DO MÊS + TOTAL DE CADA RESÍDUO NO MÊS */}
+      <MetricCard
+        title="Acumulado do Mês"
+        value={`${monthTotal.toLocaleString("pt-BR")} peças`}
+        icon={Calendar}
+        accentColor="violet"
+        trend={{
+          value: `${monthRecords.length} lançamentos no mês`,
+          isNeutral: true,
+        }}
+        subtitle="Mês contábil vigente"
+      >
+        <div className="pt-2.5 border-t border-slate-200 mt-2">
+          <div className="text-[10px] font-black uppercase tracking-wider text-slate-700 mb-1.5 flex items-center justify-between">
+            <span>Resíduos do Mês:</span>
+            <span className="text-slate-500 font-mono font-bold">
+              Total: {monthTotal} pçs
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-1.5">
+            {/* Tecelagem Mês */}
+            <div className="bg-rose-50 border border-rose-200 rounded-lg p-1.5 flex flex-col justify-between">
+              <span className="text-[10px] font-black text-rose-800 uppercase leading-tight truncate">
+                Tecelagem
+              </span>
+              <span className="text-xs sm:text-sm font-mono font-black text-rose-950 mt-0.5">
+                {monthTotalsByWasteType.falha_tecelagem} pçs
+              </span>
+              <span className="text-[9px] text-rose-700 font-bold mt-0.5">
+                {monthTotal > 0
+                  ? Math.round((monthTotalsByWasteType.falha_tecelagem / monthTotal) * 100)
+                  : 0}
+                % do mês
+              </span>
+            </div>
+
+            {/* Corte Mês */}
+            <div className="bg-amber-50 border border-amber-200 rounded-lg p-1.5 flex flex-col justify-between">
+              <span className="text-[10px] font-black text-amber-800 uppercase leading-tight truncate">
+                Corte
+              </span>
+              <span className="text-xs sm:text-sm font-mono font-black text-amber-950 mt-0.5">
+                {monthTotalsByWasteType.falha_corte} pçs
+              </span>
+              <span className="text-[9px] text-amber-700 font-bold mt-0.5">
+                {monthTotal > 0
+                  ? Math.round((monthTotalsByWasteType.falha_corte / monthTotal) * 100)
+                  : 0}
+                % do mês
+              </span>
+            </div>
+
+            {/* Emenda Mês */}
+            <div className="bg-cyan-50 border border-cyan-200 rounded-lg p-1.5 flex flex-col justify-between">
+              <span className="text-[10px] font-black text-cyan-800 uppercase leading-tight truncate">
+                Emenda
+              </span>
+              <span className="text-xs sm:text-sm font-mono font-black text-cyan-950 mt-0.5">
+                {monthTotalsByWasteType.emenda} pçs
+              </span>
+              <span className="text-[9px] text-cyan-700 font-bold mt-0.5">
+                {monthTotal > 0
+                  ? Math.round((monthTotalsByWasteType.emenda / monthTotal) * 100)
+                  : 0}
+                % do mês
+              </span>
+            </div>
           </div>
         </div>
       </MetricCard>

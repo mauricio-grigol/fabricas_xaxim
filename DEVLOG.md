@@ -40,10 +40,10 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **16.5 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production + 0.3h Timezone Fix & Strict Local Day Boundary)* |
+| **Total de Horas Trabalhadas** | **16.9 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production + 0.3h Timezone Fix & Strict Local Day Boundary + 0.4h Plant Shifts Architecture & Bobina Panel Integration)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 2.475,00** |
-| **Última Sessão Contabilizada** | 2026-10-23 (+0.3 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 2.535,00** |
+| **Última Sessão Contabilizada** | 2026-10-23 (+0.4 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
@@ -577,6 +577,34 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
   - **Suíte de Testes Automatizados (`tests/date-utils.test.ts`):**
     - Testes cobrindo limites de 00:00:00, 14:15:30, 23:59:59.999, ontem às 23:59 e amanhã às 00:00:01. Todos aprovados com 100% de sucesso.
   - **Validação de Build:** `npm run build` aprovado sem erros (código 0).
+
+### Entrada #030 — Arquitetura de Turnos Fabris (T1 e T2), Card de Turnos, Rastreabilidade por Bobina e Limpeza de Alertas
+- **Demanda do Usuário:**
+  > *"cometi um erro, o dia é composto por dois turnos, o turno 1 começa as 5:00 até as 14:48 e o turno 2 começa 14:49 até as 00:16, quero que esta informação dos turnos apareça também, crie mais um card e coloque o total de bobina por turno e o total de residuo de cada turno separado por tipo de resíduo. também verifique se não há eros no numero de bobinas ou sejá mesmo numero de etiqueta se referem a mesma bobina. quero que o turno apareça no Gestão e Desempenho por Bobina, e também que mostre sempre do mais recente primeiro por padrão, como este quadro já contempla os alertas, podemos excluir o quasdro Bobinas com Mais de 3 Falhas de Tecelagem"*
+- **Decisões Técnicas:**
+  - **Módulo de Turnos Operacionais Industriais (`lib/utils.ts`):**
+    - Especificação formal:
+      - **Turno 1:** Das 05h00 às 14h48 (minuto 300 ao 888 do dia).
+      - **Turno 2:** Das 14h49 às 00h16 (minuto 889 ao 1439 do dia, ou 00h00 às 00h16 da madrugada subsequente).
+      - **Fora de Turno:** 00h17 às 04h59.
+    - Funções: `getShiftInfo(dateInput)` e `getCurrentShift()`.
+  - **Novo Card de Turnos Operacionais (`components/dashboard/kpi-summary.tsx`):**
+    - Grid adaptativo expandido para 5 cards (`xl:grid-cols-5`).
+    - Lado esquerdo: Turno 1 (05:00 - 14:48) com total de bobinas e total de peças descartadas, com desdobramento por defeito (Tecelagem, Corte e Emenda).
+    - Lado direito: Turno 2 (14:49 - 00:16) com total de bobinas e total de peças descartadas, com desdobramento por defeito (Tecelagem, Corte e Emenda).
+    - Rodapé com indicador dinâmico do turno ativo no momento atual.
+  - **Integridade e Deduplicação de Bobinas:**
+    - Verificado que todos os lançamentos com o mesmo código de etiqueta (`1000XXXXXXXX`) são estritamente agregados na mesma entidade de bobina via normalização `.trim()`.
+  - **Módulo "Gestão e Desempenho por Bobina" (`components/dashboard/bobina-overview-panel.tsx`):**
+    - Exibição de badges dos turnos no cabeçalho de cada bobina (`Turno 1: 05:00 - 14:48` e/ou `Turno 2: 14:49 - 00:16`).
+    - Adicionada coluna "Turno" na gaveta expansível para conferência de cada apontamento.
+    - Ordenação padrão alterada para **"Mais Recentes"** (`recent`), garantindo que a última bobina lançada surja no topo.
+  - **Limpeza da Interface (`app/page.tsx`):**
+    - Excluído o banner superior `TecelagemAlertBanner` ("Bobinas com Mais de 3 Falhas de Tecelagem"), despoluindo o topo do Dashboard, uma vez que o painel executivo de bobinas já gerencia e alerta os desvios críticos.
+  - **Validação de Qualidade:**
+    - `npm run build` aprovado sem erros (código 0).
+    - Suítes de testes `tests/date-utils.test.ts` e `tests/poka-yoke.test.ts` aprovadas com 100% de sucesso.
+
 
 
 

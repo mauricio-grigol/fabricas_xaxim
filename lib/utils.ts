@@ -219,3 +219,90 @@ export function getLocalDateKey(dateInput: string | Date): string {
 export function isSameDay(dateA: string | Date, dateB: string | Date): boolean {
   return getLocalDateKey(dateA) === getLocalDateKey(dateB);
 }
+
+export type ShiftId = "T1" | "T2" | "EXT";
+
+export interface ShiftInfo {
+  id: ShiftId;
+  name: string;
+  code: string;
+  range: string;
+  isTurno1: boolean;
+  isTurno2: boolean;
+}
+
+/**
+ * Identifica o turno operacional com base no horário local da fábrica:
+ * - Turno 1: 05:00 às 14:48
+ * - Turno 2: 14:49 às 00:16
+ * - Fora de Turno: 00:17 às 04:59
+ */
+export function getShiftInfo(dateInput: string | Date): ShiftInfo {
+  if (!dateInput) {
+    return {
+      id: "EXT",
+      name: "Fora de Turno",
+      code: "EXT",
+      range: "00:17 - 04:59",
+      isTurno1: false,
+      isTurno2: false,
+    };
+  }
+
+  const d = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
+  if (isNaN(d.getTime())) {
+    return {
+      id: "EXT",
+      name: "Indefinido",
+      code: "EXT",
+      range: "--:--",
+      isTurno1: false,
+      isTurno2: false,
+    };
+  }
+
+  const hours = d.getHours();
+  const minutes = d.getMinutes();
+  const totalMinutes = hours * 60 + minutes;
+
+  // Turno 1: 05:00 (300 min) ate 14:48 (888 min)
+  if (totalMinutes >= 300 && totalMinutes <= 888) {
+    return {
+      id: "T1",
+      name: "Turno 1",
+      code: "T1",
+      range: "05:00 - 14:48",
+      isTurno1: true,
+      isTurno2: false,
+    };
+  }
+
+  // Turno 2: 14:49 (889 min) ate 23:59 (1439 min) OU 00:00 (0 min) ate 00:16 (16 min)
+  if (totalMinutes >= 889 || totalMinutes <= 16) {
+    return {
+      id: "T2",
+      name: "Turno 2",
+      code: "T2",
+      range: "14:49 - 00:16",
+      isTurno1: false,
+      isTurno2: true,
+    };
+  }
+
+  // Intervalo restante: 00:17 ate 04:59
+  return {
+    id: "EXT",
+    name: "Fora de Turno",
+    code: "EXT",
+    range: "00:17 - 04:59",
+    isTurno1: false,
+    isTurno2: false,
+  };
+}
+
+/**
+ * Retorna o turno operacional em andamento no momento atual.
+ */
+export function getCurrentShift(): ShiftInfo {
+  return getShiftInfo(new Date());
+}

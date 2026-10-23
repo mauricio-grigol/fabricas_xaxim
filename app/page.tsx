@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Plus, QrCode, X, Tablet } from "lucide-react";
 import { AppHeader } from "@/components/navigation/app-header";
 import { KpiSummary } from "@/components/dashboard/kpi-summary";
-import { TecelagemAlertBanner } from "@/components/dashboard/tecelagem-alert-banner";
 import { BobinaOverviewPanel } from "@/components/dashboard/bobina-overview-panel";
 import { WasteMatrixTable } from "@/components/dashboard/waste-matrix-table";
 import { TimelineChart } from "@/components/dashboard/timeline-chart";
@@ -105,15 +104,6 @@ export default function DashboardPage() {
             Abrir Modo Tablet
           </Link>
         </div>
-
-        {/* ALERTA PRINCIPAL: Monitoramento de Bobinas com Mais de 3 Falhas de Tecelagem */}
-        <section>
-          <TecelagemAlertBanner
-            records={displayedRecords}
-            machines={machines}
-            onSelectBobina={(b) => setSelectedBobina(b)}
-          />
-        </section>
 
         {/* Barra de Filtro Global de Bobina */}
         <section className="glow-card p-3.5 flex flex-wrap items-center justify-between gap-3 bg-white border-2 border-slate-300 shadow-sm">

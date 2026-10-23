@@ -17,6 +17,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { WasteRecord, Machine, WasteType, WASTE_TYPES } from "@/types/waste";
+import { getShiftInfo, ShiftId } from "@/lib/utils";
 
 interface BobinaOverviewPanelProps {
   records: WasteRecord[];
@@ -36,6 +37,7 @@ interface BobinaAggregate {
   isCriticalTecelagem: boolean;
   firstLoggedAt: string;
   lastLoggedAt: string;
+  shifts: ShiftId[];
 }
 
 export function BobinaOverviewPanel({
@@ -46,7 +48,7 @@ export function BobinaOverviewPanel({
   onFilterByBobina,
 }: BobinaOverviewPanelProps) {
   const [searchTerm, setSearchTerm] = useState("");
-  const [sortBy, setSortBy] = useState<"critical" | "quantity" | "recent">("critical");
+  const [sortBy, setSortBy] = useState<"critical" | "quantity" | "recent">("recent");
   const [expandedBobinas, setExpandedBobinas] = useState<Record<string, boolean>>({});
 
   const getMachineName = (id: string) =>
@@ -75,7 +77,13 @@ export function BobinaOverviewPanel({
           isCriticalTecelagem: false,
           firstLoggedAt: r.loggedAt,
           lastLoggedAt: r.loggedAt,
+          shifts: [],
         };
+      }
+
+      const shift = getShiftInfo(r.loggedAt);
+      if (!map[bobina].shifts.includes(shift.id)) {
+        map[bobina].shifts.push(shift.id);
       }
 
       map[bobina].totalQuantity += r.quantity;
@@ -295,15 +303,25 @@ export function BobinaOverviewPanel({
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-2 text-xs text-slate-700 font-bold mt-0.5">
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-700 font-bold mt-0.5">
                         <span className="flex items-center gap-1 text-slate-900">
                           <Cpu className="w-3.5 h-3.5 text-cyan-700" />
                           {b.machineName}
                         </span>
                         <span>•</span>
                         <span className="text-slate-600 font-medium">
-                          Último registro às {formatTime(b.lastLoggedAt)}
+                          Último registro às {formatTime(b.lastLoggedAt)} ({formatDate(b.lastLoggedAt)})
                         </span>
+                        {b.shifts.includes("T1") && (
+                          <span className="px-2 py-0.5 rounded-md bg-cyan-100 text-cyan-900 border border-cyan-300 font-mono text-[10px] font-extrabold">
+                            Turno 1 (05:00 - 14:48)
+                          </span>
+                        )}
+                        {b.shifts.includes("T2") && (
+                          <span className="px-2 py-0.5 rounded-md bg-violet-100 text-violet-900 border border-violet-300 font-mono text-[10px] font-extrabold">
+                            Turno 2 (14:49 - 00:16)
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -417,6 +435,7 @@ export function BobinaOverviewPanel({
                         <thead className="bg-slate-100 border-b-2 border-slate-200 text-slate-900 uppercase tracking-wider font-black text-[10px]">
                           <tr>
                             <th className="py-2 px-3">Horário</th>
+                            <th className="py-2 px-3">Turno</th>
                             <th className="py-2 px-3">Posto / Máquina</th>
                             <th className="py-2 px-3">Defeito</th>
                             <th className="py-2 px-3 text-right">Qtd</th>
@@ -425,14 +444,32 @@ export function BobinaOverviewPanel({
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-200">
-                          {b.records.map((rec) => (
-                            <tr key={rec.id} className="hover:bg-slate-50 transition-colors">
-                              <td className="py-2 px-3 font-mono font-bold text-slate-800">
-                                {formatTime(rec.loggedAt)} ({formatDate(rec.loggedAt)})
-                              </td>
-                              <td className="py-2 px-3 font-bold text-slate-900">
-                                {getMachineName(rec.machineId)}
-                              </td>
+                          {b.records.map((rec) => {
+                            const shift = getShiftInfo(rec.loggedAt);
+
+                            return (
+                              <tr key={rec.id} className="hover:bg-slate-50 transition-colors">
+                                <td className="py-2 px-3 font-mono font-bold text-slate-800">
+                                  {formatTime(rec.loggedAt)} ({formatDate(rec.loggedAt)})
+                                </td>
+                                <td className="py-2 px-3">
+                                  {shift.id === "T1" ? (
+                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-100 text-cyan-900 border border-cyan-300 font-mono">
+                                      Turno 1
+                                    </span>
+                                  ) : shift.id === "T2" ? (
+                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-900 border border-violet-300 font-mono">
+                                      Turno 2
+                                    </span>
+                                  ) : (
+                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800 border border-slate-300 font-mono">
+                                      Fora
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="py-2 px-3 font-bold text-slate-900">
+                                  {getMachineName(rec.machineId)}
+                                </td>
                               <td className="py-2 px-3">
                                 <span
                                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black border ${
@@ -465,7 +502,8 @@ export function BobinaOverviewPanel({
                                 </td>
                               )}
                             </tr>
-                          ))}
+                          );
+                        })}
                         </tbody>
                       </table>
                     </div>

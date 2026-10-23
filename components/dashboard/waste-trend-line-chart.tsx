@@ -36,6 +36,7 @@ interface TrendPoint {
   emenda: number;
   total: number;
   bobinasCount: number;
+  meta: number;
   isToday?: boolean;
 }
 
@@ -50,7 +51,8 @@ export function WasteTrendLineChart({ records, className }: WasteTrendLineChartP
   const [showMeta, setShowMeta] = useState<boolean>(true);
   const [showTotal, setShowTotal] = useState<boolean>(false);
 
-  const META_VALUE = 3;
+  // Fator multiplicador de meta por bobina: 3 defeitos por bobina
+  const META_FACTOR = 3;
 
   const weekdaysMap = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
   const monthsShort = [
@@ -110,6 +112,7 @@ export function WasteTrendLineChart({ records, className }: WasteTrendLineChartP
           emenda,
           total: tecelagem + corte + emenda,
           bobinasCount,
+          meta: bobinasCount * META_FACTOR,
           isToday: isToday(d, now),
         });
       }
@@ -154,6 +157,7 @@ export function WasteTrendLineChart({ records, className }: WasteTrendLineChartP
           emenda,
           total: tecelagem + corte + emenda,
           bobinasCount,
+          meta: bobinasCount * META_FACTOR,
           isToday: m === now.getMonth(),
         });
       }
@@ -209,6 +213,7 @@ export function WasteTrendLineChart({ records, className }: WasteTrendLineChartP
         emenda,
         total: tecelagem + corte + emenda,
         bobinasCount,
+        meta: bobinasCount * META_FACTOR,
         isToday: yr === currentYear,
       };
     });
@@ -237,18 +242,18 @@ export function WasteTrendLineChart({ records, className }: WasteTrendLineChartP
   const chartWidth = svgWidth - paddingLeft - paddingRight;
   const chartHeight = svgHeight - paddingTop - paddingBottom;
 
-  // Determina o valor máximo a ser desenhado considerando as linhas ativas e a meta
+  // Determina o valor máximo a ser desenhado considerando as linhas ativas e a meta dinâmica (bobinas * 3)
   const maxDataValue = useMemo(() => {
-    let max = META_VALUE;
+    let max = 6;
     trendData.forEach((p) => {
       if (showTecelagem && p.falha_tecelagem > max) max = p.falha_tecelagem;
       if (showCorte && p.falha_corte > max) max = p.falha_corte;
       if (showEmenda && p.emenda > max) max = p.emenda;
       if (showTotal && p.total > max) max = p.total;
+      if (showMeta && p.meta > max) max = p.meta;
     });
-    // Garante no mínimo 6 para que a meta (3) fique centralizada e legível
     return Math.max(6, Math.ceil(max * 1.25));
-  }, [trendData, showTecelagem, showCorte, showEmenda, showTotal, META_VALUE]);
+  }, [trendData, showTecelagem, showCorte, showEmenda, showTotal, showMeta]);
 
   // Funções de Projeção de Coordenadas
   const getX = (index: number) => {
@@ -261,11 +266,8 @@ export function WasteTrendLineChart({ records, className }: WasteTrendLineChartP
     return paddingTop + chartHeight - (clamped / maxDataValue) * chartHeight;
   };
 
-  // Coordenada Y da Linha de Meta (3 defeitos)
-  const metaY = getY(META_VALUE);
-
   // Gera caminhos SVG para cada linha
-  const generatePath = (key: keyof Pick<TrendPoint, "falha_tecelagem" | "falha_corte" | "emenda" | "total">) => {
+  const generatePath = (key: keyof Pick<TrendPoint, "falha_tecelagem" | "falha_corte" | "emenda" | "total" | "meta">) => {
     if (trendData.length === 0) return "";
     return trendData
       .map((p, i) => `${i === 0 ? "M" : "L"} ${getX(i).toFixed(1)},${getY(p[key]).toFixed(1)}`)
@@ -491,7 +493,7 @@ export function WasteTrendLineChart({ records, className }: WasteTrendLineChartP
             </span>
           </button>
 
-          {/* Toggle Meta (3.0 Defeitos) */}
+          {/* Toggle Meta (3 por Bobina: Bobinas × 3) */}
           <button
             type="button"
             onClick={() => setShowMeta(!showMeta)}
@@ -501,7 +503,7 @@ export function WasteTrendLineChart({ records, className }: WasteTrendLineChartP
                 ? "bg-rose-100/70 text-rose-900 border-rose-400 shadow-xs"
                 : "bg-white text-slate-400 border-slate-300 opacity-60 hover:opacity-100"
             )}
-            title="Ligar ou desligar linha de referência da Meta (3 defeitos)"
+            title="Ligar ou desligar linha de Meta (3 defeitos por bobina: Total de Bobinas × 3)"
           >
             <span
               className={cn(
@@ -512,7 +514,7 @@ export function WasteTrendLineChart({ records, className }: WasteTrendLineChartP
               {showMeta && <Check className="w-2.5 h-2.5 stroke-[3]" />}
             </span>
             <Target className="w-3.5 h-3.5 text-rose-700" />
-            <span>Meta: 3 Defeitos</span>
+            <span>Meta: 3/Bobina (Bobinas × 3)</span>
           </button>
 
           {/* Toggle Total Geral */}
@@ -593,41 +595,35 @@ export function WasteTrendLineChart({ records, className }: WasteTrendLineChartP
               </g>
             ))}
 
-            {/* LINHA DE META (3 DEFEITOS) */}
+            {/* LINHA DE META DINÂMICA (3 DEFEITOS POR BOBINA: BOBINAS × 3) */}
             {showMeta && (
               <g>
-                <line
-                  x1={paddingLeft}
-                  y1={metaY}
-                  x2={paddingLeft + chartWidth}
-                  y2={metaY}
+                <path
+                  d={generatePath("meta")}
+                  fill="none"
                   stroke="#e11d48"
                   strokeDasharray="6 4"
                   strokeWidth="2.5"
-                  opacity="0.85"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  opacity="0.9"
                 />
-                {/* Badge no início e fim da linha da meta */}
-                <rect
-                  x={paddingLeft + chartWidth - 62}
-                  y={metaY - 18}
-                  width="60"
-                  height="16"
-                  rx="4"
-                  fill="#ffe4e6"
-                  stroke="#f43f5e"
-                  strokeWidth="1"
-                />
-                <text
-                  x={paddingLeft + chartWidth - 32}
-                  y={metaY - 6}
-                  textAnchor="middle"
-                  fill="#9f1239"
-                  fontSize="9.5"
-                  fontWeight="900"
-                  fontFamily="monospace"
-                >
-                  META: 3
-                </text>
+                {/* Marcadores discretos da meta em cada ponto */}
+                {trendData.map((p, i) => {
+                  const x = getX(i);
+                  const y = getY(p.meta);
+                  return (
+                    <circle
+                      key={`meta-dot-${p.key}`}
+                      cx={x}
+                      cy={y}
+                      r={3}
+                      fill="#ffe4e6"
+                      stroke="#e11d48"
+                      strokeWidth={1.5}
+                    />
+                  );
+                })}
               </g>
             )}
 
@@ -837,28 +833,32 @@ export function WasteTrendLineChart({ records, className }: WasteTrendLineChartP
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-2 text-xs text-slate-700 font-bold mt-0.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-700 font-bold mt-0.5">
                 <span>{activePoint.bobinasCount} bobina(s) registradas</span>
                 <span>•</span>
-                {/* Status em relacao a Meta de Tecelagem (3.0) */}
+                <span className="text-rose-800 font-mono">
+                  Meta: {activePoint.meta} falhas ({activePoint.bobinasCount} × 3)
+                </span>
+                <span>•</span>
+                {/* Status em relacao a Meta de Tecelagem (bobinas * 3) */}
                 <span
                   className={cn(
                     "px-1.5 py-0.5 rounded text-[10px] font-black border",
-                    activePoint.falha_tecelagem <= META_VALUE
+                    activePoint.falha_tecelagem <= activePoint.meta
                       ? "bg-emerald-100 text-emerald-900 border-emerald-300"
                       : "bg-rose-100 text-rose-900 border-rose-300"
                   )}
                 >
-                  {activePoint.falha_tecelagem <= META_VALUE
-                    ? `Tecelagem dentro da Meta (${activePoint.falha_tecelagem} ≤ ${META_VALUE})`
-                    : `Tecelagem Acima da Meta (+${(activePoint.falha_tecelagem - META_VALUE).toFixed(0)})`}
+                  {activePoint.falha_tecelagem <= activePoint.meta
+                    ? `Tecelagem dentro da Meta (${activePoint.falha_tecelagem} ≤ ${activePoint.meta})`
+                    : `Tecelagem Acima da Meta (+${activePoint.falha_tecelagem - activePoint.meta})`}
                 </span>
               </div>
             </div>
           </div>
 
           {/* Cards com as Quantidades Exatas no Ponto Selecionado */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
             {/* Tecelagem */}
             <div className="bg-rose-50 border border-rose-200 rounded-lg p-2 flex flex-col justify-between">
               <span className="text-[10px] font-black text-rose-800 uppercase leading-tight">
@@ -889,8 +889,18 @@ export function WasteTrendLineChart({ records, className }: WasteTrendLineChartP
               </span>
             </div>
 
+            {/* Meta do Ponto (Bobinas × 3) */}
+            <div className="bg-rose-100/70 border border-rose-300 rounded-lg p-2 flex flex-col justify-between">
+              <span className="text-[10px] font-black text-rose-900 uppercase leading-tight">
+                Meta ({activePoint.bobinasCount} × 3)
+              </span>
+              <span className="text-sm font-mono font-black text-rose-950 mt-0.5">
+                {activePoint.meta} pçs
+              </span>
+            </div>
+
             {/* Total Geral no Ponto */}
-            <div className="bg-slate-100 border border-slate-300 rounded-lg p-2 flex flex-col justify-between">
+            <div className="bg-slate-100 border border-slate-300 rounded-lg p-2 flex flex-col justify-between col-span-2 sm:col-span-1">
               <span className="text-[10px] font-black text-slate-800 uppercase leading-tight">
                 Total Geral
               </span>

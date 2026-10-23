@@ -40,10 +40,10 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **18.1 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production + 0.3h Timezone Fix & Strict Local Day Boundary + 0.4h Plant Shifts Architecture & Bobina Panel Integration + 0.2h Shift & Month KPI Card Sequence Swap & Indicator Streamlining + 0.2h Bobina Panel Height Limit & Scroll Container Enforce + 0.2h Card 4 Tecelagem Defects Specialization & Target Harmonization + 0.2h Month Shift KPI Card & 6-Card Executive Layout + 0.4h Multi-Period Defects Line Chart with Target & History Table Retirement)* |
+| **Total de Horas Trabalhadas** | **18.3 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production + 0.3h Timezone Fix & Strict Local Day Boundary + 0.4h Plant Shifts Architecture & Bobina Panel Integration + 0.2h Shift & Month KPI Card Sequence Swap & Indicator Streamlining + 0.2h Bobina Panel Height Limit & Scroll Container Enforce + 0.2h Card 4 Tecelagem Defects Specialization & Target Harmonization + 0.2h Month Shift KPI Card & 6-Card Executive Layout + 0.4h Multi-Period Defects Line Chart with Target & History Table Retirement + 0.2h Dynamic Proportional Target Curve Bobinas Times Three)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 2.715,00** |
-| **Última Sessão Contabilizada** | 2026-10-23 (+0.4 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 2.745,00** |
+| **Última Sessão Contabilizada** | 2026-10-23 (+0.2 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
@@ -689,6 +689,22 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
       - Botões na legenda para ativar/desativar cada linha em tempo real.
     - **Painel Interativo de Toque e Inspeção:**
       - Clique ou toque em qualquer ponto do gráfico projeta uma linha-guia vertical e abre um painel com a data completa, peças de cada resíduo, total e status de conformidade perante a meta de 3 defeitos.
+  - **Validação de Qualidade:**
+    - `npm run build` aprovado sem erros (código 0).
+    - Suítes de testes `tests/date-utils.test.ts` e `tests/poka-yoke.test.ts` aprovadas com 100% de sucesso.
+
+### Entrada #036 — Meta Dinâmica Proporcional por Bobina no Gráfico de Tendência (Bobinas × 3)
+- **Demanda do Usuário:**
+  > *"ótimo só ajuste a meta pra ser a média por bobina em 3 ou sejá se teve 10 bobinas a meta é 30"*
+- **Decisões Técnicas:**
+  - **Cálculo da Curva de Meta Dinâmica (`components/dashboard/waste-trend-line-chart.tsx`):**
+    - A linha de meta deixou de ser uma reta estática horizontal em 3 para se transformar em uma curva proporcional ao volume produtivo de cada período: $\text{Meta}(t) = \text{bobinas}(t) \times 3$.
+    - Se no dia/mês houveram 10 bobinas, o teto de tolerância é 30 peças; se houveram 2 bobinas, o teto é 6 peças.
+    - O caminho SVG da meta agora traça dinamicamente a linha conectando o teto de cada ponto temporal com linha tracejada e marcadores circulares.
+    - O eixo de escala vertical `maxDataValue` passou a ponderar dinamicamente o valor da meta em cada ponto.
+  - **Painel Interativo de Ponto:**
+    - Incluído card de destaque da Meta calculada no ponto (`Meta: X pçs (bobinas × 3)`).
+    - Status de conformidade compara o total de tecelagem com a meta dinâmica do ponto (`Tecelagem dentro da Meta (X ≤ Y)` ou `Tecelagem Acima da Meta (+Z)`).
   - **Validação de Qualidade:**
     - `npm run build` aprovado sem erros (código 0).
     - Suítes de testes `tests/date-utils.test.ts` e `tests/poka-yoke.test.ts` aprovadas com 100% de sucesso.

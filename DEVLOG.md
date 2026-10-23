@@ -40,10 +40,10 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **17.7 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production + 0.3h Timezone Fix & Strict Local Day Boundary + 0.4h Plant Shifts Architecture & Bobina Panel Integration + 0.2h Shift & Month KPI Card Sequence Swap & Indicator Streamlining + 0.2h Bobina Panel Height Limit & Scroll Container Enforce + 0.2h Card 4 Tecelagem Defects Specialization & Target Harmonization + 0.2h Month Shift KPI Card & 6-Card Executive Layout)* |
+| **Total de Horas Trabalhadas** | **18.1 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production + 0.3h Timezone Fix & Strict Local Day Boundary + 0.4h Plant Shifts Architecture & Bobina Panel Integration + 0.2h Shift & Month KPI Card Sequence Swap & Indicator Streamlining + 0.2h Bobina Panel Height Limit & Scroll Container Enforce + 0.2h Card 4 Tecelagem Defects Specialization & Target Harmonization + 0.2h Month Shift KPI Card & 6-Card Executive Layout + 0.4h Multi-Period Defects Line Chart with Target & History Table Retirement)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 2.655,00** |
-| **Última Sessão Contabilizada** | 2026-10-23 (+0.2 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 2.715,00** |
+| **Última Sessão Contabilizada** | 2026-10-23 (+0.4 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
@@ -664,6 +664,31 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
   - **Renomeação de Contexto:** Card de turnos do dia renomeado para `"Turnos Operacionais (Hoje)"` e novo card nomeado `"Turnos Operacionais (Mês)"`.
   - **Arquitetura da Grade Responsiva:**
     - Atualizada a grade para `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4 items-stretch`, garantindo disposição em 2 fileiras equilibradas de 3 cartões em telas de laptop/desktop (1024px-1535px) e 1 fileira completa de 6 cartões em telas ultra-wide (>=1536px).
+  - **Validação de Qualidade:**
+    - `npm run build` aprovado sem erros (código 0).
+    - Suítes de testes `tests/date-utils.test.ts` e `tests/poka-yoke.test.ts` aprovadas com 100% de sucesso.
+
+### Entrada #035 — Substituição da Tabela de Histórico pelo Gráfico de Linha de Tendência Temporal dos Defeitos com Meta em 3 Defeitos
+- **Demanda do Usuário:**
+  > *"vamos retirar o Histórico de Lançamentos em Tempo Real e no lugar vamos criar um grafico onde mostra a evolução diária e mensal e anual com filtros, ou sejá um meta no grafico em 3 defeitos e então as linhas de cada defeito também com filtros podendo selecionar qual quer ver, ou sejá um grafico de linha mostrando a quantidade de defeitos pelo tempo"*
+- **Decisões Técnicas:**
+  - **Retirada da Tabela de Histórico (`app/page.tsx`):**
+    - Removido o componente `WasteHistoryTable` ("Histórico de Lançamentos em Tempo Real"), reduzindo o excesso de tabelas no Dashboard e eliminando termos técnicos do banco de dados.
+  - **Novo Componente de Gráfico de Linha de Tendência (`components/dashboard/waste-trend-line-chart.tsx`):**
+    - **Filtros de Granularidade Temporal:**
+      - **Diário:** Opção de 14 Dias ou 30 Dias com agrupamento diário no calendário local.
+      - **Mensal:** 12 meses do ano vigente (Janeiro a Dezembro) com totais consolidados.
+      - **Anual:** Histórico comparativo ano a ano.
+    - **Linha de Referência da Meta (3 Defeitos):**
+      - Linha horizontal destacada em $y = 3$ com traço pontilhado vermelho (`#e11d48`) e badge `META: 3`, permitindo visualização imediata da tolerância de qualidade.
+    - **Linhas Individuais por Categoria de Defeito com Filtro Interativo:**
+      - Linha de **Tecelagem** (`#e11d48` / Rose).
+      - Linha de **Corte** (`#d97706` / Âmbar).
+      - Linha de **Emenda** (`#0891b2` / Ciano).
+      - Linha opcional de **Total Geral** (`#1e293b` / Grafite).
+      - Botões na legenda para ativar/desativar cada linha em tempo real.
+    - **Painel Interativo de Toque e Inspeção:**
+      - Clique ou toque em qualquer ponto do gráfico projeta uma linha-guia vertical e abre um painel com a data completa, peças de cada resíduo, total e status de conformidade perante a meta de 3 defeitos.
   - **Validação de Qualidade:**
     - `npm run build` aprovado sem erros (código 0).
     - Suítes de testes `tests/date-utils.test.ts` e `tests/poka-yoke.test.ts` aprovadas com 100% de sucesso.

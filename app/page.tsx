@@ -8,12 +8,12 @@ import { KpiSummary } from "@/components/dashboard/kpi-summary";
 import { BobinaOverviewPanel } from "@/components/dashboard/bobina-overview-panel";
 import { WasteMatrixTable } from "@/components/dashboard/waste-matrix-table";
 import { TimelineChart } from "@/components/dashboard/timeline-chart";
-import { WasteHistoryTable } from "@/components/dashboard/waste-history-table";
+import { WasteTrendLineChart } from "@/components/dashboard/waste-trend-line-chart";
 import { WasteEntryModal } from "@/components/waste/waste-entry-modal";
 import { PowerBiModal } from "@/components/dashboard/powerbi-modal";
 import { SupabaseConfigModal } from "@/components/waste/supabase-config-modal";
 import { DEFAULT_MACHINES, WasteRecord, WasteType } from "@/types/waste";
-import { fetchWasteRecords, createWasteRecord, deleteWasteRecord, consolidateLocalRecords } from "@/lib/supabase/waste-service";
+import { fetchWasteRecords, createWasteRecord, deleteWasteRecord } from "@/lib/supabase/waste-service";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function DashboardPage() {
@@ -65,11 +65,6 @@ export default function DashboardPage() {
     if (success) {
       setRecords((prev) => prev.filter((r) => r.id !== id));
     }
-  };
-
-  const handleConsolidateRecords = () => {
-    consolidateLocalRecords();
-    loadData();
   };
 
   const distinctBobinas = Array.from(
@@ -162,14 +157,9 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* Nivel Auditoria: Tabela de Auditoria e Historico em Tempo Real */}
+        {/* Nivel Estrategico: Evolucao Temporal em Linha (Diario, Mensal e Anual com Meta em 3 Defeitos) */}
         <section>
-          <WasteHistoryTable
-            records={records}
-            machines={machines}
-            onDeleteRecord={handleDeleteRecord}
-            onConsolidateRecords={handleConsolidateRecords}
-          />
+          <WasteTrendLineChart records={displayedRecords} />
         </section>
       </main>
 

@@ -40,9 +40,9 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **17.5 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production + 0.3h Timezone Fix & Strict Local Day Boundary + 0.4h Plant Shifts Architecture & Bobina Panel Integration + 0.2h Shift & Month KPI Card Sequence Swap & Indicator Streamlining + 0.2h Bobina Panel Height Limit & Scroll Container Enforce + 0.2h Card 4 Tecelagem Defects Specialization & Target Harmonization)* |
+| **Total de Horas Trabalhadas** | **17.7 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production + 0.3h Timezone Fix & Strict Local Day Boundary + 0.4h Plant Shifts Architecture & Bobina Panel Integration + 0.2h Shift & Month KPI Card Sequence Swap & Indicator Streamlining + 0.2h Bobina Panel Height Limit & Scroll Container Enforce + 0.2h Card 4 Tecelagem Defects Specialization & Target Harmonization + 0.2h Month Shift KPI Card & 6-Card Executive Layout)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 2.625,00** |
+| **Valor Total Acumulado do Projeto** | **R$ 2.655,00** |
 | **Última Sessão Contabilizada** | 2026-10-23 (+0.2 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
@@ -647,6 +647,23 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
     - **Pílulas de Suporte:** Ajustado o total de peças para exibir com precisão `{totalTecelagemMeta} pçs tecelagem` (com destaque visual em tom rose) ao lado da contagem de `{totalBobinasMeta} bobinas`.
     - **Bullet Chart de Tolerância:** Alinhado ao teto fabril de $\le 3.0$ falhas de tecelagem por bobina (`Meta: ≤ 3.0 Tec./Bobina`), com escala dinâmica e marcação visual nítida em 3.0.
     - **Contador de Bobinas Críticas:** Harmonizado com o painel de bobinas para contar estritamente as bobinas cuja soma de `falha_tecelagem > 3` (`Bobinas > 3 tecelagem: X de Y`).
+  - **Validação de Qualidade:**
+    - `npm run build` aprovado sem erros (código 0).
+    - Suítes de testes `tests/date-utils.test.ts` e `tests/poka-yoke.test.ts` aprovadas com 100% de sucesso.
+
+### Entrada #034 — Criação do Card de Turnos Operacionais Acumulado no Mês e Layout de 6 KPIs
+- **Demanda do Usuário:**
+  > *"vamos criar mais um card que será uma cópia do card Turnos Operacionais, porém mostrará os valores acumulados do mês"*
+- **Decisões Técnicas:**
+  - **Novo Card de Turnos Operacionais no Mês (`components/dashboard/kpi-summary.tsx`):**
+    - Estrutura idêntica ao card de turnos do dia, aplicando agregações estritas sobre `monthRecords`.
+    - **Turno 1 (05:00 - 14:48):** Total de bobinas processadas no mês, total de peças descartadas e distribuição detalhada de resíduos (Tecelagem, Corte, Emenda).
+    - **Turno 2 (14:49 - 00:16):** Total de bobinas processadas no mês, total de peças descartadas e distribuição detalhada de resíduos (Tecelagem, Corte, Emenda).
+    - **Rodapé Analítico:** Exibe a distribuição percentual mensal entre o Turno 1 e o Turno 2 (`T1: X% · T2: Y%`).
+    - **Identidade Visual:** Accent em tom `violet` harmonizado com os demais indicadores mensais (Card 2).
+  - **Renomeação de Contexto:** Card de turnos do dia renomeado para `"Turnos Operacionais (Hoje)"` e novo card nomeado `"Turnos Operacionais (Mês)"`.
+  - **Arquitetura da Grade Responsiva:**
+    - Atualizada a grade para `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4 items-stretch`, garantindo disposição em 2 fileiras equilibradas de 3 cartões em telas de laptop/desktop (1024px-1535px) e 1 fileira completa de 6 cartões em telas ultra-wide (>=1536px).
   - **Validação de Qualidade:**
     - `npm run build` aprovado sem erros (código 0).
     - Suítes de testes `tests/date-utils.test.ts` e `tests/poka-yoke.test.ts` aprovadas com 100% de sucesso.

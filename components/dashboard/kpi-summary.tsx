@@ -93,6 +93,45 @@ export function KpiSummary({ records }: KpiSummaryProps) {
     }
   });
 
+  // Partição dos registros do MÊS por turno operacional da fábrica:
+  // - Turno 1: 05:00 às 14:48
+  // - Turno 2: 14:49 às 00:16
+  const monthT1Records = monthRecords.filter((r) => getShiftInfo(r.loggedAt).id === "T1");
+  const monthT2Records = monthRecords.filter((r) => getShiftInfo(r.loggedAt).id === "T2");
+
+  const monthT1BobinasCount = new Set(
+    monthT1Records.map((r) => r.bobinaNumero?.trim()).filter(Boolean)
+  ).size;
+
+  const monthT2BobinasCount = new Set(
+    monthT2Records.map((r) => r.bobinaNumero?.trim()).filter(Boolean)
+  ).size;
+
+  const monthT1Total = monthT1Records.reduce((sum, r) => sum + r.quantity, 0);
+  const monthT2Total = monthT2Records.reduce((sum, r) => sum + r.quantity, 0);
+
+  const monthT1TotalsByWasteType: Record<WasteType, number> = {
+    falha_tecelagem: 0,
+    falha_corte: 0,
+    emenda: 0,
+  };
+  monthT1Records.forEach((r) => {
+    if (monthT1TotalsByWasteType[r.wasteType] !== undefined) {
+      monthT1TotalsByWasteType[r.wasteType] += r.quantity;
+    }
+  });
+
+  const monthT2TotalsByWasteType: Record<WasteType, number> = {
+    falha_tecelagem: 0,
+    falha_corte: 0,
+    emenda: 0,
+  };
+  monthT2Records.forEach((r) => {
+    if (monthT2TotalsByWasteType[r.wasteType] !== undefined) {
+      monthT2TotalsByWasteType[r.wasteType] += r.quantity;
+    }
+  });
+
   const currentShift = getCurrentShift();
 
   // Card 4: Calculo da Media Ponderada e Meta de 3 falhas de tecelagem por bobina
@@ -127,7 +166,7 @@ export function KpiSummary({ records }: KpiSummaryProps) {
   const mediaPercent = Math.min(100, Math.round((mediaTecelagemPorBobina / maxScale) * 100));
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 items-stretch">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4 items-stretch">
       {/* 1. PERDAS DO DIA (HOJE) + TOTAL DE CADA RESÍDUO HOJE */}
       <MetricCard
         title="Perdas do Dia (Hoje)"
@@ -395,9 +434,9 @@ export function KpiSummary({ records }: KpiSummaryProps) {
         </div>
       </MetricCard>
 
-      {/* 5. TURNOS OPERACIONAIS (TOTAL BOBINAS POR TURNO E RESÍDUOS POR TIPO) */}
+      {/* 5. TURNOS OPERACIONAIS (HOJE) (TOTAL BOBINAS POR TURNO E RESÍDUOS POR TIPO) */}
       <MetricCard
-        title="Turnos Operacionais"
+        title="Turnos Operacionais (Hoje)"
         value={
           <div className="grid grid-cols-2 divide-x-2 divide-slate-200">
             {/* Turno 1: 05:00 - 14:48 */}
@@ -490,6 +529,106 @@ export function KpiSummary({ records }: KpiSummaryProps) {
             <span className="text-slate-600 font-bold">Turno Atual:</span>
             <span className="px-1.5 py-0.5 rounded font-black font-mono text-[9px] bg-slate-100 text-slate-900 border border-slate-300">
               {currentShift.name} ({currentShift.range})
+            </span>
+          </div>
+        </div>
+      </MetricCard>
+
+      {/* 6. TURNOS OPERACIONAIS (MÊS) (TOTAL BOBINAS POR TURNO E RESÍDUOS POR TIPO NO MÊS) */}
+      <MetricCard
+        title="Turnos Operacionais (Mês)"
+        value={
+          <div className="grid grid-cols-2 divide-x-2 divide-slate-200">
+            {/* Turno 1: 05:00 - 14:48 (Mês) */}
+            <div className="pr-2.5">
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-[10px] font-black uppercase tracking-wider text-slate-800">
+                  Turno 1
+                </span>
+                <span className="text-[8px] font-mono font-bold text-slate-500">
+                  05:00-14:48
+                </span>
+              </div>
+              <div className="flex items-baseline gap-1 mt-0.5">
+                <span className="text-2xl font-extrabold font-heading text-slate-950">
+                  {monthT1BobinasCount}
+                </span>
+                <span className="text-[10px] font-bold text-slate-600">bobinas</span>
+              </div>
+              <span className="text-xs font-mono font-black text-cyan-800 block mt-0.5">
+                {monthT1Total} peças
+              </span>
+            </div>
+
+            {/* Turno 2: 14:49 - 00:16 (Mês) */}
+            <div className="pl-2.5">
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-[10px] font-black uppercase tracking-wider text-slate-800">
+                  Turno 2
+                </span>
+                <span className="text-[8px] font-mono font-bold text-slate-500">
+                  14:49-00:16
+                </span>
+              </div>
+              <div className="flex items-baseline gap-1 mt-0.5">
+                <span className="text-2xl font-extrabold font-heading text-slate-950">
+                  {monthT2BobinasCount}
+                </span>
+                <span className="text-[10px] font-bold text-slate-600">bobinas</span>
+              </div>
+              <span className="text-xs font-mono font-black text-violet-800 block mt-0.5">
+                {monthT2Total} peças
+              </span>
+            </div>
+          </div>
+        }
+        icon={Clock}
+        accentColor="violet"
+      >
+        <div className="pt-2 border-t border-slate-200 mt-2 space-y-1.5">
+          {/* Resíduos do Turno 1 no Mês por tipo */}
+          <div>
+            <div className="flex items-center justify-between text-[9px] font-black uppercase text-slate-700 mb-0.5">
+              <span>Resíduos Turno 1 (Mês):</span>
+              <span className="font-mono text-cyan-900 font-bold">{monthT1Total} pçs</span>
+            </div>
+            <div className="grid grid-cols-3 gap-1 text-center">
+              <span className="px-1 py-0.5 rounded bg-rose-50 text-rose-950 border border-rose-200 font-mono text-[9px] font-bold truncate">
+                Tec: {monthT1TotalsByWasteType.falha_tecelagem}
+              </span>
+              <span className="px-1 py-0.5 rounded bg-amber-50 text-amber-950 border border-amber-200 font-mono text-[9px] font-bold truncate">
+                Cor: {monthT1TotalsByWasteType.falha_corte}
+              </span>
+              <span className="px-1 py-0.5 rounded bg-cyan-50 text-cyan-950 border border-cyan-200 font-mono text-[9px] font-bold truncate">
+                Emd: {monthT1TotalsByWasteType.emenda}
+              </span>
+            </div>
+          </div>
+
+          {/* Resíduos do Turno 2 no Mês por tipo */}
+          <div className="pt-1 border-t border-slate-100">
+            <div className="flex items-center justify-between text-[9px] font-black uppercase text-slate-700 mb-0.5">
+              <span>Resíduos Turno 2 (Mês):</span>
+              <span className="font-mono text-violet-900 font-bold">{monthT2Total} pçs</span>
+            </div>
+            <div className="grid grid-cols-3 gap-1 text-center">
+              <span className="px-1 py-0.5 rounded bg-rose-50 text-rose-950 border border-rose-200 font-mono text-[9px] font-bold truncate">
+                Tec: {monthT2TotalsByWasteType.falha_tecelagem}
+              </span>
+              <span className="px-1 py-0.5 rounded bg-amber-50 text-amber-950 border border-amber-200 font-mono text-[9px] font-bold truncate">
+                Cor: {monthT2TotalsByWasteType.falha_corte}
+              </span>
+              <span className="px-1 py-0.5 rounded bg-cyan-50 text-cyan-950 border border-cyan-200 font-mono text-[9px] font-bold truncate">
+                Emd: {monthT2TotalsByWasteType.emenda}
+              </span>
+            </div>
+          </div>
+
+          {/* Proporção T1 vs T2 no Mês */}
+          <div className="pt-1 border-t border-slate-100 flex items-center justify-between text-[10px]">
+            <span className="text-slate-600 font-bold">Distribuição Mês:</span>
+            <span className="px-1.5 py-0.5 rounded font-black font-mono text-[9px] bg-slate-100 text-slate-900 border border-slate-300">
+              T1: {monthTotal > 0 ? Math.round((monthT1Total / monthTotal) * 100) : 0}% · T2: {monthTotal > 0 ? Math.round((monthT2Total / monthTotal) * 100) : 0}%
             </span>
           </div>
         </div>

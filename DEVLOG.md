@@ -40,10 +40,10 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **16.0 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart)* |
+| **Total de Horas Trabalhadas** | **16.2 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 2.400,00** |
-| **Última Sessão Contabilizada** | 2026-10-23 (+0.4 h) |
+| **Valor Total Acumulado do Projeto** | **R$ 2.430,00** |
+| **Última Sessão Contabilizada** | 2026-10-23 (+0.2 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
 | Especialidade / Frente de Atuação | Horas Dedicadas | % do Total | Subtotal de Honorários |
@@ -542,6 +542,22 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
   - **Validação de Qualidade:**
     - `npm run build` aprovado sem erros (código 0, 7 rotas geradas).
     - `npx tsx tests/poka-yoke.test.ts` aprovado com 100% de sucesso.
+
+### Entrada #028 — Higienização do Card de Bobinas Apontadas para a Produção
+- **Demanda do Usuário:**
+  > *"deixe este card sem essa informação de apontamentos, isso irá confundir a produção, giro diário e apontamento tbm pode tirar fora"*
+- **Decisões Técnicas:**
+  - **Simplificação e Foco Operacional (`components/dashboard/kpi-summary.tsx`):**
+    - Removidas as informações de número de apontamentos/lançamentos (`"20 apontamento(s)"` e `"62 apontamento(s)"`) do Card 3.
+    - Removida a subseção inferior contendo `"Giro diário: 33% do mês"` e badge `"Monitoramento ativo"`.
+    - Ampliada a escala tipográfica dos contadores de bobinas para `text-4xl font-extrabold`, com labels limpos e objetivos:
+      - Lado esquerdo: `"No Dia (Hoje)"` e `"X bobina(s) hoje"`.
+      - Lado direito: `"No Mês"` e `"Y bobinas no mês"`.
+    - Alinhamento vertical centralizado (`my-auto py-3`), mantendo a altura perfeitamente simétrica com os outros 3 cartões de KPI.
+  - **Validação de Qualidade:**
+    - `npm run build` aprovado sem erros (código 0).
+    - `npx tsx tests/poka-yoke.test.ts` aprovado com 100% de sucesso.
+
 
 
 

@@ -235,59 +235,37 @@ export function KpiSummary({ records }: KpiSummaryProps) {
       <MetricCard
         title="Bobinas Apontadas"
         value={
-          <div className="grid grid-cols-2 divide-x-2 divide-slate-200 py-1">
+          <div className="grid grid-cols-2 divide-x-2 divide-slate-200 py-3 my-auto">
             {/* Lado Esquerdo: Total de Bobinas do Dia */}
-            <div className="pr-3">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-600 block">
+            <div className="pr-4 flex flex-col justify-center">
+              <span className="text-xs font-black uppercase tracking-wider text-slate-700 block">
                 No Dia (Hoje)
               </span>
-              <div className="text-3xl font-extrabold font-heading text-slate-950 mt-0.5">
+              <div className="text-4xl font-extrabold font-heading text-slate-950 mt-1">
                 {todayBobinasCount}
               </div>
-              <span className="text-[11px] text-cyan-800 font-bold block mt-0.5">
+              <span className="text-xs text-cyan-800 font-extrabold block mt-1">
                 bobina(s) hoje
-              </span>
-              <span className="text-[10px] text-slate-500 font-semibold block mt-0.5">
-                {todayRecords.length} apontamento(s)
               </span>
             </div>
 
             {/* Lado Direito: Total de Bobinas do Mês */}
-            <div className="pl-3">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-600 block">
+            <div className="pl-4 flex flex-col justify-center">
+              <span className="text-xs font-black uppercase tracking-wider text-slate-700 block">
                 No Mês
               </span>
-              <div className="text-3xl font-extrabold font-heading text-slate-950 mt-0.5">
+              <div className="text-4xl font-extrabold font-heading text-slate-950 mt-1">
                 {monthBobinasCount}
               </div>
-              <span className="text-[11px] text-violet-800 font-bold block mt-0.5">
+              <span className="text-xs text-violet-800 font-extrabold block mt-1">
                 bobinas no mês
-              </span>
-              <span className="text-[10px] text-slate-500 font-semibold block mt-0.5">
-                {monthRecords.length} apontamento(s)
               </span>
             </div>
           </div>
         }
         icon={QrCode}
         accentColor="cyan"
-      >
-        <div className="pt-2.5 border-t border-slate-200 mt-2 flex items-center justify-between text-[11px] text-slate-700 font-semibold">
-          <span>
-            Giro diário:{" "}
-            <strong className="text-slate-900">
-              {monthBobinasCount > 0
-                ? Math.round((todayBobinasCount / monthBobinasCount) * 100)
-                : 0}
-              %
-            </strong>{" "}
-            do mês
-          </span>
-          <span className="text-cyan-800 font-bold bg-cyan-50 px-2 py-0.5 rounded border border-cyan-200">
-            Monitoramento ativo
-          </span>
-        </div>
-      </MetricCard>
+      />
 
       {/* 4. TOTAL DE BOBINAS, TOTAL DE RESÍDUO, MÉDIA POR BOBINA & MINIGRÁFICO COM META (3 FALHAS) */}
       <MetricCard

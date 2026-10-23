@@ -40,9 +40,9 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **18.7 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production + 0.3h Timezone Fix & Strict Local Day Boundary + 0.4h Plant Shifts Architecture & Bobina Panel Integration + 0.2h Shift & Month KPI Card Sequence Swap & Indicator Streamlining + 0.2h Bobina Panel Height Limit & Scroll Container Enforce + 0.2h Card 4 Tecelagem Defects Specialization & Target Harmonization + 0.2h Month Shift KPI Card & 6-Card Executive Layout + 0.4h Multi-Period Defects Line Chart with Target & History Table Retirement + 0.2h Dynamic Proportional Target Curve Bobinas Times Three + 0.2h Continuous Benchmark Target Line & Rate Normalization Mode)* |
+| **Total de Horas Trabalhadas** | **18.9 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production + 0.3h Timezone Fix & Strict Local Day Boundary + 0.4h Plant Shifts Architecture & Bobina Panel Integration + 0.2h Shift & Month KPI Card Sequence Swap & Indicator Streamlining + 0.2h Bobina Panel Height Limit & Scroll Container Enforce + 0.2h Card 4 Tecelagem Defects Specialization & Target Harmonization + 0.2h Month Shift KPI Card & 6-Card Executive Layout + 0.4h Multi-Period Defects Line Chart with Target & History Table Retirement + 0.2h Dynamic Proportional Target Curve Bobinas Times Three + 0.2h Continuous Benchmark Target Line & Rate Normalization Mode + 0.2h Emerald Green Target & Unobstructed Chart Layout)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 2.805,00** |
+| **Valor Total Acumulado do Projeto** | **R$ 2.835,00** |
 | **Última Sessão Contabilizada** | 2026-10-23 (+0.2 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
@@ -736,4 +736,23 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
     - No modo de média, exibe a taxa por bobina em fonte de destaque (ex: `1.85 /bob`) e o total absoluto de peças logo abaixo (`24 peças`), comparando estritamente com a meta fixa de `3.00 /bob`.
   - **Validação de Qualidade:**
     - `npm run build` aprovado sem erros (código 0).
+    - Suítes de testes `tests/date-utils.test.ts` e `tests/poka-yoke.test.ts` aprovadas com 100% de sucesso.
+
+
+### Entrada #038 — Harmonização Cromática da Meta em Verde Esmeralda e Posicionamento Externo do Rótulo "Meta fixa: 3.0"
+- **Demanda do Usuário:**
+  > *"só troque a cor da meta pra verde e o nome deixe fora do grafico "Meta fixa: 3.0" pra não atrapalhar a visualização do grafico"*
+- **Decisões Técnicas:**
+  - **Identidade Visual da Meta em Verde Esmeralda (`#059669` / `emerald-600`):**
+    - A linha contínua de meta no SVG foi alterada de vermelho/rose (`#e11d48`) para verde esmeralda (`#059669`), proporcionando distinção imediata em relação à linha de *Falhas de Tecelagem* (que permanece vermelha).
+    - No modo de volume em peças, os marcadores discretos da curva de meta passaram a ter preenchimento suave `#d1fae5` e borda `#059669`.
+    - O botão de ativação da linha de Meta na barra de legendas/filtros foi ajustado para verde esmeralda (`bg-emerald-50 text-emerald-950 border-emerald-400` com ícone Target em `#059669`), com o rótulo objetivo `"Meta fixa: 3.0"`.
+  - **Eliminação de Rótulos Flutuantes Internos no SVG (Gráfico Desobstruído):**
+    - Removido o badge que flutuava no canto superior da reta de meta dentro da área de desenho do SVG, garantindo que nenhuma caixa de texto ou elemento sobreponha os vértices ou curvas dos dados.
+    - Criada barra externa de identificação acima do canvas do gráfico com o indicador: `[Linha Verde] Meta fixa: 3.0` (ou meta proporcional em volume).
+  - **Sincronização no Painel de Ponto e Cabeçalho:**
+    - O seletor de modo exibe `Média / Bobina (Meta fixa: 3.0)` com destaque verde esmeralda quando selecionado.
+    - O card de inspeção da meta no rodapé do painel foi ajustado para paleta `bg-emerald-50 border-emerald-300 text-emerald-950` com o título `"Meta fixa: 3.0"`.
+  - **Validação de Qualidade:**
+    - `npm run build` aprovado sem erros (código 0, 7 rotas estáticas geradas com sucesso).
     - Suítes de testes `tests/date-utils.test.ts` e `tests/poka-yoke.test.ts` aprovadas com 100% de sucesso.

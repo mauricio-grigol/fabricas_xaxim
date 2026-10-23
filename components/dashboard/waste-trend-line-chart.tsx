@@ -369,7 +369,7 @@ export function WasteTrendLineChart({ records, className }: WasteTrendLineChartP
             </span>
           </div>
           <p className="text-xs text-slate-600 font-bold mt-0.5">
-            Acompanhe a curva de perdas por tempo com linha contínua de meta em 3 defeitos por bobina.
+            Acompanhe a curva de perdas por tempo com linha contínua verde de meta fixa em 3 defeitos por bobina.
           </p>
         </div>
 
@@ -383,13 +383,13 @@ export function WasteTrendLineChart({ records, className }: WasteTrendLineChartP
               className={cn(
                 "px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1.5",
                 metricMode === "average"
-                  ? "bg-rose-700 text-white font-black shadow-xs"
+                  ? "bg-emerald-700 text-white font-black shadow-xs"
                   : "text-slate-700 hover:text-slate-950"
               )}
-              title="Exibe defeitos como taxa média por bobina com linha de meta contínua em 3.0"
+              title="Exibe defeitos como taxa média por bobina com linha de meta fixa contínua em 3.0"
             >
               <Target className="w-3.5 h-3.5" />
-              <span>Média / Bobina (Meta = 3.0)</span>
+              <span>Média / Bobina (Meta fixa: 3.0)</span>
             </button>
             <button
               type="button"
@@ -574,28 +574,28 @@ export function WasteTrendLineChart({ records, className }: WasteTrendLineChartP
             </span>
           </button>
 
-          {/* Toggle Meta (Linha Contínua) */}
+          {/* Toggle Meta (Linha Contínua Verde) */}
           <button
             type="button"
             onClick={() => setShowMeta(!showMeta)}
             className={cn(
               "flex items-center gap-1.5 px-3 py-1 rounded-lg border-2 font-bold transition-all cursor-pointer",
               showMeta
-                ? "bg-rose-100/70 text-rose-900 border-rose-400 shadow-xs"
+                ? "bg-emerald-50 text-emerald-950 border-emerald-400 shadow-xs"
                 : "bg-white text-slate-400 border-slate-300 opacity-60 hover:opacity-100"
             )}
-            title="Ligar ou desligar linha contínua de Meta"
+            title="Ligar ou desligar linha de Meta fixa: 3.0"
           >
             <span
               className={cn(
                 "w-3 h-3 rounded-full flex items-center justify-center border",
-                showMeta ? "bg-rose-700 border-rose-800 text-white" : "bg-slate-200 border-slate-400"
+                showMeta ? "bg-emerald-600 border-emerald-700 text-white" : "bg-slate-200 border-slate-400"
               )}
             >
               {showMeta && <Check className="w-2.5 h-2.5 stroke-[3]" />}
             </span>
-            <Target className="w-3.5 h-3.5 text-rose-700" />
-            <span>{metricMode === "average" ? "Meta Contínua (3.0/bobina)" : "Meta (Bobinas × 3)"}</span>
+            <Target className="w-3.5 h-3.5 text-emerald-600" />
+            <span>{metricMode === "average" ? "Meta fixa: 3.0" : "Meta (Bobinas × 3)"}</span>
           </button>
 
           {/* Toggle Total Geral */}
@@ -624,7 +624,20 @@ export function WasteTrendLineChart({ records, className }: WasteTrendLineChartP
       </div>
 
       {/* 3. Área do Gráfico de Linha SVG */}
-      <div className="relative pt-2">
+      <div className="relative pt-2 space-y-2">
+        {/* Identificador da Meta fora do gráfico para não obstruir as linhas */}
+        {showMeta && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
+            <span className="text-[11px] text-slate-500 font-bold">
+              {metricMode === "average" ? "Normalização: Defeitos por Bobina" : "Contagem: Volume em Peças"}
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-950 border border-emerald-300 font-mono font-black text-xs shadow-2xs">
+              <span className="w-3.5 h-1 bg-emerald-600 rounded-full inline-block"></span>
+              <span>{metricMode === "average" ? "Meta fixa: 3.0" : `Meta proporcional: 3 × bobinas (${periodTotals.sumBobinas * 3} pçs)`}</span>
+            </span>
+          </div>
+        )}
+
         <div className="w-full overflow-x-auto custom-scrollbar pb-2">
           <svg
             viewBox={`0 0 ${svgWidth} ${svgHeight}`}
@@ -676,59 +689,28 @@ export function WasteTrendLineChart({ records, className }: WasteTrendLineChartP
               </g>
             ))}
 
-            {/* LINHA DE META CONTÍNUA (3.0 POR BOBINA OU PROPORCIONAL AO VOLUME) */}
+            {/* LINHA DE META CONTÍNUA EM VERDE (#059669) */}
             {showMeta && (
               <g>
                 {metricMode === "average" ? (
-                  <>
-                    {/* Linha Contínua Reta Horizontal em 3.0 cruzando todo o gráfico */}
-                    <line
-                      x1={paddingLeft}
-                      y1={getY(META_FACTOR)}
-                      x2={paddingLeft + chartWidth}
-                      y2={getY(META_FACTOR)}
-                      stroke="#e11d48"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      opacity="0.95"
-                    />
-                    {/* Badge Indicador de Meta Contínua */}
-                    <g
-                      transform={`translate(${paddingLeft + chartWidth - 116}, ${Math.max(
-                        paddingTop + 2,
-                        Math.min(paddingTop + chartHeight - 20, getY(META_FACTOR) - 12)
-                      )})`}
-                    >
-                      <rect
-                        x="0"
-                        y="0"
-                        width="114"
-                        height="18"
-                        rx="4"
-                        fill="#ffe4e6"
-                        stroke="#e11d48"
-                        strokeWidth="1.2"
-                      />
-                      <text
-                        x="57"
-                        y="12.5"
-                        textAnchor="middle"
-                        fill="#9f1239"
-                        fontSize="9"
-                        fontFamily="monospace"
-                        fontWeight="900"
-                      >
-                        META FIXA: 3.0 / BOB
-                      </text>
-                    </g>
-                  </>
+                  /* Linha Contínua Reta Horizontal em 3.0 cruzando todo o gráfico em Verde Esmeralda (sem rótulo interno) */
+                  <line
+                    x1={paddingLeft}
+                    y1={getY(META_FACTOR)}
+                    x2={paddingLeft + chartWidth}
+                    y2={getY(META_FACTOR)}
+                    stroke="#059669"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    opacity="0.95"
+                  />
                 ) : (
                   <>
-                    {/* Linha Contínua Sólida no Volume em Peças */}
+                    {/* Linha Contínua Sólida no Volume em Peças em Verde Esmeralda */}
                     <path
                       d={generatePath("meta")}
                       fill="none"
-                      stroke="#e11d48"
+                      stroke="#059669"
                       strokeWidth="2.5"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -744,8 +726,8 @@ export function WasteTrendLineChart({ records, className }: WasteTrendLineChartP
                           cx={x}
                           cy={y}
                           r={3}
-                          fill="#ffe4e6"
-                          stroke="#e11d48"
+                          fill="#d1fae5"
+                          stroke="#059669"
                           strokeWidth={1.5}
                         />
                       );
@@ -973,8 +955,8 @@ export function WasteTrendLineChart({ records, className }: WasteTrendLineChartP
                 <div className="flex flex-wrap items-center gap-2 text-xs text-slate-700 font-bold mt-0.5">
                   <span>{activePoint.bobinasCount} bobina(s) registradas</span>
                   <span>•</span>
-                  <span className="text-rose-800 font-mono">
-                    {metricMode === "average" ? "Meta: 3.00 def./bobina" : `Meta: ${activePoint.meta} falhas (${activePoint.bobinasCount} × 3)`}
+                  <span className="text-emerald-800 font-mono font-black">
+                    {metricMode === "average" ? "Meta fixa: 3.0 def./bobina" : `Meta: ${activePoint.meta} falhas (${activePoint.bobinasCount} × 3)`}
                   </span>
                   <span>•</span>
                   {/* Status em relação à Meta de Tecelagem */}
@@ -1046,15 +1028,15 @@ export function WasteTrendLineChart({ records, className }: WasteTrendLineChartP
               </div>
 
               {/* Meta */}
-              <div className="bg-rose-100/70 border border-rose-300 rounded-lg p-2 flex flex-col justify-between">
-                <span className="text-[10px] font-black text-rose-900 uppercase leading-tight">
-                  {metricMode === "average" ? "Meta Fixa" : `Meta (${activePoint.bobinasCount} × 3)`}
+              <div className="bg-emerald-50 border border-emerald-300 rounded-lg p-2 flex flex-col justify-between">
+                <span className="text-[10px] font-black text-emerald-900 uppercase leading-tight">
+                  {metricMode === "average" ? "Meta fixa: 3.0" : `Meta (${activePoint.bobinasCount} × 3)`}
                 </span>
-                <span className="text-sm font-mono font-black text-rose-950 mt-0.5">
+                <span className="text-sm font-mono font-black text-emerald-950 mt-0.5">
                   {metricMode === "average" ? "3.00 /bob" : `${activePoint.meta} pçs`}
                 </span>
                 {metricMode === "average" && (
-                  <span className="text-[10px] text-rose-700 font-semibold font-mono">
+                  <span className="text-[10px] text-emerald-700 font-semibold font-mono">
                     {activePoint.meta} pçs total
                   </span>
                 )}

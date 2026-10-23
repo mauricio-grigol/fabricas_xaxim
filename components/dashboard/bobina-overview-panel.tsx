@@ -235,7 +235,7 @@ export function BobinaOverviewPanel({
       {/* Resumo Rápido Superior */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs font-bold">
         <div className="p-2.5 rounded-xl bg-slate-50 border-2 border-slate-200 flex items-center justify-between">
-          <span className="text-slate-700">Total de Bobinas Apontadas:</span>
+          <span className="text-slate-700">Total de Bobinas:</span>
           <span className="font-mono font-black text-slate-950 text-sm">{bobinasData.length}</span>
         </div>
         <div className="p-2.5 rounded-xl bg-rose-50 border-2 border-rose-300 flex items-center justify-between text-rose-950">
@@ -251,13 +251,13 @@ export function BobinaOverviewPanel({
         </div>
       </div>
 
-      {/* Lista Executiva de Bobinas com Expansao */}
+      {/* Lista Executiva de Bobinas com Expansao e Limite de Altura com Barra de Rolagem */}
       {filteredBobinas.length === 0 ? (
         <div className="py-10 text-center text-slate-600 font-bold border-2 border-dashed border-slate-200 rounded-2xl">
           Nenhuma bobina encontrada no filtro selecionado.
         </div>
       ) : (
-        <div className="space-y-2.5">
+        <div className="max-h-[460px] sm:max-h-[500px] overflow-y-auto custom-scrollbar pr-1.5 sm:pr-2 space-y-2.5">
           {filteredBobinas.map((b) => {
             const isExpanded = Boolean(expandedBobinas[b.bobinaNumero]);
             const isCritical = b.isCriticalTecelagem;
@@ -495,7 +495,7 @@ export function BobinaOverviewPanel({
                                     type="button"
                                     onClick={() => onDeleteRecord(rec.id)}
                                     className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                                    title="Excluir este lançamento"
+                                    title="Excluir este registro"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
                                   </button>
@@ -512,6 +512,15 @@ export function BobinaOverviewPanel({
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Indicador de Rolagem quando houver muitas bobinas */}
+      {filteredBobinas.length > 4 && (
+        <div className="pt-1 text-center text-[11px] font-bold text-slate-500 flex items-center justify-center gap-1.5 border-t border-slate-100">
+          <span>Mostrando todas as {filteredBobinas.length} bobinas</span>
+          <span>•</span>
+          <span className="text-slate-400 font-medium">Utilize a barra de rolagem lateral para navegar</span>
         </div>
       )}
     </div>

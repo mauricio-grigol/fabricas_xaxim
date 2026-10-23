@@ -40,9 +40,9 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
 
 | Indicador Financeiro / Métrica de Tempo | Valor Consolidado |
 | :--- | :--- |
-| **Total de Horas Trabalhadas** | **17.1 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production + 0.3h Timezone Fix & Strict Local Day Boundary + 0.4h Plant Shifts Architecture & Bobina Panel Integration + 0.2h Shift & Month KPI Card Sequence Swap & Indicator Streamlining)* |
+| **Total de Horas Trabalhadas** | **17.3 h** *(3.5h setup + 1.5h BI + 1.5h Terminal + 1.5h Refinamentos + 0.5h Dark + 0.3h Light + 0.4h Bobina + 0.2h GitHub + 0.4h Batch Bobina + 0.5h Supabase Prod + 0.4h UI Tablet Contrast + 0.2h Git Author Vercel + 0.6h PWA & Bobina Rules + 0.5h PWA Scope & Tablet Responsiveness + 0.4h Branding Mauricio Grigol & App Terminology + 0.4h Auto-Save & Transition Modal + 0.3h Tablet Zero-Scroll & Header Branding + 0.4h Bulletproof Zero-Scroll & Cancel Modal + 0.3h Tablet Header Horizontal Fit + 0.3h Last-Digit Barcode Filter + 0.3h Tablet Light Mode Contrast Enforce + 0.5h Poka-Yoke Bobina 1000 & 12 Digits + 0.4h Dashboard Tecelagem Alert & Bobina Overview + 0.3h KPI Bobinas Failures Card & Mobile Timeline Interaction + 0.4h Executive 4-Card Architecture & Target Bullet Chart + 0.2h Card 3 Simplification for Production + 0.3h Timezone Fix & Strict Local Day Boundary + 0.4h Plant Shifts Architecture & Bobina Panel Integration + 0.2h Shift & Month KPI Card Sequence Swap & Indicator Streamlining + 0.2h Bobina Panel Height Limit & Scroll Container Enforce)* |
 | **Taxa Horária de Referência** | **R$ 150,00 / hora** |
-| **Valor Total Acumulado do Projeto** | **R$ 2.565,00** |
+| **Valor Total Acumulado do Projeto** | **R$ 2.595,00** |
 | **Última Sessão Contabilizada** | 2026-10-23 (+0.2 h) |
 
 ### 2.1. Distribuição do Tempo por Especialidade
@@ -619,6 +619,21 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
     - Removidos os badges de "X lançamentos hoje" e "X lançamentos no mês" dos cabeçalhos dos cards de KPI para manter o foco exclusivo em peças descartadas e bobinas físicas.
     - Ajustado o título do Card 3 para "Total de Bobinas" (eliminando o termo "Apontadas").
     - Refatorado o painel interativo de toque do gráfico temporal (`components/dashboard/timeline-chart.tsx`) para exibir diretamente o número de bobinas registradas, sem menção a contagem de registros no banco.
+  - **Validação de Qualidade:**
+    - `npm run build` aprovado sem erros (código 0).
+    - Suítes de testes `tests/date-utils.test.ts` e `tests/poka-yoke.test.ts` aprovadas com 100% de sucesso.
+
+### Entrada #032 — Delimitação de Altura e Barra de Rolagem no Card "Gestão e Desempenho por Bobina"
+- **Demanda do Usuário:**
+  > *"limite o tamanho deste do card Gestão e Desempenho por Bobina, pois está ficando muito grande, coloque uma barra de rolagem e limite o tamanho dele no daschboard"*
+- **Decisões Técnicas:**
+  - **Controle de Dimensões no Card Executivo de Bobinas (`components/dashboard/bobina-overview-panel.tsx`):**
+    - O cabeçalho (título, contador de bobinas, busca e ordenação) e as 3 caixas de resumo rápido (Total de Bobinas, Bobinas em Alerta e Total de Peças Defeituosas) permanecem perfeitamente visíveis e fixos no topo do card.
+    - A lista de bobinas e suas gavetas expansíveis receberam teto de altura controlado (`max-h-[460px] sm:max-h-[500px]`) e overflow vertical com barra de rolagem personalizada (`overflow-y-auto custom-scrollbar`).
+    - Adicionado indicador sutil de rolagem no rodapé quando a lista possuir mais de 4 bobinas (`Mostrando todas as X bobinas • Utilize a barra de rolagem lateral para navegar`).
+    - Atualizado o título interno do resumo para `"Total de Bobinas:"` (sem jargão de "Apontadas") e o tooltip de exclusão para `"Excluir este registro"`.
+  - **Aperfeiçoamento do Estilo de Rolagem (`app/globals.css`):**
+    - Incluídas propriedades nativas CSS `scrollbar-width: thin` e `scrollbar-color: var(--scroll-thumb) var(--scroll-track)` na classe `.custom-scrollbar` para compatibilidade total entre navegadores (WebKit, Blink e Gecko).
   - **Validação de Qualidade:**
     - `npm run build` aprovado sem erros (código 0).
     - Suítes de testes `tests/date-utils.test.ts` e `tests/poka-yoke.test.ts` aprovadas com 100% de sucesso.

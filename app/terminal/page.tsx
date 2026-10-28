@@ -11,7 +11,7 @@ import { PwaInstallButton } from "@/components/pwa/pwa-install-button";
 import { DEFAULT_MACHINES, WasteType } from "@/types/waste";
 import { WasteRecordInput } from "@/lib/validation/waste";
 import { createBatchWasteRecords } from "@/lib/supabase/waste-service";
-import { cn, filterBobinaCode, validateAndFilterBobinaRaw, validateBobinaCode } from "@/lib/utils";
+import { cn, filterBobinaCode, normalizeManualBobinaInput, validateAndFilterBobinaRaw, validateBobinaCode } from "@/lib/utils";
 import { playPokaYokeBeep } from "@/lib/audio-feedback";
 
 const STORAGE_MACHINE_KEY = "f1_tablet_machine_id";
@@ -54,7 +54,13 @@ export default function TabletTerminalPage() {
     const savedMachine = localStorage.getItem(STORAGE_MACHINE_KEY) || "m1";
     const savedBobina = localStorage.getItem(STORAGE_BOBINA_KEY) || "";
     setSelectedMachineId(savedMachine);
-    setActiveBobina(savedBobina);
+
+    // Sanitiza Poka-Yoke caso o localStorage contenha 13 dígitos brutos
+    const cleanSaved = normalizeManualBobinaInput(savedBobina).normalized;
+    if (cleanSaved !== savedBobina) {
+      localStorage.setItem(STORAGE_BOBINA_KEY, cleanSaved);
+    }
+    setActiveBobina(cleanSaved);
 
     // Restaura contadores em andamento caso a página tenha sido recarregada
     const pending = localStorage.getItem(STORAGE_PENDING_COUNTS_KEY);
@@ -86,7 +92,7 @@ export default function TabletTerminalPage() {
         currentCounts.falha_tecelagem +
         currentCounts.falha_corte +
         currentCounts.emenda;
-      const cleanBobina = currentBobina.trim();
+      const cleanBobina = normalizeManualBobinaInput(currentBobina).normalized;
 
       // Salva no banco de dados apenas se houver pecas apontadas e bobina identificada
       if (total > 0 && cleanBobina) {
@@ -163,8 +169,10 @@ export default function TabletTerminalPage() {
   // Sucesso de leitura/digitação de nova bobina: Salva automaticamente a anterior e abre o Pop-up
   const handleScanSuccess = useCallback(
     async (code: string) => {
-      const cleanCode = code.trim();
-      if (!cleanCode) return;
+      const raw = code.trim();
+      if (!raw) return;
+      // Normalização com Poka-Yoke: se vierem 13 dígitos da etiqueta bruta, descarta o verificador
+      const cleanCode = normalizeManualBobinaInput(raw).normalized;
 
       // Validação de Poka-Yoke do código da bobina
       const validation = validateBobinaCode(cleanCode);
@@ -212,7 +220,7 @@ export default function TabletTerminalPage() {
 
   // Correção do código da bobina sem perder as contagens acumuladas
   const handleSaveCorrectedBobina = (newCode: string) => {
-    const clean = newCode.trim();
+    const clean = normalizeManualBobinaInput(newCode).normalized;
     if (!clean) return;
     setActiveBobina(clean);
     localStorage.setItem(STORAGE_BOBINA_KEY, clean);

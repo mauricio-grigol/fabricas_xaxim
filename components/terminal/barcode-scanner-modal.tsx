@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { X, QrCode, Check, AlertCircle, ScanLine, ShieldAlert, CheckCircle2 } from "lucide-react";
 import { Html5Qrcode } from "html5-qrcode";
-import { validateAndFilterBobinaRaw, validateBobinaCode } from "@/lib/utils";
+import { normalizeManualBobinaInput, validateAndFilterBobinaRaw, validateBobinaCode } from "@/lib/utils";
 import { playPokaYokeBeep } from "@/lib/audio-feedback";
 
 interface BarcodeScannerModalProps {
@@ -201,7 +201,8 @@ export function BarcodeScannerModal({
     playPokaYokeBeep("success");
     setScanErrorMessage(null);
     stopCamera();
-    onScanSuccess(manualResult.filteredCode);
+    const finalCode = normalizeManualBobinaInput(manualResult.filteredCode).normalized;
+    onScanSuccess(finalCode);
     onClose();
   }
 

@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Edit3, Check, X, QrCode, ShieldAlert } from "lucide-react";
+import { Edit3, Check, X, QrCode, ShieldAlert, CheckCircle2 } from "lucide-react";
 import { BarcodeScannerModal } from "./barcode-scanner-modal";
-import { validateBobinaCode } from "@/lib/utils";
+import { normalizeManualBobinaInput, validateBobinaCode } from "@/lib/utils";
 import { playPokaYokeBeep } from "@/lib/audio-feedback";
 
 interface EditBobinaModalProps {
@@ -22,17 +22,33 @@ export function EditBobinaModal({
   const [code, setCode] = useState(currentBobina);
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [autoTrimmedInfo, setAutoTrimmedInfo] = useState(false);
 
   useEffect(() => {
-    setCode(currentBobina);
+    const norm = normalizeManualBobinaInput(currentBobina).normalized;
+    setCode(norm);
     setErrorMsg(null);
+    setAutoTrimmedInfo(false);
   }, [currentBobina, isOpen]);
 
   if (!isOpen) return null;
 
+  const handleInputChange = (val: string) => {
+    setErrorMsg(null);
+    const check = normalizeManualBobinaInput(val);
+    if (check.wasAutoTrimmed) {
+      setCode(check.normalized);
+      setAutoTrimmedInfo(true);
+      return;
+    }
+    setAutoTrimmedInfo(false);
+    setCode(val);
+  };
+
   const handleConfirm = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const validation = validateBobinaCode(code);
+    const cleanNormalized = normalizeManualBobinaInput(code).normalized;
+    const validation = validateBobinaCode(cleanNormalized);
     if (!validation.isValid) {
       playPokaYokeBeep("error");
       setErrorMsg(validation.errorMessage || "Código de bobina inválido.");
@@ -44,7 +60,8 @@ export function EditBobinaModal({
   };
 
   const handleScanSuccess = (scannedCode: string) => {
-    const validation = validateBobinaCode(scannedCode);
+    const cleanNormalized = normalizeManualBobinaInput(scannedCode).normalized;
+    const validation = validateBobinaCode(cleanNormalized);
     if (validation.isValid) {
       setCode(validation.cleanFilteredCode);
       setIsScannerOpen(false);
@@ -93,13 +110,10 @@ export function EditBobinaModal({
                 <input
                   type="text"
                   value={code}
-                  onChange={(e) => {
-                    setCode(e.target.value);
-                    setErrorMsg(null);
-                  }}
+                  onChange={(e) => handleInputChange(e.target.value)}
                   autoFocus
-                  placeholder="Ex: 100012345678 (12 dígitos)..."
-                  maxLength={12}
+                  placeholder="Ex: 100012345678 (ou etiqueta de 13 dígitos)..."
+                  maxLength={13}
                   className="flex-1 px-3.5 py-2.5 text-base font-mono font-black rounded-xl border-2 border-slate-300 focus:border-cyan-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-white text-slate-950 placeholder:text-slate-500"
                 />
                 <button
@@ -111,6 +125,12 @@ export function EditBobinaModal({
                   <QrCode className="w-5 h-5" />
                 </button>
               </div>
+              {autoTrimmedInfo && (
+                <div className="flex items-center gap-1.5 p-2 rounded-xl bg-emerald-50 border-2 border-emerald-400 text-xs text-emerald-950 font-bold mt-1 animate-in fade-in duration-150">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>Poka-Yoke: 13º número descartado automaticamente. Padrão de 12 dígitos mantido.</span>
+                </div>
+              )}
               {errorMsg && (
                 <div className="flex items-center gap-1.5 p-2.5 rounded-xl bg-rose-50 border-2 border-rose-400 text-xs text-rose-950 font-black mt-1">
                   <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />

@@ -793,3 +793,33 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
   - **Validação de Qualidade:**
     - `npm run build` aprovado sem erros (código 0, 7 rotas estáticas geradas com sucesso).
     - Suítes de testes `tests/date-utils.test.ts` e `tests/poka-yoke.test.ts` aprovadas com 100% de sucesso.
+
+
+## [Entrada #040] - 28/10/2026
+
+### Diagnóstico de Bobinas com 13 Dígitos e Filtro Poka-Yoke Universal na Digitação Manual
+- **Diagnóstico da Solicitação:**
+  - O usuário identificou no painel de bobinas dois códigos fora do padrão de 12 dígitos: `1000153387163` e `1000153271530` (ambos com 13 dígitos numéricos).
+  - A suspeita do usuário estava 100% correta: na fábrica, a etiqueta física possui 13 dígitos (código da bobina iniciando por `1000` + 8 dígitos + 1 dígito verificador no final). O padrão corporativo do sistema requer estritamente 12 dígitos, descartando o 13º número verificador.
+  - Na inspeção do banco de dados na nuvem Supabase, identificou-se que não apenas os dois registros apontados, mas um total de 42 registros (gerados durante o turno da noite de 27/10 e testes prévios) foram gravados com o 13º dígito por terem sido inseridos via digitação manual sem o descarte automático do último número ou antes da propagação do Poka-Yoke estrito no service layer.
+- **Implementação do Filtro Universal Poka-Yoke (`normalizeManualBobinaInput`):**
+  - Criada a função utilitária `normalizeManualBobinaInput` em `lib/utils.ts`:
+    - Se o operador digitar ou colar 13 dígitos numéricos iniciando por `1000` (código bruto da etiqueta física), o sistema automaticamente descarta o 13º dígito verificador e salva estritamente os 12 dígitos padrão (`1000XXXXXXXX`).
+    - Se o operador digitar 12 dígitos válidos iniciando por `1000`, o código é preservado integralmente.
+    - Remove automaticamente espaços em branco e caracteres espúrios.
+  - Aplicado o filtro dinâmico com feedback visual imediato em todos os pontos de digitação manual:
+    - `components/terminal/barcode-scanner-modal.tsx`: Tratamento defensivo no submit manual e na decodificação.
+    - `components/terminal/edit-bobina-modal.tsx`: Campo expandido para aceitar digitação dos 13 dígitos da etiqueta com poda automática instantânea e alerta verde informativo (*"Poka-Yoke: 13º número descartado automaticamente. Padrão de 12 dígitos mantido"*).
+    - `components/waste/waste-entry-form.tsx`: Formulário do dashboard com auto-trim imediato e aviso ao operador.
+    - `components/waste/waste-entry-modal.tsx`: Modal de novo lançamento com auto-trim dinâmico e proteção no envio.
+    - `app/terminal/page.tsx`: Sanitização Poka-Yoke ao restaurar sessão persistida do `localStorage` e na finalização de lotes (`commitBobinaSession`, `handleScanSuccess`, `handleSaveCorrectedBobina`).
+    - `lib/supabase/waste-service.ts`: Proteção em camada de serviço (`createWasteRecord` e `createBatchWasteRecords`) garantindo que nenhuma gravação com 13 dígitos seja persistida no Supabase, mesmo se enviada por rotas externas.
+- **Higienização do Banco de Dados Online (Supabase):**
+  - Executada query SQL corretiva em produção (`supabase/migrations/20261028_sanitize_bobina_13_digits.sql`):
+    - Todos os 42 registros com 13 dígitos (`1000%`) foram atualizados para os 12 dígitos padrão via `substring(bobina_numero from 1 for 12)`.
+    - Os campos de notas (`notes`) associados a esses lotes foram atualizados proporcionalmente para refletir o código limpo de 12 dígitos.
+    - Verificação via SQL confirmou 0 registros com 13 dígitos e 163 registros íntegros com 12 dígitos.
+- **Validação de Qualidade:**
+  - Suíte de testes `tests/poka-yoke.test.ts` expandida com cenários de digitação manual de 13 dígitos e executada com 100% de sucesso.
+  - Suíte de testes `tests/date-utils.test.ts` executada com 100% de sucesso.
+  - Build de produção (`npm run build`) executado com sucesso e zero advertências.

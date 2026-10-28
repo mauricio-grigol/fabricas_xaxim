@@ -156,6 +156,48 @@ export function filterBobinaCode(rawCode: string): string {
 }
 
 /**
+ * Normaliza e aplica o filtro Poka-Yoke na digitação manual da bobina:
+ * - Se o usuário digitar ou colar 13 dígitos começando por 1000 (etiqueta física bruta com 13 dígitos),
+ *   descarta automaticamente o 13º número verificador e retorna os 12 dígitos operacionais padrão.
+ * - Se o usuário digitar 12 dígitos começando por 1000, preserva os 12 dígitos.
+ * - Remove espaços e caracteres não numéricos indesejados.
+ */
+export function normalizeManualBobinaInput(input: string): {
+  normalized: string;
+  wasAutoTrimmed: boolean;
+  isValid12: boolean;
+  isValid13Raw: boolean;
+} {
+  const clean = input.trim();
+  const digitsOnly = clean.replace(/\D/g, "");
+
+  if (digitsOnly.length === 13 && digitsOnly.startsWith("1000")) {
+    return {
+      normalized: digitsOnly.slice(0, 12),
+      wasAutoTrimmed: true,
+      isValid12: true,
+      isValid13Raw: true,
+    };
+  }
+
+  if (digitsOnly.length === 12 && digitsOnly.startsWith("1000")) {
+    return {
+      normalized: digitsOnly,
+      wasAutoTrimmed: false,
+      isValid12: true,
+      isValid13Raw: false,
+    };
+  }
+
+  return {
+    normalized: clean,
+    wasAutoTrimmed: false,
+    isValid12: false,
+    isValid13Raw: false,
+  };
+}
+
+/**
  * Retorna true se a data informada pertencer estritamente ao dia de "Hoje":
  * Da meia-noite (00:00:00.000) até 23:59:59.999 no horário local.
  * Previne desvios causados por conversoes UTC do toISOString().

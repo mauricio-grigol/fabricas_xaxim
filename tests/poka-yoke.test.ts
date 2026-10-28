@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { validateAndFilterBobinaRaw, validateBobinaCode } from "@/lib/utils";
+import { normalizeManualBobinaInput, validateAndFilterBobinaRaw, validateBobinaCode } from "@/lib/utils";
 import { wasteRecordSchema } from "@/lib/validation/waste";
 
 console.log("Iniciando testes automatizados do Poka-Yoke de Bobina...");
@@ -109,6 +109,38 @@ console.log("Iniciando testes automatizados do Poka-Yoke de Bobina...");
   assert.strictEqual(invalidBobinaLength.success, false, "Zod deve rejeitar bobina com tamanho diferente de 12");
 
   console.log("OK: wasteRecordSchema Zod passou em todos os testes.");
+}
+
+// 4. Testes de Filtro Poka-Yoke na Digitação Manual (normalizeManualBobinaInput)
+{
+  // Entrada manual de 13 dígitos brutos da etiqueta: deve auto-descartar o 13º número
+  const manual13 = normalizeManualBobinaInput("1000153387163");
+  assert.strictEqual(manual13.wasAutoTrimmed, true, "Deve sinalizar que descartou o 13º dígito");
+  assert.strictEqual(manual13.normalized, "100015338716", "Deve salvar estritamente os 12 dígitos padrão");
+  assert.strictEqual(manual13.isValid12, true);
+
+  const manual13Second = normalizeManualBobinaInput("1000153271530");
+  assert.strictEqual(manual13Second.wasAutoTrimmed, true);
+  assert.strictEqual(manual13Second.normalized, "100015327153");
+
+  // Entrada manual direta de 12 dígitos válidos: preserva sem alteração
+  const manual12 = normalizeManualBobinaInput("100015327153");
+  assert.strictEqual(manual12.wasAutoTrimmed, false, "Não deve alterar código de 12 dígitos");
+  assert.strictEqual(manual12.normalized, "100015327153");
+  assert.strictEqual(manual12.isValid12, true);
+
+  // Entrada incompleta (em digitação): não corta prematuramente
+  const typing = normalizeManualBobinaInput("1000153");
+  assert.strictEqual(typing.wasAutoTrimmed, false);
+  assert.strictEqual(typing.normalized, "1000153");
+  assert.strictEqual(typing.isValid12, false);
+
+  // Entrada com espaços nas bordas
+  const withSpaces = normalizeManualBobinaInput("  1000153387163  ");
+  assert.strictEqual(withSpaces.wasAutoTrimmed, true);
+  assert.strictEqual(withSpaces.normalized, "100015338716");
+
+  console.log("OK: normalizeManualBobinaInput passou em todos os testes de digitação manual.");
 }
 
 console.log("TODOS OS TESTES DO POKA-YOKE FORAM APROVADOS COM SUCESSO!");

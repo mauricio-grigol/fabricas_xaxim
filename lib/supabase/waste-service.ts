@@ -1,6 +1,7 @@
 import { WasteRecord, WasteType } from "@/types/waste";
 import { getSupabaseClient, isSupabaseConfigured } from "./client";
 import { WasteRecordInput } from "../validation/waste";
+import { normalizeManualBobinaInput } from "../utils";
 
 const STORAGE_KEY = "residuo_bag_records_v1";
 
@@ -64,10 +65,13 @@ export async function fetchWasteRecords(): Promise<WasteRecord[]> {
 export async function createWasteRecord(
   input: WasteRecordInput
 ): Promise<WasteRecord> {
-  const cleanBobina = input.bobinaNumero?.trim();
-  if (!cleanBobina) {
+  const rawBobina = input.bobinaNumero?.trim();
+  if (!rawBobina) {
     throw new Error("O número da bobina é obrigatório para registrar resíduos.");
   }
+  // Poka-Yoke de serviço: garante que 13 dígitos brutos iniciados por 1000 sejam convertidos para os 12 dígitos padrão
+  const cleanBobina = normalizeManualBobinaInput(rawBobina).normalized;
+  const cleanNotes = input.notes ? input.notes.replace(rawBobina, cleanBobina) : null;
 
   const client = getSupabaseClient();
   const timestamp = input.loggedAt || new Date().toISOString();
@@ -79,7 +83,7 @@ export async function createWasteRecord(
       wasteType: input.wasteType,
       quantity: input.quantity,
       bobinaNumero: cleanBobina,
-      notes: input.notes ?? null,
+      notes: cleanNotes,
       loggedAt: timestamp,
       createdAt: new Date().toISOString(),
     };
@@ -96,7 +100,7 @@ export async function createWasteRecord(
         waste_type: input.wasteType,
         quantity: input.quantity,
         bobina_numero: cleanBobina,
-        notes: input.notes ?? null,
+        notes: cleanNotes,
         logged_at: timestamp,
       },
     ])
@@ -136,29 +140,39 @@ export async function createBatchWasteRecords(
   const timestamp = new Date().toISOString();
 
   if (!isSupabaseConfigured() || !client) {
-    const newRecords: WasteRecord[] = inputs.map((input) => ({
-      id: "rec-" + Math.random().toString(36).substring(2, 9),
-      machineId: input.machineId,
-      wasteType: input.wasteType,
-      quantity: input.quantity,
-      bobinaNumero: input.bobinaNumero.trim(),
-      notes: input.notes ?? null,
-      loggedAt: input.loggedAt || timestamp,
-      createdAt: timestamp,
-    }));
+    const newRecords: WasteRecord[] = inputs.map((input) => {
+      const rawBobina = input.bobinaNumero.trim();
+      const cleanBobina = normalizeManualBobinaInput(rawBobina).normalized;
+      const cleanNotes = input.notes ? input.notes.replace(rawBobina, cleanBobina) : null;
+      return {
+        id: "rec-" + Math.random().toString(36).substring(2, 9),
+        machineId: input.machineId,
+        wasteType: input.wasteType,
+        quantity: input.quantity,
+        bobinaNumero: cleanBobina,
+        notes: cleanNotes,
+        loggedAt: input.loggedAt || timestamp,
+        createdAt: timestamp,
+      };
+    });
     const current = getLocalRecords();
     saveLocalRecords([...newRecords, ...current]);
     return newRecords;
   }
 
-  const rows = inputs.map((input) => ({
-    machine_id: input.machineId,
-    waste_type: input.wasteType,
-    quantity: input.quantity,
-    bobina_numero: input.bobinaNumero.trim(),
-    notes: input.notes ?? null,
-    logged_at: input.loggedAt || timestamp,
-  }));
+  const rows = inputs.map((input) => {
+    const rawBobina = input.bobinaNumero.trim();
+    const cleanBobina = normalizeManualBobinaInput(rawBobina).normalized;
+    const cleanNotes = input.notes ? input.notes.replace(rawBobina, cleanBobina) : null;
+    return {
+      machine_id: input.machineId,
+      waste_type: input.wasteType,
+      quantity: input.quantity,
+      bobina_numero: cleanBobina,
+      notes: cleanNotes,
+      logged_at: input.loggedAt || timestamp,
+    };
+  });
 
   const { data, error } = await client
     .from("waste_records")

@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { X, Plus, ShieldAlert, Scissors, Layers, Cpu, Check, AlertCircle } from "lucide-react";
 import { Machine, WasteType, WASTE_TYPES } from "@/types/waste";
 import { wasteRecordSchema } from "@/lib/validation/waste";
-import { cn } from "@/lib/utils";
+import { cn, normalizeManualBobinaInput } from "@/lib/utils";
 
 interface WasteEntryModalProps {
   isOpen: boolean;
@@ -34,6 +34,7 @@ export function WasteEntryModal({
   const [notes, setNotes] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [autoTrimmedInfo, setAutoTrimmedInfo] = useState(false);
 
   if (!isOpen) return null;
 
@@ -44,11 +45,23 @@ export function WasteEntryModal({
     emenda: Layers,
   };
 
+  const handleBobinaChange = (val: string) => {
+    setErrorMsg(null);
+    const check = normalizeManualBobinaInput(val);
+    if (check.wasAutoTrimmed) {
+      setBobinaNumero(check.normalized);
+      setAutoTrimmedInfo(true);
+      return;
+    }
+    setAutoTrimmedInfo(false);
+    setBobinaNumero(val);
+  };
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setErrorMsg(null);
 
-    const cleanBobina = bobinaNumero.trim();
+    const cleanBobina = normalizeManualBobinaInput(bobinaNumero).normalized;
     if (!cleanBobina) {
       setErrorMsg("O número da bobina é obrigatório para registrar resíduos.");
       return;
@@ -215,12 +228,18 @@ export function WasteEntryModal({
             <input
               type="text"
               value={bobinaNumero}
-              onChange={(e) => setBobinaNumero(e.target.value)}
-              placeholder="Ex: 100012345678 (12 dígitos)..."
-              maxLength={12}
+              onChange={(e) => handleBobinaChange(e.target.value)}
+              placeholder="Ex: 100012345678 (ou etiqueta de 13 dígitos)..."
+              maxLength={13}
               required
               className="w-full px-3.5 py-2 text-sm rounded-xl border-2 border-slate-300 bg-white text-slate-950 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 font-mono font-black"
             />
+            {autoTrimmedInfo && (
+              <div className="flex items-center gap-1.5 p-2 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 font-bold animate-in fade-in duration-150">
+                <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[3]" />
+                <span>Poka-Yoke: 13º número da etiqueta descartado automaticamente. Padrão de 12 dígitos mantido.</span>
+              </div>
+            )}
           </div>
 
           {/* 5. Observacoes */}

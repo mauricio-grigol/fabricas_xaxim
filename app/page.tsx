@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { Plus, QrCode, X, Tablet } from "lucide-react";
 import { AppHeader } from "@/components/navigation/app-header";
@@ -18,6 +18,7 @@ import { DEFAULT_MACHINES, WasteRecord, WasteType } from "@/types/waste";
 import { DwBobinaTearRecord } from "@/types/dw";
 import { fetchWasteRecords, createWasteRecord, deleteWasteRecord } from "@/lib/supabase/waste-service";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { normalizeManualBobinaInput } from "@/lib/utils";
 
 export default function DashboardPage() {
   const [machines] = useState(DEFAULT_MACHINES);
@@ -31,16 +32,22 @@ export default function DashboardPage() {
   const [dwSource, setDwSource] = useState<"direct_dw" | "supabase_cache" | "fallback_mock">("fallback_mock");
   const [dwMessage, setDwMessage] = useState<string>("");
 
+  const lastBobinasHashRef = useRef<string>("");
+  const isFetchingDwRef = useRef<boolean>(false);
+
   const loadDwData = useCallback(async (currentRecords: WasteRecord[]) => {
+    const bobinasList = Array.from(
+      new Set(currentRecords.map((r) => r.bobinaNumero?.trim()).filter(Boolean))
+    );
+    const hash = bobinasList.sort().join("|");
+    if (hash === lastBobinasHashRef.current && lastBobinasHashRef.current !== "") {
+      return;
+    }
+    if (isFetchingDwRef.current) return;
+    isFetchingDwRef.current = true;
+
     try {
-      const bobinasList = Array.from(
-        new Set(currentRecords.map((r) => r.bobinaNumero?.trim()).filter(Boolean))
-      );
-      const queryParam =
-        bobinasList.length > 0
-          ? `?bobinas=${encodeURIComponent(bobinasList.slice(0, 100).join(","))}`
-          : "";
-      const res = await fetch(`/api/dw/teares${queryParam}`);
+      const res = await fetch("/api/dw/teares");
       if (res.ok) {
         const json = await res.json();
         if (json.success && Array.isArray(json.records)) {
@@ -48,15 +55,20 @@ export default function DashboardPage() {
           for (const rec of json.records) {
             if (rec.numeroBobina) {
               newMap.set(rec.numeroBobina, rec);
+              const clean = normalizeManualBobinaInput(rec.numeroBobina).normalized;
+              if (clean) newMap.set(clean, rec);
             }
           }
           setDwMap(newMap);
           setDwSource(json.source);
           setDwMessage(json.message);
+          lastBobinasHashRef.current = hash;
         }
       }
     } catch (err) {
       console.warn("Falha ao carregar DW teares:", err);
+    } finally {
+      isFetchingDwRef.current = false;
     }
   }, []);
 

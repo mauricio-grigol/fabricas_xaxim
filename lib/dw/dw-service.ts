@@ -271,7 +271,25 @@ export async function getDwBobinasTeares(
   const config = getDwConfig();
   const map = new Map<string, DwBobinaTearRecord>();
 
-  // 1. Tenta consulta direta ao DW
+  // 1. Consulta ao espelho do Supabase FIRST (resposta instantanea para o usuario)
+  try {
+    const cachedRecords = await getDwRecordsFromSupabase();
+    if (cachedRecords.length > 0) {
+      for (const r of cachedRecords) {
+        map.set(r.numeroBobina, r);
+      }
+      return {
+        records: cachedRecords,
+        map,
+        source: "supabase_cache",
+        message: `Dados carregados do espelho Supabase (${cachedRecords.length} bobinas sincronizadas).`,
+      };
+    }
+  } catch (err) {
+    console.warn("Falha ao consultar tabela espelho Supabase:", err);
+  }
+
+  // 2. Se o Supabase ainda estiver vazio e houver credenciais do DW, consulta o DW
   if (config.user && config.password) {
     try {
       const directRecords = await queryDwDirectly({ specificBobinas: knownBobinas });
@@ -295,24 +313,6 @@ export async function getDwBobinasTeares(
     } catch (err) {
       console.warn("Conexao direta com DW indisponivel (rede interna / timeout):", err instanceof Error ? err.message : err);
     }
-  }
-
-  // 2. Consulta ao espelho do Supabase
-  try {
-    const cachedRecords = await getDwRecordsFromSupabase();
-    if (cachedRecords.length > 0) {
-      for (const r of cachedRecords) {
-        map.set(r.numeroBobina, r);
-      }
-      return {
-        records: cachedRecords,
-        map,
-        source: "supabase_cache",
-        message: `Dados carregados do espelho Supabase (${cachedRecords.length} bobinas sincronizadas).`,
-      };
-    }
-  } catch (err) {
-    console.warn("Falha ao consultar tabela espelho Supabase:", err);
   }
 
   // 3. Fallback deterministico para que o ranking de teares sempre funcione

@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { WasteRecord, WasteType, WASTE_TYPES } from "@/types/waste";
 import { DwBobinaTearRecord, TearRankingItem } from "@/types/dw";
-import { cn } from "@/lib/utils";
+import { cn, normalizeManualBobinaInput } from "@/lib/utils";
 
 interface TearRankingChartProps {
   wasteRecords: WasteRecord[];
@@ -55,7 +55,8 @@ export function TearRankingChart({
       if (!record.bobinaNumero) continue;
 
       const cleanBobina = record.bobinaNumero.trim();
-      const dwInfo = dwMap.get(cleanBobina);
+      const normalizedBobina = normalizeManualBobinaInput(cleanBobina).normalized;
+      const dwInfo = dwMap.get(cleanBobina) || (normalizedBobina ? dwMap.get(normalizedBobina) : undefined);
       const tearName = dwInfo?.codigoTear || "Tear Nao Identificado";
 
       let entry = statsByTear.get(tearName);

@@ -17,6 +17,7 @@ import {
   X,
   RefreshCw,
   ExternalLink,
+  Factory,
 } from "lucide-react";
 import { WasteRecord, Machine, WasteType, WASTE_TYPES, DEFAULT_MACHINES } from "@/types/waste";
 import { DwBobinaTearRecord } from "@/types/dw";
@@ -27,6 +28,7 @@ import {
   formatTimeExact,
   formatDateExact,
   formatRelativeTime,
+  normalizeManualBobinaInput,
 } from "@/lib/utils";
 
 interface RealtimeFeedBoardProps {
@@ -529,25 +531,42 @@ export function RealtimeFeedBoard({
                       {/* Bobina e Máquina */}
                       <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-800">
                         {record.bobinaNumero ? (
-                          <div className="inline-flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => onFilterByBobina && onFilterByBobina(record.bobinaNumero!)}
-                              className="inline-flex items-center gap-1 font-mono font-black text-cyan-900 hover:text-cyan-700 hover:underline cursor-pointer"
-                              title="Filtrar painel por esta bobina"
-                            >
-                              <QrCode className="w-3.5 h-3.5 text-cyan-700" />
-                              <span>Bobina: {record.bobinaNumero}</span>
-                            </button>
-                            {dwMap?.has(record.bobinaNumero) && (
-                              <span
-                                className="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-900 border border-indigo-300 font-mono text-[10px] font-black shadow-xs"
-                                title="Tear de origem rastreado no DW"
-                              >
-                                {dwMap.get(record.bobinaNumero)?.codigoTear}
-                              </span>
-                            )}
-                          </div>
+                          (() => {
+                            const cleanBobina = normalizeManualBobinaInput(record.bobinaNumero).normalized;
+                            const dwInfo = dwMap?.get(record.bobinaNumero) || (cleanBobina ? dwMap?.get(cleanBobina) : undefined);
+
+                            return (
+                              <div className="inline-flex flex-wrap items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => onFilterByBobina && onFilterByBobina(record.bobinaNumero!)}
+                                  className="inline-flex items-center gap-1 font-mono font-black text-cyan-900 hover:text-cyan-700 hover:underline cursor-pointer"
+                                  title="Filtrar painel por esta bobina"
+                                >
+                                  <QrCode className="w-3.5 h-3.5 text-cyan-700" />
+                                  <span>Bobina: {record.bobinaNumero}</span>
+                                </button>
+                                {dwInfo?.codigoTear && (
+                                  <span
+                                    className="px-1.5 py-0.5 rounded-md bg-indigo-700 text-white font-mono text-[10px] font-black shadow-xs flex items-center gap-1"
+                                    title="Tear de origem rastreado no DW"
+                                  >
+                                    <Factory className="w-3 h-3 text-indigo-200" />
+                                    {dwInfo.codigoTear}
+                                  </span>
+                                )}
+                                {dwInfo?.dataTecelagem && (
+                                  <span
+                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-900 border border-indigo-200 font-mono text-[10px] font-bold"
+                                    title="Data de Fabricação (Tecelagem) no tear"
+                                  >
+                                    <Calendar className="w-2.5 h-2.5 text-indigo-600" />
+                                    Fab: {formatDateExact(dwInfo.dataTecelagem)}
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          })()
                         ) : (
                           <span className="text-slate-400 font-mono">Sem bobina</span>
                         )}

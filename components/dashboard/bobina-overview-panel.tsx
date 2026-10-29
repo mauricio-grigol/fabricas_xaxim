@@ -15,9 +15,11 @@ import {
   Filter,
   CheckCircle2,
   AlertTriangle,
+  Factory,
+  Calendar,
 } from "lucide-react";
 import { WasteRecord, Machine, WasteType, WASTE_TYPES } from "@/types/waste";
-import { getShiftInfo, ShiftId } from "@/lib/utils";
+import { getShiftInfo, ShiftId, normalizeManualBobinaInput } from "@/lib/utils";
 import { DwBobinaTearRecord } from "@/types/dw";
 
 interface BobinaOverviewPanelProps {
@@ -264,6 +266,8 @@ export function BobinaOverviewPanel({
           {filteredBobinas.map((b) => {
             const isExpanded = Boolean(expandedBobinas[b.bobinaNumero]);
             const isCritical = b.isCriticalTecelagem;
+            const cleanBobina = normalizeManualBobinaInput(b.bobinaNumero).normalized;
+            const dwInfo = dwMap?.get(b.bobinaNumero) || (cleanBobina ? dwMap?.get(cleanBobina) : undefined);
 
             return (
               <div
@@ -296,33 +300,58 @@ export function BobinaOverviewPanel({
                     </div>
 
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono font-black text-sm sm:text-base text-slate-950">
                           {b.bobinaNumero}
                         </span>
-                        {dwMap?.has(b.bobinaNumero) && (
+
+                        {dwInfo?.codigoTear ? (
                           <span
-                            className="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-900 border border-indigo-300 font-mono text-[10px] font-black shadow-xs"
-                            title="Tear de origem rastreado no DW"
+                            className="px-2 py-0.5 rounded-md bg-indigo-700 text-white font-mono text-[11px] font-black shadow-xs flex items-center gap-1"
+                            title="Tear de origem rastreado no Data Warehouse"
                           >
-                            {dwMap.get(b.bobinaNumero)?.codigoTear}
+                            <Factory className="w-3 h-3 text-indigo-200" />
+                            {dwInfo.codigoTear}
+                          </span>
+                        ) : (
+                          <span
+                            className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 border border-slate-200 font-mono text-[10px] font-semibold"
+                            title="Tear pendente de sincronização com o DW"
+                          >
+                            Tear pendente DW
                           </span>
                         )}
+
                         {isCritical && (
                           <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black uppercase tracking-wider shadow-xs">
                             Alerta Tecelagem (&gt;3)
                           </span>
                         )}
                       </div>
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-700 font-bold mt-0.5">
+
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-700 font-bold mt-1">
                         <span className="flex items-center gap-1 text-slate-900">
                           <Cpu className="w-3.5 h-3.5 text-cyan-700" />
-                          {b.machineName}
+                          Posto: {b.machineName}
                         </span>
                         <span>•</span>
                         <span className="text-slate-600 font-medium">
                           Último registro às {formatTime(b.lastLoggedAt)} ({formatDate(b.lastLoggedAt)})
                         </span>
+
+                        {dwInfo?.dataTecelagem && (
+                          <>
+                            <span>•</span>
+                            <span
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-900 border border-indigo-200 font-mono text-[11px] font-extrabold"
+                              title="Data e hora em que a bobina foi tecida no tear"
+                            >
+                              <Calendar className="w-3 h-3 text-indigo-600" />
+                              Tecelagem: {formatDate(dwInfo.dataTecelagem)} {formatTime(dwInfo.dataTecelagem)}
+                            </span>
+                          </>
+                        )}
+
                         {b.shifts.includes("T1") && (
                           <span className="px-2 py-0.5 rounded-md bg-cyan-100 text-cyan-900 border border-cyan-300 font-mono text-[10px] font-extrabold">
                             Turno 1 (05:00 - 14:48)
@@ -403,6 +432,50 @@ export function BobinaOverviewPanel({
                 {/* Corpo Expandido da Bobina com Auditoria Completa */}
                 {isExpanded && (
                   <div className="border-t-2 border-slate-200 bg-slate-50/70 p-4 space-y-3.5 animate-in fade-in duration-150">
+                    {/* Ficha Tecnica Rastreada no Data Warehouse */}
+                    {dwInfo && (
+                      <div className="p-3.5 rounded-xl bg-indigo-50/90 border-2 border-indigo-200 flex flex-wrap items-center justify-between gap-3 text-xs shadow-xs">
+                        <div className="flex items-center gap-2.5">
+                          <div className="p-2 rounded-lg bg-indigo-700 text-white shrink-0 shadow-xs">
+                            <Factory className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <div className="font-black text-indigo-950 flex items-center gap-2">
+                              <span>Tear de Origem: {dwInfo.codigoTear}</span>
+                              {dwInfo.empresaId && (
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-200 text-indigo-900 font-mono font-bold">
+                                  {dwInfo.empresaId}
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[11px] text-indigo-800 font-medium mt-0.5 max-w-xl">
+                              {dwInfo.artigoTecido || "Artigo de Tecido padrão"}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs font-mono font-bold text-indigo-950">
+                          {dwInfo.dataTecelagem && (
+                            <div className="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-indigo-200 shadow-2xs">
+                              <Calendar className="w-3.5 h-3.5 text-indigo-600" />
+                              <span>Fabricação: {formatDate(dwInfo.dataTecelagem)} {formatTime(dwInfo.dataTecelagem)}</span>
+                            </div>
+                          )}
+                          {dwInfo.metrosBobina && (
+                            <div className="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-indigo-200 shadow-2xs">
+                              <Layers className="w-3.5 h-3.5 text-indigo-600" />
+                              <span>{dwInfo.metrosBobina.toLocaleString("pt-BR")} m</span>
+                            </div>
+                          )}
+                          {dwInfo.setorOrigem && (
+                            <span className="text-slate-600 text-[11px] font-sans font-medium">
+                              Setor: {dwInfo.setorOrigem}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
                     {/* Barra de Proporcao Cromatica dos Defeitos */}
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs font-bold text-slate-800">

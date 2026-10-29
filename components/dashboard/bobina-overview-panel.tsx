@@ -18,10 +18,12 @@ import {
 } from "lucide-react";
 import { WasteRecord, Machine, WasteType, WASTE_TYPES } from "@/types/waste";
 import { getShiftInfo, ShiftId } from "@/lib/utils";
+import { DwBobinaTearRecord } from "@/types/dw";
 
 interface BobinaOverviewPanelProps {
   records: WasteRecord[];
   machines: Machine[];
+  dwMap?: Map<string, DwBobinaTearRecord>;
   onDeleteRecord?: (id: string) => Promise<void>;
   selectedBobinaFilter?: string;
   onFilterByBobina?: (bobinaNumero: string) => void;
@@ -43,6 +45,7 @@ interface BobinaAggregate {
 export function BobinaOverviewPanel({
   records,
   machines,
+  dwMap,
   onDeleteRecord,
   selectedBobinaFilter,
   onFilterByBobina,
@@ -297,6 +300,14 @@ export function BobinaOverviewPanel({
                         <span className="font-mono font-black text-sm sm:text-base text-slate-950">
                           {b.bobinaNumero}
                         </span>
+                        {dwMap?.has(b.bobinaNumero) && (
+                          <span
+                            className="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-900 border border-indigo-300 font-mono text-[10px] font-black shadow-xs"
+                            title="Tear de origem rastreado no DW"
+                          >
+                            {dwMap.get(b.bobinaNumero)?.codigoTear}
+                          </span>
+                        )}
                         {isCritical && (
                           <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black uppercase tracking-wider shadow-xs">
                             Alerta Tecelagem (&gt;3)

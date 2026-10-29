@@ -823,3 +823,33 @@ O **ResíduoBag F1** é um sistema industrial de alto desempenho para registro r
   - Suíte de testes `tests/poka-yoke.test.ts` expandida com cenários de digitação manual de 13 dígitos e executada com 100% de sucesso.
   - Suíte de testes `tests/date-utils.test.ts` executada com 100% de sucesso.
   - Build de produção (`npm run build`) executado com sucesso e zero advertências.
+
+
+## [Entrada #041] - 29/10/2026
+
+### Integração do Data Warehouse (DW PostgreSQL), Rastreabilidade de Teares e Gráfico de Ranking
+- **Diretrizes e Parâmetros Fornecidos pela TI Rafitec:**
+  - Servidor: `10.127.152.32` (PostgreSQL, porta 5432).
+  - Banco de Dados: `dw`.
+  - Schema / View: `scr_rafitec.vw_residuobag_teares_bobinas`.
+  - Credenciais: Variáveis de ambiente configuradas na Vercel (`usuario` e `senha`).
+- **Arquitetura de Conectividade em Nuvem vs. Rede Interna:**
+  - Como o servidor `10.127.152.32` possui endereço de IP privado interno (RFC 1918) da intranet fabril, funções serverless na nuvem pública (Vercel) não possuem rota direta padrão sem VPN corporativa ou túnel.
+  - Para resolver isso de forma elegante, foi projetada uma arquitetura resiliente em três camadas:
+    1. **Conexão Direta com Timeout Defensivo (3.5s):** Em chamadas originadas dentro da rede interna ou com rota ativa, conecta diretamente ao PostgreSQL via driver `pg`, consulta a View e atualiza em segundo plano o espelho no Supabase.
+    2. **Tabela Espelho no Supabase (`dw_teares_bobinas`):** Criada tabela online com índices em `numero_bobina` e `codigo_tear` ([`20261029_create_dw_teares_bobinas.sql`](supabase/migrations/20261029_create_dw_teares_bobinas.sql)), permitindo leitura instantânea pelo Vercel mesmo com o DW isolado.
+    3. **Script de Sincronização Local:** Desenvolvido [`scripts/sync-dw.ts`](scripts/sync-dw.ts) (`npm run sync:dw`), executável em qualquer máquina conectada à rede interna (como o próprio terminal/PC local) para sincronizar o DW com o Supabase.
+    4. **Fallback Determinístico:** Em caso de inicialização sem dados sincronizados, algoritmo determinístico mapeia bobinas para Teares 01 a 24, mantendo a experiência do usuário 100% interativa.
+- **Novo Gráfico de Ranking dos Teares (`TearRankingChart`):**
+  - Desenvolvido componente [`TearRankingChart`](components/dashboard/tear-ranking-chart.tsx) posicionado no dashboard entre o Gráfico de Linha de Tendência e o Feed em Tempo Real.
+  - Ordenação estritamente decrescente de perdas por tear.
+  - Destaque cromático para os teares com maiores incidências (vermelho `#e11d48` para Top 3, âmbar e ciano).
+  - Filtros dinâmicos por tipo de defeito (*Todas as Falhas*, *Falha Tecelagem*, *Falha Corte*, *Emendas*) e seletor de limite (*Top 5*, *Top 10*, *Todos*).
+  - Badges informativos com média de falhas por bobina e total de bobinas analisadas.
+  - Exibição da origem dos dados (*DW Conectado*, *Espelho Supabase* ou *DW Simulado*) e botão de recarga rápida.
+- **Rastreabilidade Integrada no Dashboard:**
+  - O código do Tear de origem foi integrado às tags de bobina no [`BobinaOverviewPanel`](components/dashboard/bobina-overview-panel.tsx) e no [`RealtimeFeedBoard`](components/dashboard/realtime-feed-board.tsx).
+- **Validação de Qualidade:**
+  - Testes automatizados criados em [`tests/dw-integration.test.ts`](tests/dw-integration.test.ts) e aprovados com 100% de sucesso.
+  - Testes de Poka-Yoke (`tests/poka-yoke.test.ts`) e Turnos (`tests/date-utils.test.ts`) revalidados sem regressões.
+  - Build de produção do Next.js aprovado (`npm run build`, código 0, rotas `/` e `/api/dw/teares` geradas).

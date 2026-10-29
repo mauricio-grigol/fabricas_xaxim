@@ -9,11 +9,13 @@ import { BobinaOverviewPanel } from "@/components/dashboard/bobina-overview-pane
 import { WasteMatrixTable } from "@/components/dashboard/waste-matrix-table";
 import { TimelineChart } from "@/components/dashboard/timeline-chart";
 import { WasteTrendLineChart } from "@/components/dashboard/waste-trend-line-chart";
+import { TearRankingChart } from "@/components/dashboard/tear-ranking-chart";
 import { RealtimeFeedBoard } from "@/components/dashboard/realtime-feed-board";
 import { WasteEntryModal } from "@/components/waste/waste-entry-modal";
 import { PowerBiModal } from "@/components/dashboard/powerbi-modal";
 import { SupabaseConfigModal } from "@/components/waste/supabase-config-modal";
 import { DEFAULT_MACHINES, WasteRecord, WasteType } from "@/types/waste";
+import { DwBobinaTearRecord } from "@/types/dw";
 import { fetchWasteRecords, createWasteRecord, deleteWasteRecord } from "@/lib/supabase/waste-service";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
@@ -25,12 +27,45 @@ export default function DashboardPage() {
   const [isPowerBiModalOpen, setIsPowerBiModalOpen] = useState(false);
   const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
   const [isCloud, setIsCloud] = useState(false);
+  const [dwMap, setDwMap] = useState<Map<string, DwBobinaTearRecord>>(new Map());
+  const [dwSource, setDwSource] = useState<"direct_dw" | "supabase_cache" | "fallback_mock">("fallback_mock");
+  const [dwMessage, setDwMessage] = useState<string>("");
+
+  const loadDwData = useCallback(async (currentRecords: WasteRecord[]) => {
+    try {
+      const bobinasList = Array.from(
+        new Set(currentRecords.map((r) => r.bobinaNumero?.trim()).filter(Boolean))
+      );
+      const queryParam =
+        bobinasList.length > 0
+          ? `?bobinas=${encodeURIComponent(bobinasList.slice(0, 100).join(","))}`
+          : "";
+      const res = await fetch(`/api/dw/teares${queryParam}`);
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success && Array.isArray(json.records)) {
+          const newMap = new Map<string, DwBobinaTearRecord>();
+          for (const rec of json.records) {
+            if (rec.numeroBobina) {
+              newMap.set(rec.numeroBobina, rec);
+            }
+          }
+          setDwMap(newMap);
+          setDwSource(json.source);
+          setDwMessage(json.message);
+        }
+      }
+    } catch (err) {
+      console.warn("Falha ao carregar DW teares:", err);
+    }
+  }, []);
 
   const loadData = useCallback(async () => {
     const data = await fetchWasteRecords();
     setRecords(data);
     setIsCloud(isSupabaseConfigured());
-  }, []);
+    loadDwData(data);
+  }, [loadDwData]);
 
   useEffect(() => {
     loadData();
@@ -168,6 +203,7 @@ export default function DashboardPage() {
           <BobinaOverviewPanel
             records={displayedRecords}
             machines={machines}
+            dwMap={dwMap}
             onDeleteRecord={handleDeleteRecord}
             selectedBobinaFilter={selectedBobina}
             onFilterByBobina={(b) => setSelectedBobina(b)}
@@ -189,11 +225,23 @@ export default function DashboardPage() {
           <WasteTrendLineChart records={displayedRecords} />
         </section>
 
+        {/* Rastreabilidade da Tecelagem: Ranking de Teares (Ordem Decrescente de Falhas) */}
+        <section>
+          <TearRankingChart
+            wasteRecords={displayedRecords}
+            dwMap={dwMap}
+            dwSource={dwSource}
+            dwMessage={dwMessage}
+            onRefreshDw={() => loadDwData(records)}
+          />
+        </section>
+
         {/* Quadro de Acompanhamento em Tempo Real (Lançamento por Lançamento) */}
         <section>
           <RealtimeFeedBoard
             records={displayedRecords}
             machines={machines}
+            dwMap={dwMap}
             onDeleteRecord={handleDeleteRecord}
             onFilterByBobina={(b) => setSelectedBobina(b)}
           />

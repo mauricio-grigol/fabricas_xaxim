@@ -27,46 +27,31 @@ for (const envFile of [".env.local", ".env"]) {
   }
 }
 
-import { Client } from "pg";
-import { getDwConfig } from "../lib/dw/dw-service";
+import { getDwBobinasTeares } from "../lib/dw/dw-service";
+import { getSupabaseClient } from "../lib/supabase/client";
 
 async function inspect() {
-  const config = getDwConfig();
-  const client = new Client({
-    host: config.host,
-    port: config.port,
-    database: config.database,
-    user: config.user,
-    password: config.password,
-    connectionTimeoutMillis: 5000,
-  });
-
-  await client.connect();
-
-  console.time("query_recent_date");
-  const recentDateRes = await client.query(`
-    SELECT numero_bobina, codigo_tear, nome_tear, data_tecelagem, artigo_tecido 
-    FROM "scr_rafitec"."vw_residuobag_teares_bobinas" 
-    WHERE data_tecelagem >= CURRENT_DATE - INTERVAL '60 days'
-    ORDER BY data_tecelagem DESC NULLS LAST;
-  `);
-  console.timeEnd("query_recent_date");
-  console.log(`Linhas retornadas (ultimos 60 dias): ${recentDateRes.rowCount}`);
-  if (recentDateRes.rows.length > 0) {
-    console.log("Primeira linha:", recentDateRes.rows[0]);
-    console.log("Ultima linha:", recentDateRes.rows[recentDateRes.rows.length - 1]);
+  const sb = getSupabaseClient();
+  if (sb) {
+    // Remove registros antigos de 2012 inseridos no primeiro teste sem ORDER BY
+    const { error: delErr, count } = await sb
+      .from("dw_teares_bobinas")
+      .delete({ count: "exact" })
+      .lt("data_tecelagem", "2025-01-01T00:00:00Z");
+    console.log("Registros antigos (<2025) removidos:", count, delErr?.message || "OK");
   }
 
-  console.time("query_specific_in");
-  const specificInRes = await client.query(`
-    SELECT numero_bobina, codigo_tear, nome_tear, data_tecelagem 
-    FROM "scr_rafitec"."vw_residuobag_teares_bobinas" 
-    WHERE numero_bobina IN ('100015338716', '100015327153');
-  `);
-  console.timeEnd("query_specific_in");
-  console.log("Busca IN exata:", specificInRes.rows);
-
-  await client.end();
+  const res = await getDwBobinasTeares([
+    "100015321930",
+    "100015358496",
+    "100015360342",
+    "100015345835",
+  ]);
+  console.log("Source:", res.source);
+  console.log("Total records returned:", res.records.length);
+  for (const b of ["100015321930", "100015358496", "100015360342", "100015345835"]) {
+    console.log(`Bobina ${b} ->`, res.map.get(b));
+  }
 }
 
 inspect().catch(console.error);

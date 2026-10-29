@@ -207,34 +207,100 @@ export async function cacheDwRecordsInSupabase(
 
 /**
  * Busca os registros de bobinas x teares armazenados no Supabase.
+ * Prioriza a busca exata das bobinas registradas em apontamentos (waste_records)
+ * para nunca sofrer corte pelo limite de 1.000 linhas do PostgREST, complementando
+ * com as 1.000 bobinas mais recentes por data_tecelagem DESC.
  */
-export async function getDwRecordsFromSupabase(): Promise<DwBobinaTearRecord[]> {
+export async function getDwRecordsFromSupabase(
+  knownBobinas: string[] = []
+): Promise<DwBobinaTearRecord[]> {
   const supabase = getSupabaseClient();
   if (!isSupabaseConfigured() || !supabase) {
     return [];
   }
 
-  const { data, error } = await supabase
-    .from("dw_teares_bobinas")
-    .select("*")
-    .order("synced_at", { ascending: false })
-    .limit(10000);
+  const mapRow = (row: Record<string, unknown>): DwBobinaTearRecord => ({
+    numeroBobina: String(row.numero_bobina || ""),
+    codigoTear: String(row.codigo_tear || ""),
+    empresaId: (row.empresa_id as string) || null,
+    setorOrigem: (row.setor_origem as string) || null,
+    dataTecelagem: (row.data_tecelagem as string) || null,
+    artigoTecido: (row.artigo_tecido as string) || null,
+    metrosBobina: row.metros_bobina ? Number(row.metros_bobina) : null,
+    operadorTecelao: (row.operador_tecelao as string) || null,
+    syncedAt: (row.synced_at as string) || undefined,
+  });
 
-  if (error || !data) {
-    return [];
+  const combined = new Map<string, DwBobinaTearRecord>();
+  const targetBobinasSet = new Set<string>();
+
+  for (const b of knownBobinas) {
+    const raw = b.trim();
+    const clean = normalizeManualBobinaInput(raw).normalized;
+    if (raw) targetBobinasSet.add(raw);
+    if (clean) targetBobinasSet.add(clean);
   }
 
-  return data.map((row) => ({
-    numeroBobina: row.numero_bobina,
-    codigoTear: row.codigo_tear,
-    empresaId: row.empresa_id,
-    setorOrigem: row.setor_origem,
-    dataTecelagem: row.data_tecelagem,
-    artigoTecido: row.artigo_tecido,
-    metrosBobina: row.metros_bobina ? Number(row.metros_bobina) : null,
-    operadorTecelao: row.operador_tecelao,
-    syncedAt: row.synced_at,
-  }));
+  // Coleta todas as bobinas distintas atualmente registradas em waste_records
+  try {
+    const { data: wasteRows } = await supabase
+      .from("waste_records")
+      .select("bobina_numero")
+      .not("bobina_numero", "is", null);
+
+    if (wasteRows) {
+      for (const r of wasteRows) {
+        if (r.bobina_numero) {
+          const raw = String(r.bobina_numero).trim();
+          const clean = normalizeManualBobinaInput(raw).normalized;
+          if (raw) targetBobinasSet.add(raw);
+          if (clean) targetBobinasSet.add(clean);
+        }
+      }
+    }
+  } catch {
+    // Prossegue caso a leitura auxiliar falhe
+  }
+
+  // 1. Busca exata das bobinas em uso no sistema (garante 100% de match sem corte de paginacao)
+  const targetList = Array.from(targetBobinasSet);
+  if (targetList.length > 0) {
+    const chunkSize = 300;
+    for (let i = 0; i < targetList.length; i += chunkSize) {
+      const chunk = targetList.slice(i, i + chunkSize);
+      const { data: exactData } = await supabase
+        .from("dw_teares_bobinas")
+        .select("*")
+        .in("numero_bobina", chunk);
+
+      if (exactData) {
+        for (const row of exactData) {
+          const mapped = mapRow(row as Record<string, unknown>);
+          if (mapped.numeroBobina) {
+            combined.set(mapped.numeroBobina, mapped);
+          }
+        }
+      }
+    }
+  }
+
+  // 2. Complementa com as 1.000 bobinas mais recentes tecidas (ordenadas por data_tecelagem DESC)
+  const { data: recentData } = await supabase
+    .from("dw_teares_bobinas")
+    .select("*")
+    .order("data_tecelagem", { ascending: false, nullsFirst: false })
+    .limit(1000);
+
+  if (recentData) {
+    for (const row of recentData) {
+      const mapped = mapRow(row as Record<string, unknown>);
+      if (mapped.numeroBobina && !combined.has(mapped.numeroBobina)) {
+        combined.set(mapped.numeroBobina, mapped);
+      }
+    }
+  }
+
+  return Array.from(combined.values());
 }
 
 /**
@@ -273,7 +339,7 @@ export async function getDwBobinasTeares(
 
   // 1. Consulta ao espelho do Supabase FIRST (resposta instantanea para o usuario)
   try {
-    const cachedRecords = await getDwRecordsFromSupabase();
+    const cachedRecords = await getDwRecordsFromSupabase(knownBobinas);
     if (cachedRecords.length > 0) {
       for (const r of cachedRecords) {
         map.set(r.numeroBobina, r);

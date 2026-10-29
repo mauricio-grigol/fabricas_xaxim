@@ -62,7 +62,9 @@ export default function DashboardPage() {
           setDwMap(newMap);
           setDwSource(json.source);
           setDwMessage(json.message);
-          lastBobinasHashRef.current = hash;
+          if (newMap.size > 0) {
+            lastBobinasHashRef.current = hash;
+          }
         }
       }
     } catch (err) {

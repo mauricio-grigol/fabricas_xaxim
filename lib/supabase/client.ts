@@ -2,15 +2,23 @@ import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
 let clientInstance: SupabaseClient | null = null;
 
-function getEnvUrl(): string | undefined {
-  return process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+const DEFAULT_SUPABASE_URL = "https://cvqotovqlnqrctttpdjx.supabase.co";
+const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_QbtZ2m4OJkXXs3ENFEHKug_IWBkmexK";
+
+function getEnvUrl(): string {
+  return (
+    process.env.SUPABASE_URL?.trim() ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ||
+    DEFAULT_SUPABASE_URL
+  );
 }
 
-function getEnvKey(): string | undefined {
+function getEnvKey(): string {
   return (
-    process.env.SUPABASE_ANON_KEY ||
-    process.env.SUPABASE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    process.env.SUPABASE_ANON_KEY?.trim() ||
+    process.env.SUPABASE_KEY?.trim() ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
+    DEFAULT_SUPABASE_ANON_KEY
   );
 }
 

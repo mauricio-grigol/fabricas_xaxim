@@ -42,7 +42,10 @@ export function getDwConfig(): DwConnectionConfig {
  * Utiliza timeout de 3.5 segundos para nao travar funcoes serverless em nuvem
  * caso o IP interno da rede corporativa nao esteja roteado.
  */
-export async function queryDwDirectly(): Promise<DwBobinaTearRecord[]> {
+export async function queryDwDirectly(options?: {
+  specificBobinas?: string[];
+  limit?: number;
+}): Promise<DwBobinaTearRecord[]> {
   const config = getDwConfig();
 
   if (!config.user || !config.password) {
@@ -55,20 +58,52 @@ export async function queryDwDirectly(): Promise<DwBobinaTearRecord[]> {
     database: config.database,
     user: config.user,
     password: config.password,
-    connectionTimeoutMillis: 3500,
-    statement_timeout: 8000,
+    connectionTimeoutMillis: 5000,
+    statement_timeout: 90000,
   });
 
   try {
     await client.connect();
 
-    // Query parametrizada segura da View solicitada
     const fullViewName = `"${config.schema}"."${config.view}"`;
-    const res = await client.query(`SELECT * FROM ${fullViewName} LIMIT 5000`);
+
+    let cleanSpecificList: string[] = [];
+    if (options?.specificBobinas && options.specificBobinas.length > 0) {
+      cleanSpecificList = Array.from(
+        new Set(
+          options.specificBobinas
+            .map((b) => normalizeManualBobinaInput(b).normalized)
+            .filter((b) => b.length >= 10)
+        )
+      );
+    }
+
+    let rows: Record<string, unknown>[] = [];
+
+    // Query unificada: busca ultimos 60 dias de producao da fabrica E quaisquer bobinas especificas do sistema
+    if (cleanSpecificList.length > 0) {
+      const res = await client.query(
+        `SELECT * FROM ${fullViewName} 
+         WHERE (data_tecelagem >= CURRENT_DATE - INTERVAL '60 days')
+            OR (numero_bobina = ANY($1::text[]))
+            OR (numero_bobina_tecida = ANY($1::text[]))
+         ORDER BY data_tecelagem DESC NULLS LAST`,
+        [cleanSpecificList]
+      );
+      rows = res.rows;
+    } else {
+      const res = await client.query(
+        `SELECT * FROM ${fullViewName} 
+         WHERE data_tecelagem >= CURRENT_DATE - INTERVAL '60 days'
+         ORDER BY data_tecelagem DESC NULLS LAST`
+      );
+      rows = res.rows;
+    }
 
     const records: DwBobinaTearRecord[] = [];
+    const seen = new Set<string>();
 
-    for (const row of res.rows) {
+    for (const row of rows) {
       // Normalizacao flexivel para aceitar nomes alternativos de colunas
       const rawBobina = String(
         row.numero_bobina ||
@@ -92,10 +127,14 @@ export async function queryDwDirectly(): Promise<DwBobinaTearRecord[]> {
 
       // Normaliza o codigo da bobina para o padrao estrito de 12 digitos
       const cleanBobina = normalizeManualBobinaInput(rawBobina).normalized;
+      if (seen.has(cleanBobina)) continue;
+      seen.add(cleanBobina);
 
-      // Padroniza a exibicao do tear (ex: se vier "14", converte para "Tear 14")
+      // Padroniza a exibicao do tear (ex: "T-222" -> "Tear 222", "14" -> "Tear 14")
       let cleanTear = rawTear.trim();
-      if (/^\d+$/.test(cleanTear)) {
+      if (/^T-?\s*(\d+)$/i.test(cleanTear)) {
+        cleanTear = `Tear ${cleanTear.replace(/^T-?\s*/i, "")}`;
+      } else if (/^\d+$/.test(cleanTear)) {
         cleanTear = `Tear ${cleanTear.padStart(2, "0")}`;
       } else if (!cleanTear.toLowerCase().startsWith("tear")) {
         cleanTear = `Tear ${cleanTear}`;
@@ -104,12 +143,12 @@ export async function queryDwDirectly(): Promise<DwBobinaTearRecord[]> {
       records.push({
         numeroBobina: cleanBobina,
         codigoTear: cleanTear,
-        empresaId: row.empresa_id || row.empresa || null,
-        setorOrigem: row.setor_origem || row.setor || null,
-        dataTecelagem: row.data_tecelagem ? new Date(row.data_tecelagem).toISOString() : null,
-        artigoTecido: row.artigo_tecido || row.artigo || null,
-        metrosBobina: row.metros_bobina ? Number(row.metros_bobina) : null,
-        operadorTecelao: row.operador_tecelao || row.operador || null,
+        empresaId: (row.empresa_id || row.empresa || row.cod_empresa || null) as string | null,
+        setorOrigem: (row.setor_origem || row.setor || null) as string | null,
+        dataTecelagem: row.data_tecelagem ? new Date(row.data_tecelagem as string | number | Date).toISOString() : null,
+        artigoTecido: (row.artigo_tecido || row.artigo || null) as string | null,
+        metrosBobina: row.metros_bobina || row.metros ? Number(row.metros_bobina || row.metros) : null,
+        operadorTecelao: (row.operador_tecelao || row.operador || null) as string | null,
       });
     }
 
@@ -178,7 +217,8 @@ export async function getDwRecordsFromSupabase(): Promise<DwBobinaTearRecord[]> 
   const { data, error } = await supabase
     .from("dw_teares_bobinas")
     .select("*")
-    .order("synced_at", { ascending: false });
+    .order("synced_at", { ascending: false })
+    .limit(10000);
 
   if (error || !data) {
     return [];
@@ -234,7 +274,7 @@ export async function getDwBobinasTeares(
   // 1. Tenta consulta direta ao DW
   if (config.user && config.password) {
     try {
-      const directRecords = await queryDwDirectly();
+      const directRecords = await queryDwDirectly({ specificBobinas: knownBobinas });
       if (directRecords.length > 0) {
         // Tenta atualizar o espelho no Supabase em segundo plano
         cacheDwRecordsInSupabase(directRecords).catch((err) =>
@@ -301,9 +341,12 @@ export async function getDwBobinasTeares(
 /**
  * Executa rotina completa de sincronizacao do DW para o Supabase.
  */
-export async function syncDwToSupabase(): Promise<DwSyncResult> {
+export async function syncDwToSupabase(options?: {
+  specificBobinas?: string[];
+  limit?: number;
+}): Promise<DwSyncResult> {
   try {
-    const records = await queryDwDirectly();
+    const records = await queryDwDirectly(options);
     if (records.length === 0) {
       return {
         success: false,

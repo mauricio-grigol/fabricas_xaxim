@@ -3,12 +3,12 @@ CREATE TABLE IF NOT EXISTS public.dw_teares_bobinas (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   numero_bobina VARCHAR(32) NOT NULL,
   codigo_tear VARCHAR(32) NOT NULL,
-  empresa_id VARCHAR(16),
-  setor_origem VARCHAR(64),
+  empresa_id VARCHAR(64),
+  setor_origem TEXT,
   data_tecelagem TIMESTAMPTZ,
-  artigo_tecido VARCHAR(64),
+  artigo_tecido TEXT,
   metros_bobina NUMERIC(10,2),
-  operador_tecelao VARCHAR(64),
+  operador_tecelao TEXT,
   synced_at TIMESTAMPTZ DEFAULT NOW(),
   CONSTRAINT uq_dw_teares_bobinas_numero UNIQUE (numero_bobina)
 );

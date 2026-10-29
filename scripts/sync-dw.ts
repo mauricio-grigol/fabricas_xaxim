@@ -37,6 +37,7 @@ if (!process.env.SUPABASE_ANON_KEY && !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 }
 
 import { syncDwToSupabase, getDwConfig } from "../lib/dw/dw-service";
+import { getSupabaseClient } from "../lib/supabase/client";
 
 async function run() {
   const config = getDwConfig();
@@ -55,7 +56,25 @@ async function run() {
     process.exit(1);
   }
 
-  const result = await syncDwToSupabase();
+  // Coleta bobinas ja cadastradas nos registros de residuos do sistema
+  let knownBobinas: string[] = [];
+  try {
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      const { data, error } = await supabase.from("waste_records").select("bobina_numero");
+      if (!error && data) {
+        knownBobinas = data.map((d: { bobina_numero: string }) => d.bobina_numero).filter(Boolean);
+        console.log(`Bobinas registradas no sistema local para priorizar: ${knownBobinas.length}`);
+      }
+    }
+  } catch (err) {
+    console.warn("Aviso ao ler waste_records do Supabase:", err);
+  }
+
+  const result = await syncDwToSupabase({
+    specificBobinas: knownBobinas,
+    limit: 10000,
+  });
   console.log("\nResultado da Sincronizacao:", result);
 
   if (!result.success) {

@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "sync:dw": "tsx scripts/sync-dw.ts"
+    "sync:dw": "tsx scripts/sync-dw.ts",
+    "inspect:dw": "tsx scripts/inspect-dw.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",

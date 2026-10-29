@@ -1,3 +1,41 @@
+import fs from "node:fs";
+import path from "node:path";
+
+// Carrega automaticamente .env.local e .env se existirem no diretorio
+for (const envFile of [".env.local", ".env"]) {
+  const fullPath = path.resolve(process.cwd(), envFile);
+  if (fs.existsSync(fullPath)) {
+    try {
+      if (typeof process.loadEnvFile === "function") {
+        process.loadEnvFile(fullPath);
+      } else {
+        const content = fs.readFileSync(fullPath, "utf-8");
+        for (const line of content.split("\n")) {
+          const trimmed = line.trim();
+          if (!trimmed || trimmed.startsWith("#")) continue;
+          const [key, ...rest] = trimmed.split("=");
+          if (key && rest.length > 0) {
+            const val = rest.join("=").replace(/^['"]|['"]$/g, "").trim();
+            if (!process.env[key.trim()]) {
+              process.env[key.trim()] = val;
+            }
+          }
+        }
+      }
+    } catch {
+      // Ignora erro
+    }
+  }
+}
+
+// Fallback padrao do projeto Supabase F1 caso nao esteja no ambiente local
+if (!process.env.SUPABASE_URL && !process.env.NEXT_PUBLIC_SUPABASE_URL) {
+  process.env.SUPABASE_URL = "https://cvqotovqlnqrctttpdjx.supabase.co";
+}
+if (!process.env.SUPABASE_ANON_KEY && !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+  process.env.SUPABASE_ANON_KEY = "sb_publishable_QbtZ2m4OJkXXs3ENFEHKug_IWBkmexK";
+}
+
 import { syncDwToSupabase, getDwConfig } from "../lib/dw/dw-service";
 
 async function run() {
@@ -9,8 +47,16 @@ async function run() {
   console.log(`Usuario DW  : ${config.user ? config.user : "[NAO DEFINIDO]"}`);
   console.log("Conectando ao DW e atualizando espelho no Supabase...");
 
+  if (!config.user || !config.password) {
+    console.error("\nERRO: Credenciais de acesso ao DW nao informadas.");
+    console.error("Para executar, informe o usuario e senha:");
+    console.error('  No PowerShell: $env:usuario="seu_usuario"; $env:senha="sua_senha"; npm run sync:dw');
+    console.error("  Ou adicione 'usuario=seu_usuario' e 'senha=sua_senha' no arquivo .env.local\n");
+    process.exit(1);
+  }
+
   const result = await syncDwToSupabase();
-  console.log("Resultado:", result);
+  console.log("\nResultado da Sincronizacao:", result);
 
   if (!result.success) {
     process.exitCode = 1;

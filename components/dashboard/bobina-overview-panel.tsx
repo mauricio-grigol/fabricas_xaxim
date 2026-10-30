@@ -307,15 +307,15 @@ export function BobinaOverviewPanel({
 
                         {dwInfo?.codigoTear ? (
                           <span
-                            className="glossy-pill glossy-pill-navy px-2.5 py-0.5 text-[11px] font-mono font-black gap-1 shadow-xs"
+                            className="glossy-pill glossy-pill-blue px-2.5 py-0.5 text-[11px] font-mono font-black gap-1 text-white shadow-xs"
                             title="Tear de origem rastreado no Data Warehouse"
                           >
-                            <Factory className="w-3 h-3 text-sky-300" />
+                            <Factory className="w-3 h-3 text-sky-100" />
                             {dwInfo.codigoTear}
                           </span>
                         ) : (
                           <span
-                            className="glossy-pill glossy-pill-white px-2 py-0.5 text-[10px] text-slate-700 font-bold border border-slate-300"
+                            className="glossy-pill glossy-pill-white px-2.5 py-0.5 text-[10px] text-sky-800 font-extrabold border border-sky-200"
                             title="Tear pendente de sincronização com o DW"
                           >
                             Tear pendente DW

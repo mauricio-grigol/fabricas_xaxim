@@ -548,10 +548,10 @@ export function RealtimeFeedBoard({
                                 </button>
                                 {dwInfo?.codigoTear && (
                                   <span
-                                    className="px-1.5 py-0.5 rounded-md bg-indigo-700 text-white font-mono text-[10px] font-black shadow-xs flex items-center gap-1"
+                                    className="glossy-pill glossy-pill-blue px-2 py-0.5 text-[10px] text-white font-mono font-black gap-1 shadow-xs"
                                     title="Tear de origem rastreado no DW"
                                   >
-                                    <Factory className="w-3 h-3 text-indigo-200" />
+                                    <Factory className="w-3 h-3 text-sky-100" />
                                     {dwInfo.codigoTear}
                                   </span>
                                 )}

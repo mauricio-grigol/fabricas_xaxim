@@ -281,151 +281,309 @@ export function BobinaOverviewPanel({
                 {/* Cabecalho da Bobina (Linha Clicavel de Resumo) */}
                 <div
                   onClick={() => toggleExpand(b.bobinaNumero)}
-                  className="p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 cursor-pointer hover:bg-slate-50/80 select-none transition-colors"
+                  className="p-3.5 sm:p-4 cursor-pointer hover:bg-slate-50/80 select-none transition-colors"
                 >
-                  {/* Identificacao da Bobina + Maquina */}
-                  <div className="flex items-center gap-3">
-                    <div
-                      className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 border ${
-                        isCritical
-                          ? "glossy-pill-red text-white border-rose-600 animate-pulse"
-                          : "bg-slate-100 text-slate-800 border-slate-300"
-                      }`}
-                    >
-                      {isCritical ? (
-                        <ShieldAlert className="w-5 h-5 stroke-[2.5]" />
-                      ) : (
-                        <QrCode className="w-5 h-5 text-sky-700 stroke-[2.5]" />
-                      )}
-                    </div>
-
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono font-black text-sm sm:text-base text-slate-950">
-                          {b.bobinaNumero}
-                        </span>
-
-                        {dwInfo?.codigoTear ? (
-                          <span
-                            className="glossy-pill glossy-pill-blue px-2.5 py-0.5 text-[11px] font-mono font-black gap-1 text-white shadow-xs"
-                            title="Tear de origem rastreado no Data Warehouse"
-                          >
-                            <Factory className="w-3 h-3 text-sky-100" />
-                            {dwInfo.codigoTear}
-                          </span>
+                  {/* LAYOUT DESKTOP / TABLET (sm:flex) */}
+                  <div className="hidden sm:flex items-center justify-between gap-4">
+                    {/* Lado Esquerdo: Identificação e Metadados */}
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div
+                        className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border ${
+                          isCritical
+                            ? "glossy-pill-red text-white border-rose-600 animate-pulse"
+                            : "bg-slate-100 text-slate-800 border-slate-300"
+                        }`}
+                      >
+                        {isCritical ? (
+                          <ShieldAlert className="w-5 h-5 stroke-[2.5]" />
                         ) : (
-                          <span
-                            className="glossy-pill glossy-pill-white px-2.5 py-0.5 text-[10px] text-sky-800 font-extrabold border border-sky-200"
-                            title="Tear pendente de sincronização com o DW"
-                          >
-                            Tear pendente DW
-                          </span>
-                        )}
-
-                        {isCritical && (
-                          <span className="glossy-pill glossy-pill-red px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider shadow-xs animate-pulse">
-                            Alerta Tecelagem (&gt;3)
-                          </span>
+                          <QrCode className="w-5 h-5 text-sky-700 stroke-[2.5]" />
                         )}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-700 font-bold mt-1">
-                        <span className="flex items-center gap-1 text-slate-950 font-black">
-                          <Cpu className="w-3.5 h-3.5 text-sky-700" />
-                          Posto: {b.machineName}
-                        </span>
-                        <span>•</span>
-                        <span className="text-slate-600 font-medium">
-                          Último registro às {formatTime(b.lastLoggedAt)} ({formatDate(b.lastLoggedAt)})
-                        </span>
+                      <div className="space-y-1 min-w-0">
+                        {/* Linha 1: Bobina + Tear + Alerta */}
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-mono font-black text-base text-slate-950">
+                            {b.bobinaNumero}
+                          </span>
 
-                        {dwInfo?.dataTecelagem && (
-                          <>
-                            <span>•</span>
+                          {dwInfo?.codigoTear ? (
                             <span
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-900 border border-slate-200 font-mono text-[11px] font-black"
-                              title="Data e hora em que a bobina foi tecida no tear"
+                              className="glossy-pill glossy-pill-blue px-2.5 py-0.5 text-[11px] font-mono font-black gap-1 text-white shadow-xs"
+                              title="Tear de origem rastreado no Data Warehouse"
                             >
-                              <Calendar className="w-3 h-3 text-sky-600" />
-                              Tecelagem: {formatDate(dwInfo.dataTecelagem)} {formatTime(dwInfo.dataTecelagem)}
+                              <Factory className="w-3 h-3 text-sky-100" />
+                              {dwInfo.codigoTear}
                             </span>
-                          </>
-                        )}
+                          ) : (
+                            <span
+                              className="glossy-pill glossy-pill-white px-2.5 py-0.5 text-[10px] text-sky-800 font-extrabold border border-sky-200"
+                              title="Tear pendente de sincronização com o DW"
+                            >
+                              Tear pendente DW
+                            </span>
+                          )}
 
-                        {b.shifts.includes("T1") && (
-                          <span className="px-2 py-0.5 rounded-full bg-sky-50 text-sky-950 border border-sky-300 font-mono text-[10px] font-black">
-                            Turno 1 (05:00 - 14:48)
+                          {isCritical && (
+                            <span className="glossy-pill glossy-pill-red px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider shadow-xs animate-pulse">
+                              Alerta Tecelagem (&gt;3)
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Linha 2: Metadados Limpos e Estruturados */}
+                        <div className="flex items-center gap-2 text-xs text-slate-700 font-bold flex-wrap">
+                          <span className="inline-flex items-center gap-1 text-slate-950 font-black">
+                            <Cpu className="w-3.5 h-3.5 text-sky-700" />
+                            {b.machineName}
                           </span>
-                        )}
-                        {b.shifts.includes("T2") && (
-                          <span className="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-950 border border-indigo-300 font-mono text-[10px] font-black">
-                            Turno 2 (14:49 - 00:16)
+                          <span className="text-slate-300">|</span>
+                          <span className="text-slate-600 font-medium">
+                            Último reg: <strong className="text-slate-900 font-mono font-black">{formatTime(b.lastLoggedAt)}</strong> ({formatDate(b.lastLoggedAt)})
                           </span>
+
+                          {dwInfo?.dataTecelagem && (
+                            <>
+                              <span className="text-slate-300">|</span>
+                              <span
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-900 border border-slate-200 font-mono text-[11px] font-black"
+                                title="Data e hora em que a bobina foi tecida no tear"
+                              >
+                                <Calendar className="w-3 h-3 text-sky-600" />
+                                Tecelagem: {formatDate(dwInfo.dataTecelagem)} {formatTime(dwInfo.dataTecelagem)}
+                              </span>
+                            </>
+                          )}
+
+                          {b.shifts.includes("T1") && (
+                            <span className="px-2 py-0.5 rounded-full bg-sky-50 text-sky-950 border border-sky-300 font-mono text-[10px] font-black">
+                              Turno 1
+                            </span>
+                          )}
+                          {b.shifts.includes("T2") && (
+                            <span className="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-950 border border-indigo-300 font-mono text-[10px] font-black">
+                              Turno 2
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Lado Direito: Placar das 3 Falhas + Totalizador + Botão Expandir */}
+                    <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                      {/* Badge Tecelagem */}
+                      <div
+                        className={`px-3 py-1 rounded-full flex items-center gap-1.5 text-xs font-black ${
+                          b.breakdown.falha_tecelagem > 3
+                            ? "glossy-pill glossy-pill-red shadow-xs"
+                            : b.breakdown.falha_tecelagem > 0
+                            ? "bg-rose-100 text-rose-950 border border-rose-300"
+                            : "bg-slate-100 text-slate-400 border border-slate-200"
+                        }`}
+                        title="Falhas de Tecelagem"
+                      >
+                        <ShieldAlert className="w-3.5 h-3.5" />
+                        <span>{b.breakdown.falha_tecelagem} tec</span>
+                      </div>
+
+                      {/* Badge Corte */}
+                      <div
+                        className={`px-3 py-1 rounded-full flex items-center gap-1.5 text-xs font-black ${
+                          b.breakdown.falha_corte > 0
+                            ? "bg-amber-100 text-amber-950 border border-amber-300"
+                            : "bg-slate-100 text-slate-400 border border-slate-200"
+                        }`}
+                        title="Falhas de Corte"
+                      >
+                        <Scissors className="w-3.5 h-3.5 text-amber-800" />
+                        <span>{b.breakdown.falha_corte} corte</span>
+                      </div>
+
+                      {/* Badge Emenda */}
+                      <div
+                        className={`px-3 py-1 rounded-full flex items-center gap-1.5 text-xs font-black ${
+                          b.breakdown.emenda > 0
+                            ? "bg-sky-100 text-sky-950 border border-sky-300"
+                            : "bg-slate-100 text-slate-400 border border-slate-200"
+                        }`}
+                        title="Emendas de Bobina"
+                      >
+                        <Layers className="w-3.5 h-3.5 text-sky-700" />
+                        <span>{b.breakdown.emenda} emenda</span>
+                      </div>
+
+                      {/* Separador Vertical */}
+                      <div className="h-6 w-px bg-slate-200" />
+
+                      {/* Total Geral da Bobina */}
+                      <div className="glossy-pill glossy-pill-navy px-3.5 py-1.5 font-mono font-black text-xs sm:text-sm text-white shadow-xs">
+                        {b.totalQuantity} pçs
+                      </div>
+
+                      {/* Toggle Icon */}
+                      <div
+                        className="p-1 rounded-full text-slate-500 hover:text-slate-950 hover:bg-slate-100 transition-colors"
+                        title={isExpanded ? "Recolher detalhes" : "Expandir detalhes"}
+                      >
+                        {isExpanded ? (
+                          <ChevronUp className="w-5 h-5 stroke-[2.5]" />
+                        ) : (
+                          <ChevronDown className="w-5 h-5 stroke-[2.5]" />
                         )}
                       </div>
                     </div>
                   </div>
 
-                  {/* Resumo das 3 Falhas + Totalizador + Botao Expandir */}
-                  <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                    {/* Badge Tecelagem */}
-                    <div
-                      className={`px-2.5 py-1 rounded-full flex items-center gap-1 text-xs font-black ${
-                        b.breakdown.falha_tecelagem > 3
-                          ? "glossy-pill glossy-pill-red shadow-xs"
-                          : b.breakdown.falha_tecelagem > 0
-                          ? "bg-rose-100 text-rose-950 border border-rose-300"
-                          : "bg-slate-100 text-slate-400 border border-slate-200"
-                      }`}
-                      title="Falhas de Tecelagem"
-                    >
-                      <ShieldAlert className="w-3.5 h-3.5" />
-                      <span>{b.breakdown.falha_tecelagem} tec</span>
+                  {/* LAYOUT MOBILE (block sm:hidden) - ESTRUTURA EM 3 CAMADAS LIMPAS */}
+                  <div className="block sm:hidden space-y-2.5">
+                    {/* Camada 1: Identificação (Bobina + Tear) e Totalizador */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div
+                          className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 border ${
+                            isCritical
+                              ? "glossy-pill-red text-white border-rose-600 animate-pulse"
+                              : "bg-slate-100 text-slate-800 border-slate-300"
+                          }`}
+                        >
+                          {isCritical ? (
+                            <ShieldAlert className="w-4 h-4 stroke-[2.5]" />
+                          ) : (
+                            <QrCode className="w-4 h-4 text-sky-700 stroke-[2.5]" />
+                          )}
+                        </div>
+
+                        <span className="font-mono font-black text-sm text-slate-950 truncate">
+                          {b.bobinaNumero}
+                        </span>
+
+                        {dwInfo?.codigoTear ? (
+                          <span
+                            className="glossy-pill glossy-pill-blue px-2 py-0.5 text-[10px] font-mono font-black gap-1 text-white shadow-xs shrink-0"
+                            title="Tear de origem rastreado no Data Warehouse"
+                          >
+                            <Factory className="w-2.5 h-2.5 text-sky-100" />
+                            {dwInfo.codigoTear}
+                          </span>
+                        ) : (
+                          <span
+                            className="glossy-pill glossy-pill-white px-2 py-0.5 text-[9px] text-sky-800 font-extrabold border border-sky-200 shrink-0"
+                            title="Tear pendente de sincronização com o DW"
+                          >
+                            Tear DW
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Totalizador + Seta na extrema direita */}
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="glossy-pill glossy-pill-navy px-2.5 py-1 font-mono font-black text-xs text-white shadow-xs">
+                          {b.totalQuantity} pçs
+                        </div>
+                        <div className="text-slate-500 p-0.5">
+                          {isExpanded ? (
+                            <ChevronUp className="w-4 h-4 stroke-[2.5]" />
+                          ) : (
+                            <ChevronDown className="w-4 h-4 stroke-[2.5]" />
+                          )}
+                        </div>
+                      </div>
                     </div>
 
-                    {/* Badge Corte */}
-                    <div
-                      className={`px-2.5 py-1 rounded-full flex items-center gap-1 text-xs font-black ${
-                        b.breakdown.falha_corte > 0
-                          ? "bg-amber-100 text-amber-950 border border-amber-300"
-                          : "bg-slate-100 text-slate-400 border border-slate-200"
-                      }`}
-                      title="Falhas de Corte"
-                    >
-                      <Scissors className="w-3.5 h-3.5 text-amber-800" />
-                      <span>{b.breakdown.falha_corte} corte</span>
+                    {/* Faixa de Alerta Crítico (se > 3 falhas de tecelagem) */}
+                    {isCritical && (
+                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-300 text-rose-950 text-xs font-black shadow-xs">
+                        <ShieldAlert className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                        <span>Alerta: {b.breakdown.falha_tecelagem} falhas tecelagem (&gt; meta 3)</span>
+                      </div>
+                    )}
+
+                    {/* Camada 2: Placar Símétrico em Grid de 3 Colunas (Nunca vaza da tela) */}
+                    <div className="grid grid-cols-3 gap-1.5 text-center">
+                      {/* Tecelagem */}
+                      <div
+                        className={`p-1.5 rounded-xl border flex flex-col items-center justify-center transition-all ${
+                          b.breakdown.falha_tecelagem > 3
+                            ? "glossy-pill glossy-pill-red text-white"
+                            : b.breakdown.falha_tecelagem > 0
+                            ? "bg-rose-50 text-rose-950 border-rose-200"
+                            : "bg-slate-50 text-slate-400 border-slate-200"
+                        }`}
+                      >
+                        <span className="text-[10px] font-black uppercase flex items-center gap-1">
+                          <ShieldAlert className="w-3 h-3" />
+                          Tecelagem
+                        </span>
+                        <span className="font-mono font-black text-xs sm:text-sm mt-0.5">
+                          {b.breakdown.falha_tecelagem} pçs
+                        </span>
+                      </div>
+
+                      {/* Corte */}
+                      <div
+                        className={`p-1.5 rounded-xl border flex flex-col items-center justify-center transition-all ${
+                          b.breakdown.falha_corte > 0
+                            ? "bg-amber-50 text-amber-950 border-amber-300"
+                            : "bg-slate-50 text-slate-400 border-slate-200"
+                        }`}
+                      >
+                        <span className="text-[10px] font-black uppercase flex items-center gap-1">
+                          <Scissors className="w-3 h-3 text-amber-700" />
+                          Corte
+                        </span>
+                        <span className="font-mono font-black text-xs sm:text-sm mt-0.5">
+                          {b.breakdown.falha_corte} pçs
+                        </span>
+                      </div>
+
+                      {/* Emenda */}
+                      <div
+                        className={`p-1.5 rounded-xl border flex flex-col items-center justify-center transition-all ${
+                          b.breakdown.emenda > 0
+                            ? "bg-sky-50 text-sky-950 border-sky-300"
+                            : "bg-slate-50 text-slate-400 border-slate-200"
+                        }`}
+                      >
+                        <span className="text-[10px] font-black uppercase flex items-center gap-1">
+                          <Layers className="w-3 h-3 text-sky-700" />
+                          Emenda
+                        </span>
+                        <span className="font-mono font-black text-xs sm:text-sm mt-0.5">
+                          {b.breakdown.emenda} pçs
+                        </span>
+                      </div>
                     </div>
 
-                    {/* Badge Emenda */}
-                    <div
-                      className={`px-2.5 py-1 rounded-full flex items-center gap-1 text-xs font-black ${
-                        b.breakdown.emenda > 0
-                          ? "bg-sky-100 text-sky-950 border border-sky-300"
-                          : "bg-slate-100 text-slate-400 border border-slate-200"
-                      }`}
-                      title="Emendas de Bobina"
-                    >
-                      <Layers className="w-3.5 h-3.5 text-sky-700" />
-                      <span>{b.breakdown.emenda} emenda</span>
-                    </div>
+                    {/* Camada 3: Metadados Operacionais Limpos (Rodapé) */}
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-700 font-bold pt-1 border-t border-slate-100">
+                      <span className="inline-flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded-md text-slate-900 border border-slate-200 font-black">
+                        <Cpu className="w-3 h-3 text-sky-700" />
+                        {b.machineName}
+                      </span>
 
-                    {/* Total Geral da Bobina */}
-                    <div className="glossy-pill glossy-pill-navy px-3 py-1 font-mono font-black text-xs sm:text-sm text-white shadow-xs">
-                      {b.totalQuantity} pçs
-                    </div>
-
-                    {/* Toggle Icon */}
-                    <button
-                      type="button"
-                      className="p-1 rounded-lg text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition-colors cursor-pointer"
-                      title={isExpanded ? "Recolher detalhes" : "Expandir detalhes"}
-                    >
-                      {isExpanded ? (
-                        <ChevronUp className="w-5 h-5 stroke-[2.5]" />
-                      ) : (
-                        <ChevronDown className="w-5 h-5 stroke-[2.5]" />
+                      {b.shifts.includes("T1") && (
+                        <span className="px-2 py-0.5 rounded-md bg-sky-50 text-sky-950 border border-sky-300 font-mono text-[10px] font-black">
+                          Turno 1
+                        </span>
                       )}
-                    </button>
+                      {b.shifts.includes("T2") && (
+                        <span className="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-950 border border-indigo-300 font-mono text-[10px] font-black">
+                          Turno 2
+                        </span>
+                      )}
+
+                      <span className="text-slate-500 font-mono text-[10px]">
+                        Último: {formatTime(b.lastLoggedAt)}
+                      </span>
+
+                      {dwInfo?.dataTecelagem && (
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-900 border border-slate-200 font-mono text-[10px] font-bold">
+                          <Calendar className="w-2.5 h-2.5 text-sky-600" />
+                          Tec: {formatDate(dwInfo.dataTecelagem)} {formatTime(dwInfo.dataTecelagem)}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
 

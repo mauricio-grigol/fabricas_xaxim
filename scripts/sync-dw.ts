@@ -41,7 +41,8 @@ import { getSupabaseClient } from "../lib/supabase/client";
 
 async function run() {
   const config = getDwConfig();
-  console.log("=== Sincronizador Data Warehouse -> Supabase ===");
+  const startTime = new Date();
+  console.log(`[${startTime.toLocaleString("pt-BR")}] === Sincronizador Data Warehouse -> Supabase ===`);
   console.log(`Servidor DW : ${config.host}:${config.port}`);
   console.log(`Banco / SGBD: ${config.database} (PostgreSQL)`);
   console.log(`Schema / View: ${config.schema}.${config.view}`);
@@ -75,7 +76,11 @@ async function run() {
     specificBobinas: knownBobinas,
     limit: 10000,
   });
-  console.log("\nResultado da Sincronizacao:", result);
+
+  const endTime = new Date();
+  const elapsedSec = ((endTime.getTime() - startTime.getTime()) / 1000).toFixed(1);
+  console.log(`[${endTime.toLocaleString("pt-BR")}] Tempo total de execucao: ${elapsedSec}s`);
+  console.log("Resultado da Sincronizacao:", result);
 
   if (!result.success) {
     process.exitCode = 1;

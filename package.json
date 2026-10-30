@@ -8,6 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "sync:dw": "tsx scripts/sync-dw.ts",
+    "sync:dw:schedule": "powershell -ExecutionPolicy Bypass -File ./scripts/agendar-tarefa-windows.ps1",
+    "sync:dw:unschedule": "powershell -ExecutionPolicy Bypass -File ./scripts/remover-tarefa-windows.ps1",
     "inspect:dw": "tsx scripts/inspect-dw.ts"
   },
   "dependencies": {

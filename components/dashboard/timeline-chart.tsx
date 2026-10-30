@@ -78,21 +78,21 @@ export function TimelineChart({ records, className }: TimelineChartProps) {
   const maxTotal = Math.max(...days.map((d) => d.total), 10);
 
   return (
-    <div className={cn("glow-card p-5 sm:p-6 flex flex-col justify-between bg-white border-2 border-slate-300 shadow-sm", className)}>
+    <div className={cn("chrome-card p-5 sm:p-6 flex flex-col justify-between", className)}>
       <div>
         {/* Cabeçalho do Gráfico */}
-        <div className="flex items-center justify-between mb-3 pb-3 border-b-2 border-slate-200">
+        <div className="flex items-center justify-between mb-3 pb-3 border-b border-slate-200">
           <div>
             <h3 className="font-heading font-black text-base text-slate-950 flex items-center gap-2">
-              <TrendingDown className="w-4 h-4 text-cyan-700" />
+              <TrendingDown className="w-4 h-4 text-sky-700" />
               <span>Evolução Temporal Diária (Últimos 14 Dias)</span>
             </h3>
-            <p className="text-xs text-slate-700 font-bold">
+            <p className="text-xs text-slate-600 font-bold">
               Tendência de perdas por data com inspeção interativa
             </p>
           </div>
-          <span className="text-xs text-slate-800 font-bold flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-300">
-            <Calendar className="w-3.5 h-3.5 text-cyan-700" />
+          <span className="text-xs text-slate-800 font-bold flex items-center gap-1 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
+            <Calendar className="w-3.5 h-3.5 text-sky-700" />
             Visão Diária
           </span>
         </div>

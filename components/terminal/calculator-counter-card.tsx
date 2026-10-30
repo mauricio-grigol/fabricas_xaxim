@@ -27,46 +27,40 @@ export function CalculatorCounterCard({
 }: CalculatorCounterCardProps) {
   const themeStyles = {
     rose: {
-      cardBorder: "border-rose-400 hover:border-rose-500",
-      topBanner: "bg-rose-600 text-white",
-      badge: "bg-rose-100 text-rose-900 border-rose-300",
+      cardBorder: "border-rose-300/80 hover:border-rose-400",
+      topBanner: "glossy-pill glossy-pill-red text-white",
+      badge: "glossy-pill glossy-pill-red text-white",
       categoryText: "text-rose-950",
       displayChamber:
-        "bg-gradient-to-b from-rose-50 via-rose-100/60 to-rose-100 border-2 border-rose-300 shadow-[inset_0_2px_6px_rgba(225,29,72,0.12)]",
-      displaySub: "text-rose-800",
+        "bg-gradient-to-b from-rose-50/70 via-rose-100/30 to-white border-2 border-rose-200/80 shadow-[inset_0_2px_5px_rgba(225,29,72,0.08)]",
+      displaySub: "text-rose-900",
       displayCount: "text-slate-950",
-      btnMinus:
-        "bg-rose-100 hover:bg-rose-200 active:bg-rose-300 border-2 border-rose-400 text-rose-900 shadow-sm",
-      btnPlus:
-        "bg-gradient-to-r from-rose-600 via-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white border-2 border-rose-700 shadow-lg shadow-rose-600/30",
+      btnMinus: "glossy-pill glossy-pill-white text-rose-950 border-rose-300",
+      btnPlus: "glossy-pill glossy-pill-red text-white",
     },
     amber: {
-      cardBorder: "border-amber-400 hover:border-amber-500",
-      topBanner: "bg-amber-600 text-white",
-      badge: "bg-amber-100 text-amber-950 border-amber-300",
+      cardBorder: "border-amber-300/80 hover:border-amber-400",
+      topBanner: "glossy-pill glossy-pill-amber text-slate-950",
+      badge: "glossy-pill glossy-pill-amber text-slate-950",
       categoryText: "text-amber-950",
       displayChamber:
-        "bg-gradient-to-b from-amber-50 via-amber-100/60 to-amber-100 border-2 border-amber-300 shadow-[inset_0_2px_6px_rgba(217,119,6,0.12)]",
-      displaySub: "text-amber-800",
+        "bg-gradient-to-b from-amber-50/70 via-amber-100/30 to-white border-2 border-amber-200/80 shadow-[inset_0_2px_5px_rgba(245,158,11,0.08)]",
+      displaySub: "text-amber-900",
       displayCount: "text-slate-950",
-      btnMinus:
-        "bg-amber-100 hover:bg-amber-200 active:bg-amber-300 border-2 border-amber-400 text-amber-950 shadow-sm",
-      btnPlus:
-        "bg-gradient-to-r from-amber-600 via-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white border-2 border-amber-700 shadow-lg shadow-amber-600/30",
+      btnMinus: "glossy-pill glossy-pill-white text-amber-950 border-amber-300",
+      btnPlus: "glossy-pill glossy-pill-amber text-slate-950",
     },
     cyan: {
-      cardBorder: "border-cyan-400 hover:border-cyan-500",
-      topBanner: "bg-cyan-600 text-white",
-      badge: "bg-cyan-100 text-cyan-950 border-cyan-300",
-      categoryText: "text-cyan-950",
+      cardBorder: "border-sky-300/80 hover:border-sky-400",
+      topBanner: "glossy-pill glossy-pill-blue text-white",
+      badge: "glossy-pill glossy-pill-blue text-white",
+      categoryText: "text-sky-950",
       displayChamber:
-        "bg-gradient-to-b from-cyan-50 via-cyan-100/60 to-cyan-100 border-2 border-cyan-300 shadow-[inset_0_2px_6px_rgba(8,145,178,0.12)]",
-      displaySub: "text-cyan-800",
+        "bg-gradient-to-b from-sky-50/70 via-sky-100/30 to-white border-2 border-sky-200/80 shadow-[inset_0_2px_5px_rgba(2,132,199,0.08)]",
+      displaySub: "text-sky-900",
       displayCount: "text-slate-950",
-      btnMinus:
-        "bg-cyan-100 hover:bg-cyan-200 active:bg-cyan-300 border-2 border-cyan-400 text-cyan-950 shadow-sm",
-      btnPlus:
-        "bg-gradient-to-r from-cyan-600 via-cyan-600 to-cyan-500 hover:from-cyan-500 hover:to-cyan-400 text-white border-2 border-cyan-700 shadow-lg shadow-cyan-600/30",
+      btnMinus: "glossy-pill glossy-pill-white text-sky-950 border-sky-300",
+      btnPlus: "glossy-pill glossy-pill-blue text-white",
     },
   }[colorTheme];
 
@@ -88,16 +82,16 @@ export function CalculatorCounterCard({
   return (
     <div
       className={cn(
-        "bg-white rounded-2xl p-2 sm:p-3 lg:p-4 border-2 flex flex-col justify-between h-full select-none transition-all shadow-md min-h-0",
+        "chrome-card p-2 sm:p-3 lg:p-4 border-2 flex flex-col justify-between h-full select-none transition-all shadow-md min-h-0",
         themeStyles.cardBorder,
         isDisabled && "opacity-90"
       )}
     >
-      {/* Cabecalho com contraste nitido */}
-      <div className="flex items-center justify-between gap-2 pb-1.5 sm:pb-2 border-b-2 border-slate-200 shrink-0">
+      {/* Cabecalho com contraste nitido no estilo cápsula glossy */}
+      <div className="flex items-center justify-between gap-2 pb-1.5 sm:pb-2 border-b border-slate-200/90 shrink-0">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-          <div className={cn("p-1.5 sm:p-2 rounded-xl shrink-0 shadow-sm", themeStyles.topBanner)}>
-            <Icon className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
+          <div className={cn("w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0 shadow-xs", themeStyles.topBanner)}>
+            <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
           </div>
           <h3
             className={cn(
@@ -110,7 +104,7 @@ export function CalculatorCounterCard({
         </div>
         <span
           className={cn(
-            "text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-lg border shrink-0",
+            "text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full shrink-0 shadow-xs",
             themeStyles.badge
           )}
         >
@@ -126,13 +120,13 @@ export function CalculatorCounterCard({
       <div className="my-auto py-0.5 sm:py-1 flex flex-col items-center justify-center flex-1 min-h-0">
         <div
           className={cn(
-            "w-full py-1.5 sm:py-2.5 px-2 rounded-2xl border-2 flex flex-col items-center justify-center transition-colors shadow-inner",
+            "w-full py-1.5 sm:py-2.5 px-2 rounded-2xl flex flex-col items-center justify-center transition-colors shadow-inner",
             themeStyles.displayChamber
           )}
         >
           <span
             className={cn(
-              "text-[9px] sm:text-[10px] font-extrabold uppercase tracking-widest mb-0.5",
+              "text-[9px] sm:text-[10px] font-black uppercase tracking-widest mb-0.5",
               themeStyles.displaySub
             )}
           >
@@ -148,7 +142,7 @@ export function CalculatorCounterCard({
           </div>
           <span
             className={cn(
-              "text-[9px] sm:text-[10px] font-bold mt-0.5",
+              "text-[9px] sm:text-[10px] font-extrabold mt-0.5",
               themeStyles.displaySub
             )}
           >
@@ -157,15 +151,15 @@ export function CalculatorCounterCard({
         </div>
       </div>
 
-      {/* Botoes Grandes de Acao (+ e -) */}
-      <div className="flex items-center gap-1.5 sm:gap-2 pt-1 sm:pt-1.5 shrink-0">
+      {/* Botoes Grandes de Acao (+ e -) no Estilo Cápsula Glossy 3D */}
+      <div className="flex items-center gap-1.5 sm:gap-2.5 pt-1 sm:pt-1.5 shrink-0">
         {/* Botao Diminuir (-) */}
         <button
           type="button"
           onClick={handleMinus}
           disabled={count <= 0 || isLoading || isDisabled}
           className={cn(
-            "w-12 sm:w-14 lg:w-16 h-12 sm:h-14 lg:h-16 rounded-xl sm:rounded-2xl flex flex-col items-center justify-center font-black transition-all cursor-pointer active:scale-95 disabled:opacity-25 disabled:cursor-not-allowed shrink-0",
+            "w-12 sm:w-14 lg:w-16 h-12 sm:h-14 lg:h-16 rounded-2xl flex flex-col items-center justify-center font-black transition-all cursor-pointer active:scale-95 disabled:opacity-25 disabled:cursor-not-allowed shrink-0",
             themeStyles.btnMinus
           )}
           title="Diminuir uma peça (-1)"
@@ -176,13 +170,13 @@ export function CalculatorCounterCard({
           </span>
         </button>
 
-        {/* Botao Aumentar (+) */}
+        {/* Botao Aumentar (+) Cápsula Glossy Vibrante com Glow */}
         <button
           type="button"
           onClick={handlePlus}
           disabled={isLoading}
           className={cn(
-            "flex-1 h-12 sm:h-14 lg:h-16 rounded-xl sm:rounded-2xl flex flex-col items-center justify-center font-black transition-all cursor-pointer active:scale-[0.98]",
+            "flex-1 h-12 sm:h-14 lg:h-16 rounded-2xl flex flex-col items-center justify-center font-black transition-all cursor-pointer active:scale-[0.98]",
             themeStyles.btnPlus
           )}
           title={isDisabled ? "Identifique a bobina para apontar" : "Adicionar uma peça (+1)"}

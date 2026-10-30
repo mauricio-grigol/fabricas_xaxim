@@ -27,14 +27,14 @@ export function BobinaWarningModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="glow-card max-w-md w-full p-5 sm:p-6 bg-white shadow-2xl rounded-2xl border-4 border-amber-500 space-y-4">
+      <div className="chrome-card max-w-md w-full p-5 sm:p-6 space-y-4 border-2 border-amber-400/80 shadow-2xl">
         {/* Topo do Alerta */}
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 border-2 border-amber-300 flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-500 text-slate-950 flex items-center justify-center shrink-0 shadow-md shadow-amber-500/25 border border-amber-300">
             <AlertTriangle className="w-7 h-7 stroke-[2.5]" />
           </div>
           <div>
-            <span className="text-[11px] font-black uppercase tracking-wider text-amber-700 block">
+            <span className="text-[11px] font-black uppercase tracking-wider text-amber-800 block">
               Trava de Segurança Poka-Yoke
             </span>
             <h2 className="font-heading font-black text-lg text-slate-950 leading-tight">
@@ -44,8 +44,8 @@ export function BobinaWarningModal({
         </div>
 
         {/* Destaque do Código Digitado */}
-        <div className="p-3.5 rounded-xl bg-amber-50 border-2 border-amber-300 text-center space-y-1">
-          <span className="text-[11px] font-extrabold uppercase text-amber-900 block">
+        <div className="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-300 text-center space-y-1 shadow-inner">
+          <span className="text-[11px] font-black uppercase text-amber-900 block">
             Código Informado:
           </span>
           <div className="font-mono font-black text-2xl sm:text-3xl tracking-wider text-slate-950 select-all">
@@ -58,7 +58,7 @@ export function BobinaWarningModal({
           <p className="font-black text-sm sm:text-base leading-snug text-slate-950">
             Esta etiqueta não existe no nosso banco de dados. Tem certeza de que o código está correto?
           </p>
-          <p className="text-xs text-slate-600 font-medium leading-relaxed">
+          <p className="text-xs text-slate-600 font-bold leading-relaxed">
             Se for uma bobina recém-saída do tear ou de teste fabril, você pode prosseguir mesmo assim. Caso contrário, volte e corrija para evitar apontamentos com etiqueta errada.
           </p>
         </div>
@@ -69,7 +69,7 @@ export function BobinaWarningModal({
           <button
             type="button"
             onClick={onCancel}
-            className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-900 font-black text-sm transition-colors cursor-pointer shadow-sm active:scale-98"
+            className="glossy-pill glossy-pill-white flex items-center justify-center gap-2 py-3 px-4 text-slate-950 font-black text-sm cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
             <span>Não, corrigir</span>
@@ -79,7 +79,7 @@ export function BobinaWarningModal({
           <button
             type="button"
             onClick={onConfirm}
-            className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 border-amber-600 bg-amber-500 hover:bg-amber-400 text-white font-black text-sm transition-colors cursor-pointer shadow-md active:scale-98"
+            className="glossy-pill glossy-pill-amber flex items-center justify-center gap-2 py-3 px-4 text-slate-950 font-black text-sm cursor-pointer"
           >
             <Check className="w-4 h-4 stroke-[3]" />
             <span>Sim, registrar</span>

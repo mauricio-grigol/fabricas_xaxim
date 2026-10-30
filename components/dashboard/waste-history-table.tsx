@@ -61,32 +61,32 @@ export function WasteHistoryTable({
   };
 
   return (
-    <div className={cn("glow-card p-5 sm:p-6 space-y-4", className)}>
+    <div className={cn("chrome-card p-5 sm:p-6 space-y-4", className)}>
       {/* Cabecalho e Controles de Filtros */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b-2 border-slate-200">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-200">
         <div>
           <h3 className="font-heading font-extrabold text-base text-slate-950 flex items-center gap-2">
-            <Clock className="w-4 h-4 text-cyan-600" />
+            <Clock className="w-4 h-4 text-sky-600" />
             <span>Histórico de Lançamentos em Tempo Real</span>
           </h3>
-          <p className="text-xs text-slate-700 font-bold">
+          <p className="text-xs text-slate-600 font-bold">
             {filtered.length} registro(s) no filtro selecionado
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Periodo */}
-          <div className="flex rounded-lg border-2 border-slate-300 p-0.5 bg-slate-100 text-xs">
+          <div className="flex rounded-full border border-slate-300 p-1 bg-slate-100 text-xs">
             {(["today", "month", "all"] as const).map((p) => (
               <button
                 key={p}
                 type="button"
                 onClick={() => setPeriodFilter(p)}
                 className={cn(
-                  "px-2.5 py-1 rounded-md font-bold transition-colors cursor-pointer capitalize",
+                  "px-3 py-1 rounded-full font-bold transition-colors cursor-pointer capitalize text-xs",
                   periodFilter === p
-                    ? "bg-white text-cyan-800 font-black shadow-sm"
-                    : "text-slate-700 hover:text-slate-950"
+                    ? "glossy-pill glossy-pill-navy text-white text-[11px]"
+                    : "text-slate-700 hover:text-slate-950 text-[11px]"
                 )}
               >
                 {p === "today" ? "Hoje" : p === "month" ? "Mês" : "Todos"}

@@ -210,26 +210,26 @@ export function BarcodeScannerModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto">
-      <div className="glow-card max-w-lg w-full p-4 sm:p-6 space-y-3 sm:space-y-4 bg-white shadow-2xl max-h-[94dvh] overflow-y-auto my-auto border-2 border-slate-300 rounded-2xl">
+      <div className="chrome-card max-w-lg w-full p-4 sm:p-6 space-y-3 sm:space-y-4 max-h-[94dvh] overflow-y-auto my-auto border border-slate-200/80 shadow-2xl">
         {/* Header do Scanner */}
-        <div className="flex items-center justify-between pb-2.5 sm:pb-3 border-b-2 border-slate-200">
+        <div className="flex items-center justify-between pb-2.5 sm:pb-3 border-b border-slate-200">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-cyan-100 text-cyan-800 flex items-center justify-center border border-cyan-300 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-b from-sky-500 to-sky-600 text-white flex items-center justify-center shadow-md shadow-sky-500/25 border border-sky-400 shrink-0">
               <ScanLine className="w-5 h-5 stroke-[2.5]" />
             </div>
             <div>
               <h2 className="font-heading font-black text-sm sm:text-base text-slate-950">
                 Leitor de Etiqueta da Bobina (Poka-Yoke)
               </h2>
-              <p className="text-[11px] text-slate-700 font-bold">
-                Padrão fabril: Inicia com <strong className="text-cyan-800 font-black">1000</strong> e possui 13 dígitos (salva 12)
+              <p className="text-[11px] text-slate-600 font-bold">
+                Padrão fabril: Inicia com <strong className="text-sky-700 font-black">1000</strong> e possui 13 dígitos (salva 12)
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-600 hover:text-slate-950 hover:bg-slate-100 cursor-pointer"
+            className="p-1.5 rounded-full text-slate-500 hover:text-slate-950 hover:bg-slate-100 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -299,7 +299,7 @@ export function BarcodeScannerModal({
             <button
               type="submit"
               disabled={!manualResult.isValid}
-              className="px-4 sm:px-5 py-2.5 rounded-xl font-heading font-black text-xs bg-cyan-600 hover:bg-cyan-500 text-white shadow-md border-2 border-cyan-700 cursor-pointer disabled:opacity-40 whitespace-nowrap active:scale-95 transition-all flex items-center gap-1.5"
+              className="glossy-pill glossy-pill-blue px-4 sm:px-5 py-2.5 text-xs text-white cursor-pointer disabled:opacity-40 whitespace-nowrap flex items-center gap-1.5"
             >
               <Check className="w-4 h-4 stroke-[2.5]" />
               <span>Iniciar Bobina</span>

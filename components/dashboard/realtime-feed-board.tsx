@@ -214,7 +214,7 @@ export function RealtimeFeedBoard({
   return (
     <div
       className={cn(
-        "glow-card p-5 sm:p-6 space-y-4 bg-white border-2 border-slate-300 shadow-sm",
+        "chrome-card p-5 sm:p-6 space-y-4",
         className
       )}
     >
@@ -346,15 +346,15 @@ export function RealtimeFeedBoard({
           </div>
 
           {/* Filtro de Janela Temporal: Hoje | 24 Horas | Todos */}
-          <div className="flex items-center bg-white p-0.5 rounded-lg border-2 border-slate-300 text-xs font-bold shrink-0">
+          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-full border border-slate-300 text-xs font-bold shrink-0">
             <button
               type="button"
               onClick={() => setSelectedPeriod("today")}
               className={cn(
-                "px-2.5 py-1 rounded-md transition-all cursor-pointer",
+                "px-3 py-1 rounded-full transition-all cursor-pointer text-xs font-black",
                 selectedPeriod === "today"
-                  ? "bg-slate-900 text-white font-black"
-                  : "text-slate-700 hover:text-slate-950"
+                  ? "glossy-pill glossy-pill-navy text-white text-[11px]"
+                  : "text-slate-700 hover:text-slate-950 text-[11px]"
               )}
             >
               Hoje (Ao Vivo)
@@ -363,10 +363,10 @@ export function RealtimeFeedBoard({
               type="button"
               onClick={() => setSelectedPeriod("24h")}
               className={cn(
-                "px-2.5 py-1 rounded-md transition-all cursor-pointer",
+                "px-3 py-1 rounded-full transition-all cursor-pointer text-xs font-black",
                 selectedPeriod === "24h"
-                  ? "bg-slate-900 text-white font-black"
-                  : "text-slate-700 hover:text-slate-950"
+                  ? "glossy-pill glossy-pill-navy text-white text-[11px]"
+                  : "text-slate-700 hover:text-slate-950 text-[11px]"
               )}
             >
               Últimas 24h
@@ -375,10 +375,10 @@ export function RealtimeFeedBoard({
               type="button"
               onClick={() => setSelectedPeriod("all")}
               className={cn(
-                "px-2.5 py-1 rounded-md transition-all cursor-pointer",
+                "px-3 py-1 rounded-full transition-all cursor-pointer text-xs font-black",
                 selectedPeriod === "all"
-                  ? "bg-slate-900 text-white font-black"
-                  : "text-slate-700 hover:text-slate-950"
+                  ? "glossy-pill glossy-pill-navy text-white text-[11px]"
+                  : "text-slate-700 hover:text-slate-950 text-[11px]"
               )}
             >
               Histórico Completo

@@ -27,57 +27,60 @@ export function MetricCard({
   className,
   children,
 }: MetricCardProps) {
-  const colorMap = {
-    cyan: "text-cyan-700 bg-cyan-100 border-2 border-cyan-300 shadow-sm",
-    violet: "text-violet-700 bg-violet-100 border-2 border-violet-300 shadow-sm",
-    emerald: "text-emerald-700 bg-emerald-100 border-2 border-emerald-300 shadow-sm",
-    amber: "text-amber-900 bg-amber-100 border-2 border-amber-300 shadow-sm",
-    rose: "text-rose-700 bg-rose-100 border-2 border-rose-300 shadow-sm",
-  };
+  const iconPillStyle = {
+    cyan: "glossy-pill glossy-pill-blue",
+    violet: "glossy-pill glossy-pill-navy",
+    emerald: "glossy-pill glossy-pill-slate",
+    amber: "glossy-pill glossy-pill-amber",
+    rose: "glossy-pill glossy-pill-red",
+  }[accentColor];
 
   return (
     <div
       className={cn(
-        "glow-card p-5 relative overflow-hidden bg-white border-2 border-slate-200 shadow-sm h-full flex flex-col justify-between",
+        "chrome-card p-4 sm:p-5 relative overflow-hidden bg-white border border-slate-200/90 shadow-sm h-full flex flex-col justify-between",
         className
       )}
     >
       <div>
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-xs uppercase tracking-wider font-extrabold text-slate-700">
+        <div className="flex items-center justify-between mb-2.5">
+          <span className="text-[11px] sm:text-xs uppercase tracking-wider font-black text-slate-900">
             {title}
           </span>
-          <div className={cn("p-2.5 rounded-xl border transition-colors", colorMap[accentColor])}>
-            <Icon className="w-5 h-5 stroke-[2.5]" />
+          <div className={cn("w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shrink-0", iconPillStyle)}>
+            <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.5]" />
           </div>
         </div>
+
         {typeof value === "string" || typeof value === "number" ? (
-          <div className="text-3xl font-extrabold font-heading text-slate-950 mb-1 tracking-tight">
+          <div className="text-2xl sm:text-3xl font-black font-heading text-slate-950 mb-1 tracking-tight">
             {value}
           </div>
         ) : (
           <div className="mb-1">{value}</div>
         )}
+
         {(subtitle || trend) && (
-          <div className="flex items-center gap-2 text-xs text-slate-600 font-medium pt-1">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-700 font-bold pt-1">
             {trend && (
               <span
                 className={cn(
-                  "font-bold px-2 py-0.5 rounded-md border text-[11px]",
+                  "font-black px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] border shadow-2xs",
                   trend.isNeutral
-                    ? "bg-slate-100 text-slate-800 border-slate-300"
+                    ? "bg-slate-100 text-slate-900 border-slate-300"
                     : trend.isPositive
-                    ? "bg-emerald-100 text-emerald-800 border-emerald-300"
-                    : "bg-rose-100 text-rose-800 border-rose-300"
+                    ? "bg-emerald-50 text-emerald-950 border-emerald-300"
+                    : "bg-rose-50 text-rose-950 border-rose-300"
                 )}
               >
                 {trend.value}
               </span>
             )}
-            {subtitle && <span>{subtitle}</span>}
+            {subtitle && <span className="text-slate-600 font-semibold">{subtitle}</span>}
           </div>
         )}
       </div>
+
       {children && <div className="mt-3">{children}</div>}
     </div>
   );

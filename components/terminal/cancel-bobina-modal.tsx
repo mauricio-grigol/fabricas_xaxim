@@ -42,27 +42,27 @@ export function CancelBobinaModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-150 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 border-2 border-rose-400 shadow-2xl space-y-4 max-h-[94dvh] overflow-y-auto my-auto animate-in zoom-in-95 duration-150">
+      <div className="chrome-card max-w-md w-full p-5 sm:p-6 space-y-4 max-h-[94dvh] overflow-y-auto my-auto animate-in zoom-in-95 duration-150 border-2 border-rose-300/80 shadow-2xl">
         {/* Cabeçalho de Alerta */}
         <div className="text-center space-y-2 pb-1">
-          <div className="inline-flex p-3 rounded-2xl bg-rose-100 text-rose-700 border-2 border-rose-300 shadow-sm">
+          <div className="inline-flex p-3 rounded-2xl bg-gradient-to-b from-rose-500 to-rose-600 text-white border border-rose-400 shadow-md shadow-rose-500/25">
             <AlertTriangle className="w-8 h-8 stroke-[2.5]" />
           </div>
           <div>
-            <h2 className="font-heading font-black text-xl sm:text-2xl text-slate-900 tracking-tight">
+            <h2 className="font-heading font-black text-xl sm:text-2xl text-slate-950 tracking-tight">
               Deseja realmente cancelar?
             </h2>
-            <p className="text-xs sm:text-sm text-rose-600 font-bold mt-1">
+            <p className="text-xs sm:text-sm text-rose-700 font-bold mt-1">
               As informações serão perdidas permanentemente!
             </p>
           </div>
         </div>
 
         {/* Detalhes do que será descartado */}
-        <div className="p-3.5 sm:p-4 rounded-2xl border-2 border-slate-300 bg-slate-50 space-y-2 text-xs">
+        <div className="p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 bg-slate-50/70 space-y-2 text-xs shadow-inner">
           <div className="flex items-center justify-between text-slate-900 font-bold">
             <span>Bobina em andamento:</span>
-            <span className="font-mono font-black text-sm text-slate-950 bg-white px-2 py-0.5 rounded-lg border-2 border-slate-300">
+            <span className="font-mono font-black text-sm text-slate-950 bg-white px-2.5 py-0.5 rounded-lg border border-slate-300 shadow-xs">
               {bobinaNumero || "Não identificada"}
             </span>
           </div>
@@ -75,23 +75,23 @@ export function CancelBobinaModal({
           </div>
 
           {totalCounts > 0 && (
-            <div className="grid grid-cols-3 gap-1.5 pt-1.5 border-t-2 border-slate-200 text-[10px] font-bold text-center">
-              <div className="p-1.5 rounded-lg bg-white border-2 border-slate-200">
+            <div className="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-slate-200 text-[10px] font-bold text-center">
+              <div className="p-1.5 rounded-xl bg-white border border-slate-200 shadow-xs">
                 <span className="text-slate-700 block font-bold">Tecelagem</span>
                 <span className="text-rose-950 font-black">{breakdown.falha_tecelagem} pçs</span>
               </div>
-              <div className="p-1.5 rounded-lg bg-white border-2 border-slate-200">
+              <div className="p-1.5 rounded-xl bg-white border border-slate-200 shadow-xs">
                 <span className="text-slate-700 block font-bold">Corte</span>
                 <span className="text-amber-950 font-black">{breakdown.falha_corte} pçs</span>
               </div>
-              <div className="p-1.5 rounded-lg bg-white border-2 border-slate-200">
+              <div className="p-1.5 rounded-xl bg-white border border-slate-200 shadow-xs">
                 <span className="text-slate-700 block font-bold">Emenda</span>
-                <span className="text-cyan-950 font-black">{breakdown.emenda} pçs</span>
+                <span className="text-sky-950 font-black">{breakdown.emenda} pçs</span>
               </div>
             </div>
           )}
 
-          <p className="text-[11px] text-slate-800 font-bold text-center pt-1">
+          <p className="text-[11px] text-slate-700 font-bold text-center pt-1">
             Nenhum dado deste lote será gravado no banco de dados. A tela será reiniciada.
           </p>
         </div>
@@ -102,7 +102,7 @@ export function CancelBobinaModal({
             type="button"
             onClick={onClose}
             autoFocus
-            className="flex-1 h-12 sm:h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-heading font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 border-2 border-slate-300 cursor-pointer active:scale-95 transition-all shadow-sm"
+            className="glossy-pill glossy-pill-white flex-1 h-12 sm:h-14 text-slate-950 font-heading font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
             <span>Não, Voltar</span>
@@ -111,7 +111,7 @@ export function CancelBobinaModal({
           <button
             type="button"
             onClick={onConfirmCancel}
-            className="flex-1 h-12 sm:h-14 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-heading font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 border-2 border-rose-700 cursor-pointer active:scale-95 transition-all shadow-lg shadow-rose-600/25"
+            className="glossy-pill glossy-pill-red flex-1 h-12 sm:h-14 text-white font-heading font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Trash2 className="w-4 h-4 stroke-[2.5]" />
             <span>Sim, Cancelar</span>

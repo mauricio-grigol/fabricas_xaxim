@@ -47,14 +47,14 @@ export function WasteMatrixTable({ records, machines, className }: WasteMatrixTa
   };
 
   return (
-    <div className={cn("glow-card p-5 sm:p-6 space-y-4 bg-white border-2 border-slate-300 shadow-sm", className)}>
-      <div className="flex items-center justify-between pb-3 border-b-2 border-slate-200">
+    <div className={cn("chrome-card p-5 sm:p-6 space-y-4", className)}>
+      <div className="flex items-center justify-between pb-3 border-b border-slate-200">
         <div>
-          <h3 className="font-heading font-extrabold text-base text-slate-900 flex items-center gap-2">
-            <Grid3X3 className="w-4 h-4 text-cyan-700" />
+          <h3 className="font-heading font-extrabold text-base text-slate-950 flex items-center gap-2">
+            <Grid3X3 className="w-4 h-4 text-sky-700" />
             <span>Matriz Cruzada: Postos de Trabalho x Defeitos</span>
           </h3>
-          <p className="text-xs text-slate-500 font-medium">
+          <p className="text-xs text-slate-600 font-bold">
             Mapeamento térmico de peças perdidas por máquina e causa
           </p>
         </div>

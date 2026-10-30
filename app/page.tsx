@@ -168,28 +168,35 @@ export default function DashboardPage() {
 
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-5 flex-1">
         {/* Banner de Acesso Direto ao Modo Tablet em Linha de Producao */}
-        <div className="bg-cyan-700 text-white px-4 py-2.5 rounded-2xl flex flex-wrap items-center justify-between gap-2 shadow-md border-2 border-cyan-800">
-          <div className="flex items-center gap-2.5 text-xs sm:text-sm font-black">
-            <Tablet className="w-5 h-5 text-cyan-200 shrink-0" />
-            <span>Usando o tablet na fábrica? Abra o Terminal de Apontamentos sem distrações.</span>
+        <div className="chrome-card bg-gradient-to-r from-slate-950 via-slate-900 to-blue-950 text-white p-3.5 sm:p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-lg border border-slate-700">
+          <div className="flex items-center gap-3 text-xs sm:text-sm font-bold">
+            <div className="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-400/30 flex items-center justify-center shrink-0">
+              <Tablet className="w-4 h-4 stroke-[2.5]" />
+            </div>
+            <div>
+              <span className="text-white font-black block">Usando o tablet no chão de fábrica?</span>
+              <span className="text-slate-300 text-xs font-medium">Abra o terminal com botões táteis gigantes e leitura ótica.</span>
+            </div>
           </div>
           <Link
             href="/terminal"
-            className="px-3.5 py-1.5 rounded-xl bg-white text-cyan-900 font-heading font-black text-xs shadow-sm hover:bg-cyan-50 transition-all cursor-pointer active:scale-95"
+            className="glossy-pill glossy-pill-blue px-4 py-2 text-xs"
           >
             Abrir Modo Tablet
           </Link>
         </div>
 
         {/* Barra de Filtro Global de Bobina */}
-        <section className="glow-card p-3.5 flex flex-wrap items-center justify-between gap-3 bg-white border-2 border-slate-300 shadow-sm">
-          <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-            <QrCode className="w-4 h-4 text-cyan-700" />
+        <section className="chrome-card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-black text-slate-950">
+            <div className="w-7 h-7 rounded-lg bg-sky-100 text-sky-800 border border-sky-300 flex items-center justify-center shrink-0">
+              <QrCode className="w-4 h-4" />
+            </div>
             <span>Filtro Geral por Bobina:</span>
             <select
               value={selectedBobina}
               onChange={(e) => setSelectedBobina(e.target.value)}
-              className="text-xs px-3 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-900 font-mono font-bold focus:outline-none focus:ring-1 focus:ring-cyan-500"
+              className="text-xs px-3 py-1.5 rounded-full border-2 border-slate-300 bg-white text-slate-950 font-mono font-black focus:outline-none focus:ring-2 focus:ring-sky-500 shadow-xs"
             >
               <option value="all">Todas as Bobinas ({distinctBobinas.length} bobinas)</option>
               {distinctBobinas.map((b) => (
@@ -204,9 +211,9 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setSelectedBobina("all")}
-              className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border-2 border-rose-300 hover:bg-rose-100 cursor-pointer transition-colors"
+              className="glossy-pill glossy-pill-red px-3 py-1 text-xs gap-1.5"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-3.5 h-3.5 stroke-[3]" />
               <span>Limpar Filtro ({selectedBobina})</span>
             </button>
           )}

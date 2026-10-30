@@ -43,17 +43,17 @@ export function ParetoAnalysis({ records, machines }: ParetoAnalysisProps) {
   const topDriver = paretoItems[0];
 
   return (
-    <div className="glow-card p-5 sm:p-6 flex flex-col justify-between">
+    <div className="chrome-card p-5 sm:p-6 flex flex-col justify-between">
       <div>
-        <div className="flex items-center justify-between mb-4 pb-3 border-b-2 border-slate-200">
+        <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
           <div>
             <h3 className="font-heading font-black text-base text-slate-950 flex items-center gap-2">
               <Target className="w-4 h-4 text-rose-600" />
               <span>Priorização Estratégica (Curva de Pareto)</span>
             </h3>
-            <p className="text-xs text-slate-700 font-bold">Focos prioritários de intervenção corretiva</p>
+            <p className="text-xs text-slate-600 font-bold">Focos prioritários de intervenção corretiva</p>
           </div>
-          <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300">
+          <span className="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-200">
             Regra 80/20
           </span>
         </div>

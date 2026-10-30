@@ -145,22 +145,22 @@ export function TearRankingChart({
   return (
     <div
       className={cn(
-        "glow-card p-5 sm:p-6 bg-white border-2 border-slate-300 rounded-2xl shadow-sm space-y-5",
+        "chrome-card p-5 sm:p-6 space-y-5",
         className
       )}
     >
       {/* Header do Grafico de Ranking */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b-2 border-slate-200">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-200">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-rose-100 text-rose-800 border-2 border-rose-300">
+          <div className="flex items-center gap-2.5">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-b from-rose-500 to-rose-600 text-white flex items-center justify-center shadow-md shadow-rose-500/25 border border-rose-400/50">
               <Trophy className="w-5 h-5 stroke-[2.5]" />
             </div>
             <div>
               <h3 className="font-heading font-black text-base sm:text-lg text-slate-950">
                 Ranking de Teares por Incidência de Falhas
               </h3>
-              <p className="text-xs text-slate-700 font-bold">
+              <p className="text-xs text-slate-600 font-bold">
                 Ordem decrescente de perdas geradas na Tecelagem por tear de origem (Rastreabilidade DW)
               </p>
             </div>
@@ -172,11 +172,11 @@ export function TearRankingChart({
           {/* Badge da Origem dos Dados */}
           <div
             className={cn(
-              "flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-black border-2",
+              "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black border shadow-xs",
               dwSource === "direct_dw"
-                ? "bg-emerald-50 text-emerald-900 border-emerald-300"
+                ? "bg-emerald-50 text-emerald-950 border-emerald-300"
                 : dwSource === "supabase_cache"
-                ? "bg-cyan-50 text-cyan-950 border-cyan-300"
+                ? "bg-sky-50 text-sky-950 border-sky-300"
                 : "bg-amber-50 text-amber-950 border-amber-300"
             )}
             title={dwMessage}
@@ -196,7 +196,7 @@ export function TearRankingChart({
               type="button"
               onClick={handleRefresh}
               disabled={isRefreshing}
-              className="p-1.5 rounded-xl border-2 border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-950 cursor-pointer disabled:opacity-50 transition-colors"
+              className="glossy-pill glossy-pill-white p-2 cursor-pointer disabled:opacity-50"
               title="Recarregar dados do DW"
             >
               <RefreshCw className={cn("w-4 h-4", isRefreshing && "animate-spin")} />
@@ -204,17 +204,17 @@ export function TearRankingChart({
           )}
 
           {/* Seletor de Top Teares */}
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-300">
+          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-full border border-slate-300">
             {[5, 10, 0].map((lim) => (
               <button
                 key={lim}
                 type="button"
                 onClick={() => setTopLimit(lim)}
                 className={cn(
-                  "px-2 py-0.5 text-xs font-black rounded-lg transition-all cursor-pointer",
+                  "px-3 py-1 text-xs font-black rounded-full transition-all cursor-pointer",
                   topLimit === lim
-                    ? "bg-white text-slate-950 shadow-sm border border-slate-300"
-                    : "text-slate-600 hover:text-slate-950"
+                    ? "glossy-pill glossy-pill-navy text-white text-[11px]"
+                    : "text-slate-700 hover:text-slate-950 text-[11px]"
                 )}
               >
                 {lim === 0 ? "Todos" : `Top ${lim}`}
@@ -225,9 +225,9 @@ export function TearRankingChart({
       </div>
 
       {/* Barra de Filtros de Falha */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-xs font-black uppercase text-slate-600 mr-1 flex items-center gap-1">
-          <Filter className="w-3.5 h-3.5 text-slate-700" />
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-black uppercase text-slate-700 mr-1 flex items-center gap-1">
+          <Filter className="w-3.5 h-3.5 text-slate-800" />
           <span>Falha:</span>
         </span>
 
@@ -235,10 +235,10 @@ export function TearRankingChart({
           type="button"
           onClick={() => setSelectedType("all")}
           className={cn(
-            "px-3 py-1 rounded-xl text-xs font-black border-2 transition-all cursor-pointer",
+            "glossy-pill text-xs px-3.5 py-1.5 cursor-pointer",
             selectedType === "all"
-              ? "bg-slate-900 text-white border-slate-900 shadow-sm"
-              : "bg-white text-slate-800 border-slate-300 hover:border-slate-400"
+              ? "glossy-pill-navy text-white"
+              : "glossy-pill-white text-slate-900"
           )}
         >
           Todas as Falhas
@@ -248,10 +248,10 @@ export function TearRankingChart({
           type="button"
           onClick={() => setSelectedType("falha_tecelagem")}
           className={cn(
-            "px-3 py-1 rounded-xl text-xs font-black border-2 transition-all cursor-pointer flex items-center gap-1.5",
+            "glossy-pill text-xs px-3.5 py-1.5 cursor-pointer flex items-center gap-1.5",
             selectedType === "falha_tecelagem"
-              ? "bg-rose-600 text-white border-rose-700 shadow-sm"
-              : "bg-white text-rose-800 border-rose-300 hover:border-rose-400"
+              ? "glossy-pill-red text-white"
+              : "glossy-pill-white text-rose-800 border-rose-300"
           )}
         >
           <ShieldAlert className="w-3.5 h-3.5" />
@@ -262,10 +262,10 @@ export function TearRankingChart({
           type="button"
           onClick={() => setSelectedType("falha_corte")}
           className={cn(
-            "px-3 py-1 rounded-xl text-xs font-black border-2 transition-all cursor-pointer flex items-center gap-1.5",
+            "glossy-pill text-xs px-3.5 py-1.5 cursor-pointer flex items-center gap-1.5",
             selectedType === "falha_corte"
-              ? "bg-amber-600 text-white border-amber-700 shadow-sm"
-              : "bg-white text-amber-900 border-amber-300 hover:border-amber-400"
+              ? "glossy-pill-amber text-slate-950 font-black"
+              : "glossy-pill-white text-amber-900 border-amber-300"
           )}
         >
           <Scissors className="w-3.5 h-3.5" />
@@ -276,10 +276,10 @@ export function TearRankingChart({
           type="button"
           onClick={() => setSelectedType("emenda")}
           className={cn(
-            "px-3 py-1 rounded-xl text-xs font-black border-2 transition-all cursor-pointer flex items-center gap-1.5",
+            "glossy-pill text-xs px-3.5 py-1.5 cursor-pointer flex items-center gap-1.5",
             selectedType === "emenda"
-              ? "bg-violet-600 text-white border-violet-700 shadow-sm"
-              : "bg-white text-violet-900 border-violet-300 hover:border-violet-400"
+              ? "glossy-pill-blue text-white"
+              : "glossy-pill-white text-sky-900 border-sky-300"
           )}
         >
           <Layers className="w-3.5 h-3.5" />
@@ -311,73 +311,73 @@ export function TearRankingChart({
 
             // Gradiente e cores de alerta (Top 3 ganham destaque)
             const isTop3 = index < 3;
-            const barColor = isTop3
-              ? "bg-rose-500 border-rose-600"
+            const barGradient = isTop3
+              ? "bg-gradient-to-r from-rose-500 to-rose-600 shadow-xs shadow-rose-500/20"
               : index < 6
-              ? "bg-amber-500 border-amber-600"
-              : "bg-cyan-600 border-cyan-700";
+              ? "bg-gradient-to-r from-amber-500 to-amber-600 shadow-xs shadow-amber-500/20"
+              : "bg-gradient-to-r from-sky-500 to-sky-600 shadow-xs shadow-sky-500/20";
 
             return (
               <div
                 key={item.tear}
-                className="group p-3 rounded-xl border-2 border-slate-200 bg-slate-50/60 hover:bg-slate-50 hover:border-slate-300 transition-all space-y-2"
+                className="group p-3 sm:p-3.5 rounded-2xl border border-slate-200/90 bg-white hover:border-slate-300 transition-all shadow-xs space-y-2.5"
               >
                 {/* Linha Superior: Nome do Tear, Posicao e Metricas */}
-                <div className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between text-xs gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span
                       className={cn(
-                        "w-6 h-6 rounded-lg flex items-center justify-center font-mono font-black text-xs border",
+                        "w-6 h-6 rounded-full flex items-center justify-center font-mono font-black text-xs shadow-xs",
                         index === 0
-                          ? "bg-rose-600 text-white border-rose-700 shadow-sm"
+                          ? "glossy-pill glossy-pill-red text-white text-[11px]"
                           : index === 1
-                          ? "bg-rose-500 text-white border-rose-600"
+                          ? "glossy-pill glossy-pill-amber text-slate-950 font-black text-[11px]"
                           : index === 2
-                          ? "bg-rose-400 text-white border-rose-500"
-                          : "bg-slate-200 text-slate-800 border-slate-300"
+                          ? "glossy-pill glossy-pill-blue text-white text-[11px]"
+                          : "glossy-pill glossy-pill-white text-slate-800 text-[11px]"
                       )}
                     >
                       {index + 1}º
                     </span>
-                    <span className="font-heading font-black text-slate-950 text-sm">
+                    <span className="font-heading font-black text-slate-950 text-sm sm:text-base">
                       {item.tear}
                     </span>
-                    <span className="text-[11px] font-bold text-slate-600 bg-white px-2 py-0.5 rounded-md border border-slate-200">
+                    <span className="text-[11px] font-extrabold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
                       {item.bobinasAfetadas} bobina(s)
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-3">
-                    <span className="text-[11px] font-bold text-slate-600 hidden sm:inline">
+                  <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <span className="text-[11px] font-bold text-slate-600 hidden md:inline">
                       Média:{" "}
-                      <strong className="text-slate-900 font-mono font-black">
+                      <strong className="text-slate-950 font-mono font-black">
                         {item.mediaPorBobina}
                       </strong>{" "}
                       pç/bobina
                     </span>
-                    <div className="font-mono font-black text-sm text-slate-950 bg-white px-2.5 py-1 rounded-lg border-2 border-slate-300 shadow-sm">
+                    <div className="font-mono font-black text-xs sm:text-sm text-slate-950 bg-slate-50 px-2.5 py-1 rounded-xl border border-slate-300 shadow-inner">
                       {currentVal} <span className="text-[10px] text-slate-600 font-sans">peças</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Barra Horizontal Proporcional */}
-                <div className="w-full bg-slate-200 h-3 rounded-full overflow-hidden border border-slate-300/80">
+                <div className="w-full bg-slate-100 h-3 rounded-full overflow-hidden border border-slate-200 shadow-inner">
                   <div
-                    className={cn("h-full rounded-full transition-all duration-500", barColor)}
+                    className={cn("h-full rounded-full transition-all duration-500", barGradient)}
                     style={{ width: `${percent}%` }}
                   />
                 </div>
 
                 {/* Sub-indicadores de Falhas detalhadas */}
-                <div className="flex items-center gap-2 text-[10px] font-bold pt-0.5">
-                  <span className="text-rose-950 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] font-bold pt-0.5">
+                  <span className="text-rose-950 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full">
                     Tecelagem: <strong>{item.falhasTecelagem}</strong>
                   </span>
-                  <span className="text-amber-950 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
+                  <span className="text-amber-950 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
                     Corte: <strong>{item.falhasCorte}</strong>
                   </span>
-                  <span className="text-violet-950 bg-violet-50 border border-violet-200 px-2 py-0.5 rounded-md">
+                  <span className="text-sky-950 bg-sky-50 border border-sky-200 px-2.5 py-0.5 rounded-full">
                     Emenda: <strong>{item.falhasEmenda}</strong>
                   </span>
                 </div>

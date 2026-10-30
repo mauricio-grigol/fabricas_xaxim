@@ -51,11 +51,11 @@ export function AnalyticsCharts({ records, machines }: AnalyticsChartsProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
       {/* Distribuicao por Maquina */}
-      <div className="glow-card p-5 sm:p-6 flex flex-col justify-between">
+      <div className="chrome-card p-5 sm:p-6 flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-heading font-black text-base text-slate-950 flex items-center gap-2">
-              <Cpu className="w-4 h-4 text-cyan-600" />
+              <Cpu className="w-4 h-4 text-sky-600" />
               <span>Desempenho por Máquina (3 Postos)</span>
             </h3>
             <span className="text-xs text-slate-700 font-bold">
@@ -79,7 +79,7 @@ export function AnalyticsCharts({ records, machines }: AnalyticsChartsProps) {
                 </div>
                 <div className="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-cyan-600 to-cyan-400 transition-all duration-500 rounded-full"
+                    className="h-full bg-gradient-to-r from-sky-600 to-sky-400 transition-all duration-500 rounded-full"
                     style={{ width: `${Math.max(m.percentage, 3)}%` }}
                   />
                 </div>
@@ -90,11 +90,11 @@ export function AnalyticsCharts({ records, machines }: AnalyticsChartsProps) {
       </div>
 
       {/* Distribuicao por Tipo de Residuo */}
-      <div className="glow-card p-5 sm:p-6 flex flex-col justify-between">
+      <div className="chrome-card p-5 sm:p-6 flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-heading font-black text-base text-slate-950 flex items-center gap-2">
-              <Layers className="w-4 h-4 text-violet-600" />
+              <Layers className="w-4 h-4 text-sky-700" />
               <span>Incidência por Categoria de Defeito</span>
             </h3>
             <span className="text-xs text-slate-700 font-bold">3 Categorias</span>

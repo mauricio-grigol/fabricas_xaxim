@@ -102,24 +102,24 @@ export function WasteEntryModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto">
-      <div className="glow-card max-w-xl w-full p-4 sm:p-6 space-y-4 max-h-[94dvh] overflow-y-auto my-auto bg-white border-2 border-slate-300 rounded-2xl shadow-2xl">
+      <div className="chrome-card max-w-xl w-full p-4 sm:p-6 space-y-4 max-h-[94dvh] overflow-y-auto my-auto shadow-2xl border border-slate-200/80">
         {/* Header do Modal */}
-        <div className="flex items-center justify-between pb-3 border-b-2 border-slate-200">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-cyan-100 text-cyan-800 flex items-center justify-center border border-cyan-300">
-              <Plus className="w-4 h-4 stroke-[3]" />
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-b from-sky-500 to-sky-600 text-white flex items-center justify-center shadow-md shadow-sky-500/25 border border-sky-400">
+              <Plus className="w-5 h-5 stroke-[3]" />
             </div>
             <div>
               <h2 className="font-heading font-black text-base sm:text-lg text-slate-950">
                 Lançamento Operacional de Resíduo
               </h2>
-              <p className="text-xs text-slate-600 font-semibold">Selecione o posto, o tipo e a quantidade</p>
+              <p className="text-xs text-slate-600 font-bold">Selecione o posto, o tipo e a quantidade</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+            className="p-1.5 rounded-full text-slate-500 hover:text-slate-950 hover:bg-slate-100 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -265,18 +265,18 @@ export function WasteEntryModal({
           )}
 
           {/* Botoes de Acao */}
-          <div className="flex items-center justify-end gap-2 pt-2 border-t-2 border-slate-200">
+          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-200">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-xs font-black text-slate-700 hover:bg-slate-100 border-2 border-slate-300 cursor-pointer"
+              className="glossy-pill glossy-pill-white px-4 py-2.5 text-xs text-slate-900 cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2.5 rounded-xl font-heading font-black text-xs tracking-wide bg-cyan-600 hover:bg-cyan-500 text-white transition-all shadow-md shadow-cyan-600/25 border-2 border-cyan-700 active:scale-95 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="glossy-pill glossy-pill-blue px-5 py-2.5 text-xs text-white flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <Check className="w-4 h-4 stroke-[2.5]" />
               <span>{isSubmitting ? "Gravando..." : "Confirmar Lançamento"}</span>

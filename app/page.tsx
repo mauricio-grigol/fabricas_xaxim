@@ -34,20 +34,27 @@ export default function DashboardPage() {
 
   const lastBobinasHashRef = useRef<string>("");
   const isFetchingDwRef = useRef<boolean>(false);
+  const lastDwFetchTimeRef = useRef<number>(0);
 
-  const loadDwData = useCallback(async (currentRecords: WasteRecord[]) => {
+  const loadDwData = useCallback(async (currentRecords: WasteRecord[], force = false) => {
     const bobinasList = Array.from(
       new Set(currentRecords.map((r) => r.bobinaNumero?.trim()).filter(Boolean))
     );
     const hash = bobinasList.sort().join("|");
-    if (hash === lastBobinasHashRef.current && lastBobinasHashRef.current !== "") {
+    const now = Date.now();
+
+    // Se o hash é idêntico, não foi forçado e faz menos de 25 segundos desde a última busca, evita chamada repetitiva
+    if (!force && hash === lastBobinasHashRef.current && lastBobinasHashRef.current !== "" && now - lastDwFetchTimeRef.current < 25000) {
       return;
     }
     if (isFetchingDwRef.current) return;
     isFetchingDwRef.current = true;
+    lastDwFetchTimeRef.current = now;
 
     try {
-      const res = await fetch("/api/dw/teares");
+      const queryParam = bobinasList.slice(0, 150).join(",");
+      const url = queryParam ? `/api/dw/teares?bobinas=${encodeURIComponent(queryParam)}` : "/api/dw/teares";
+      const res = await fetch(url);
       if (res.ok) {
         const json = await res.json();
         if (json.success && Array.isArray(json.records)) {
@@ -62,9 +69,7 @@ export default function DashboardPage() {
           setDwMap(newMap);
           setDwSource(json.source);
           setDwMessage(json.message);
-          if (newMap.size > 0) {
-            lastBobinasHashRef.current = hash;
-          }
+          lastBobinasHashRef.current = hash;
         }
       }
     } catch (err) {

@@ -6,11 +6,12 @@ import { BarcodeScannerModal } from "@/components/terminal/barcode-scanner-modal
 import { EditBobinaModal } from "@/components/terminal/edit-bobina-modal";
 import { CancelBobinaModal } from "@/components/terminal/cancel-bobina-modal";
 import { BobinaTransitionModal, BobinaTransitionData } from "@/components/terminal/bobina-transition-modal";
+import { BobinaWarningModal } from "@/components/terminal/bobina-warning-modal";
 import { CalculatorCounterCard } from "@/components/terminal/calculator-counter-card";
 import { PwaInstallButton } from "@/components/pwa/pwa-install-button";
 import { DEFAULT_MACHINES, WasteType } from "@/types/waste";
 import { WasteRecordInput } from "@/lib/validation/waste";
-import { createBatchWasteRecords } from "@/lib/supabase/waste-service";
+import { createBatchWasteRecords, checkBobinaInSupabase } from "@/lib/supabase/waste-service";
 import { cn, filterBobinaCode, normalizeManualBobinaInput, validateAndFilterBobinaRaw, validateBobinaCode } from "@/lib/utils";
 import { playPokaYokeBeep } from "@/lib/audio-feedback";
 
@@ -24,6 +25,8 @@ export default function TabletTerminalPage() {
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
+  const [warningBobina, setWarningBobina] = useState<string | null>(null);
+  const [warningAction, setWarningAction] = useState<"next_bobina" | "correct_active">("next_bobina");
   const [transitionData, setTransitionData] = useState<BobinaTransitionData | null>(null);
   const [isCommitting, setIsCommitting] = useState(false);
   const [toastMessage, setToastMessage] = useState<{ text: string; isError?: boolean } | null>(null);
@@ -166,7 +169,41 @@ export default function TabletTerminalPage() {
     localStorage.setItem(STORAGE_MACHINE_KEY, id);
   };
 
-  // Sucesso de leitura/digitação de nova bobina: Salva automaticamente a anterior e abre o Pop-up
+  // Efetiva a transição para a nova bobina: grava o lote anterior no banco e abre o pop-up
+  const proceedWithBobina = useCallback(
+    async (validBobina: string) => {
+      // Se for exatamente a mesma bobina já ativa
+      if (validBobina === activeBobina) {
+        setToastMessage({ text: `A Bobina ${validBobina} já é a bobina ativa atual.` });
+        setTimeout(() => setToastMessage(null), 3000);
+        setIsScannerOpen(false);
+        return;
+      }
+
+      const prevBobina = activeBobina;
+      const prevCounts = { ...counts };
+      const prevTotal =
+        prevCounts.falha_tecelagem +
+        prevCounts.falha_corte +
+        prevCounts.emenda;
+
+      // Executa o salvamento no banco e atualiza a bobina ativa
+      await commitBobinaSession(selectedMachineId, activeBobina, counts, validBobina);
+      setIsScannerOpen(false);
+      setWarningBobina(null);
+
+      // Abre o Pop-up com as informações da bobina salva e da nova bobina
+      setTransitionData({
+        previousBobina: prevBobina,
+        previousTotal: prevTotal,
+        previousBreakdown: prevCounts,
+        newBobina: validBobina,
+      });
+    },
+    [activeBobina, commitBobinaSession, counts, selectedMachineId]
+  );
+
+  // Sucesso de leitura/digitação de nova bobina: Trava de seguranca Poka-Yoke no Supabase
   const handleScanSuccess = useCallback(
     async (code: string) => {
       const raw = code.trim();
@@ -196,32 +233,62 @@ export default function TabletTerminalPage() {
         return;
       }
 
-      const prevBobina = activeBobina;
-      const prevCounts = { ...counts };
-      const prevTotal =
-        prevCounts.falha_tecelagem +
-        prevCounts.falha_corte +
-        prevCounts.emenda;
+      // Trava de segurança: Verifica se a etiqueta existe no Supabase (dw_teares_bobinas) antes de salvar
+      const check = await checkBobinaInSupabase(validBobina);
+      if (!check.exists) {
+        // Suspende o avanço e solicita confirmação explícita do operador
+        setIsScannerOpen(false);
+        setWarningAction("next_bobina");
+        setWarningBobina(validBobina);
+        return;
+      }
 
-      // Executa o salvamento no banco e atualiza a bobina ativa
-      await commitBobinaSession(selectedMachineId, activeBobina, counts, validBobina);
-      setIsScannerOpen(false);
-
-      // Abre o Pop-up com as informações da bobina salva e da nova bobina
-      setTransitionData({
-        previousBobina: prevBobina,
-        previousTotal: prevTotal,
-        previousBreakdown: prevCounts,
-        newBobina: validBobina,
-      });
+      // Se a etiqueta existe no banco, prossegue diretamente
+      await proceedWithBobina(validBobina);
     },
-    [activeBobina, commitBobinaSession, counts, selectedMachineId]
+    [activeBobina, proceedWithBobina]
   );
 
-  // Correção do código da bobina sem perder as contagens acumuladas
-  const handleSaveCorrectedBobina = (newCode: string) => {
+  // Confirmação do operador na trava de segurança (registra mesmo não existindo no DW)
+  const handleConfirmWarning = async () => {
+    if (!warningBobina) return;
+    const code = warningBobina;
+    setWarningBobina(null);
+
+    if (warningAction === "correct_active") {
+      setActiveBobina(code);
+      localStorage.setItem(STORAGE_BOBINA_KEY, code);
+      setToastMessage({ text: `Código corrigido para: ${code} (confirmado pelo operador)` });
+      setTimeout(() => setToastMessage(null), 3500);
+    } else {
+      await proceedWithBobina(code);
+    }
+  };
+
+  // Cancelamento do operador na trava de segurança (volta para corrigir o código)
+  const handleCancelWarning = () => {
+    setWarningBobina(null);
+    if (warningAction === "correct_active") {
+      setIsEditModalOpen(true);
+    } else {
+      setIsScannerOpen(true);
+    }
+  };
+
+  // Correção do código da bobina sem perder as contagens acumuladas com checagem no banco
+  const handleSaveCorrectedBobina = async (newCode: string) => {
     const clean = normalizeManualBobinaInput(newCode).normalized;
     if (!clean) return;
+
+    // Trava de segurança no banco
+    const check = await checkBobinaInSupabase(clean);
+    if (!check.exists) {
+      setIsEditModalOpen(false);
+      setWarningAction("correct_active");
+      setWarningBobina(clean);
+      return;
+    }
+
     setActiveBobina(clean);
     localStorage.setItem(STORAGE_BOBINA_KEY, clean);
     setToastMessage({ text: `Código da bobina corrigido para: ${clean} (contagem mantida)` });
@@ -256,6 +323,7 @@ export default function TabletTerminalPage() {
         isScannerOpen ||
         isEditModalOpen ||
         isCancelModalOpen ||
+        Boolean(warningBobina) ||
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement
       ) {
@@ -297,7 +365,7 @@ export default function TabletTerminalPage() {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [handleScanSuccess, isScannerOpen, isEditModalOpen, isCancelModalOpen]);
+  }, [handleScanSuccess, isScannerOpen, isEditModalOpen, isCancelModalOpen, warningBobina]);
 
   // Incremento local (bloqueado sem bobina ativa)
   const handleIncrement = (wasteType: WasteType) => {
@@ -538,6 +606,14 @@ export default function TabletTerminalPage() {
         breakdown={counts}
         onClose={() => setIsCancelModalOpen(false)}
         onConfirmCancel={handleConfirmCancel}
+      />
+
+      {/* Trava de Segurança Poka-Yoke: Aviso de Etiqueta Não Encontrada no Banco */}
+      <BobinaWarningModal
+        isOpen={Boolean(warningBobina)}
+        bobinaCode={warningBobina || ""}
+        onConfirm={handleConfirmWarning}
+        onCancel={handleCancelWarning}
       />
     </div>
   );

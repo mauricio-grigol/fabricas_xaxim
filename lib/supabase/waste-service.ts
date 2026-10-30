@@ -301,3 +301,58 @@ export async function deleteWasteRecord(id: string): Promise<boolean> {
   }
   return !error;
 }
+
+/**
+ * Trava de seguranca Poka-Yoke:
+ * Verifica previamente se a bobina existe na tabela espelho dw_teares_bobinas do Supabase.
+ * Retorna se a bobina foi encontrada e os dados do tear/artigo.
+ */
+export async function checkBobinaInSupabase(bobinaNumero: string): Promise<{
+  exists: boolean;
+  codigoTear?: string;
+  artigoTecido?: string;
+  dataTecelagem?: string;
+}> {
+  const cleanCode = normalizeManualBobinaInput(bobinaNumero).normalized;
+  if (!cleanCode) {
+    return { exists: false };
+  }
+
+  const client = getSupabaseClient();
+  if (!isSupabaseConfigured() || !client) {
+    // Se o Supabase nao estiver configurado localmente, nao bloqueia a producao
+    return { exists: true };
+  }
+
+  try {
+    // Timeout de seguranca de 3 segundos para nunca travar o terminal em caso de lentidao de rede
+    const queryPromise = client
+      .from("dw_teares_bobinas")
+      .select("numero_bobina, codigo_tear, artigo_tecido, data_tecelagem")
+      .eq("numero_bobina", cleanCode)
+      .maybeSingle();
+
+    const timeoutPromise = new Promise<{ data: null; error: null }>((resolve) =>
+      setTimeout(() => resolve({ data: null, error: null }), 3000)
+    );
+
+    const result = await Promise.race([queryPromise, timeoutPromise]);
+    const row = result?.data;
+
+    if (row && row.numero_bobina) {
+      return {
+        exists: true,
+        codigoTear: row.codigo_tear,
+        artigoTecido: row.artigo_tecido,
+        dataTecelagem: row.data_tecelagem,
+      };
+    }
+
+    return { exists: false };
+  } catch (err) {
+    console.warn("Aviso ao verificar bobina no Supabase:", err);
+    // Em caso de falha transitória de conexão, não bloqueia a fábrica
+    return { exists: true };
+  }
+}
+

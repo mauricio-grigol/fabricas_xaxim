@@ -170,7 +170,7 @@ export function KpiSummary({ records }: KpiSummaryProps) {
       {/* 1. PERDAS DO DIA (HOJE) + TOTAL DE CADA RESÍDUO HOJE */}
       <MetricCard
         title="Perdas do Dia (Hoje)"
-        value={`${todayTotal.toLocaleString("pt-BR")} peças`}
+        value={`${todayTotal.toLocaleString("pt-BR")} defeitos`}
         icon={Activity}
         accentColor="cyan"
         subtitle="Volume de refugos hoje"
@@ -237,7 +237,7 @@ export function KpiSummary({ records }: KpiSummaryProps) {
       {/* 2. ACUMULADO DO MÊS + TOTAL DE CADA RESÍDUO NO MÊS */}
       <MetricCard
         title="Acumulado do Mês"
-        value={`${monthTotal.toLocaleString("pt-BR")} peças`}
+        value={`${monthTotal.toLocaleString("pt-BR")} defeitos`}
         icon={Calendar}
         accentColor="violet"
         subtitle="Mês contábil vigente"

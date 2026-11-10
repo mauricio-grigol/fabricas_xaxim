@@ -8,6 +8,7 @@ import { normalizeManualBobinaInput } from "@/lib/utils";
 interface BobinaUnwindingAnimationProps {
   records: WasteRecord[];
   dwMap?: Map<string, DwBobinaTearRecord>;
+  isTvMode?: boolean;
 }
 
 // Geometria e coordenadas mecânicas em unidades do viewBox (960 x 376)
@@ -78,6 +79,7 @@ const semPreferencia = () => false;
 export function BobinaUnwindingAnimation({
   records,
   dwMap,
+  isTvMode = false,
 }: BobinaUnwindingAnimationProps) {
   const id = `brf${useId().replace(/[^\w-]/g, "")}`;
 
@@ -208,10 +210,18 @@ export function BobinaUnwindingAnimation({
   const passo = metrosDoTrecho / 10;
 
   return (
-    <div className="chrome-card p-3 sm:p-5 bg-white border border-slate-200/90 shadow-sm relative overflow-hidden select-none">
+    <div
+      className={`chrome-card bg-white border border-slate-200/90 shadow-sm relative overflow-hidden select-none ${
+        isTvMode ? "p-2 sm:p-2.5" : "p-3 sm:p-5"
+      }`}
+    >
       {/* Indicador Único Autorizado no Design System Glossy 3D */}
-      <div className="flex items-center justify-between gap-3 mb-2">
-        <div className="glossy-pill glossy-pill-white px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-mono font-black text-slate-950 border border-slate-300 shadow-xs flex items-center gap-2">
+      <div className={`flex items-center justify-between gap-3 ${isTvMode ? "mb-1.5" : "mb-2"}`}>
+        <div
+          className={`glossy-pill glossy-pill-white font-mono font-black text-slate-950 border border-slate-300 shadow-xs flex items-center gap-2 ${
+            isTvMode ? "px-3 py-1 text-xs" : "px-3 sm:px-4 py-1.5 text-xs sm:text-sm"
+          }`}
+        >
           <span
             className={`w-2.5 h-2.5 rounded-full ${
               hasFalhas ? "bg-rose-500 animate-pulse" : "bg-emerald-500"
@@ -223,7 +233,9 @@ export function BobinaUnwindingAnimation({
 
       {/* Desenho Técnico Vetorial da Bobina de Ráfia */}
       <svg
-        className="w-full h-auto block"
+        className={`w-full h-auto block ${
+          isTvMode ? "max-h-[145px] sm:max-h-[165px] xl:max-h-[185px] mx-auto" : ""
+        }`}
         viewBox={`0 0 ${LARGURA} ${ALTURA}`}
         role="img"
         aria-label={`Bobina de ráfia desenrolando. ${textoIndicador}.`}

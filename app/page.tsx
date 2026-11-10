@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
-import { Plus, QrCode, X, Tablet } from "lucide-react";
+import { Plus, QrCode, X, Tablet, Tv } from "lucide-react";
 import { AppHeader } from "@/components/navigation/app-header";
 import { KpiSummary } from "@/components/dashboard/kpi-summary";
 import { BobinaUnwindingAnimation } from "@/components/dashboard/bobina-unwinding-animation";
@@ -179,12 +179,22 @@ export default function DashboardPage() {
               <span className="text-slate-300 text-xs font-medium">Abra o terminal com botões táteis gigantes e leitura ótica.</span>
             </div>
           </div>
-          <Link
-            href="/terminal"
-            className="glossy-pill glossy-pill-blue px-4 py-2 text-xs"
-          >
-            Abrir Modo Tablet
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/terminal"
+              className="glossy-pill glossy-pill-blue px-3.5 sm:px-4 py-2 text-xs"
+            >
+              Abrir Modo Tablet
+            </Link>
+            <Link
+              href="/tv"
+              className="glossy-pill glossy-pill-white px-3.5 sm:px-4 py-2 text-xs gap-1.5 border border-slate-300 shadow-xs"
+              title="Abrir painel em tela cheia para TV da fábrica"
+            >
+              <Tv className="w-3.5 h-3.5 text-purple-700 shrink-0" />
+              <span>Modo TV</span>
+            </Link>
+          </div>
         </div>
 
         {/* Barra de Filtro Global de Bobina */}

@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Activity, Plus, BarChart3, Tablet } from "lucide-react";
+import { Activity, Plus, BarChart3, Tablet, Tv } from "lucide-react";
 import { PwaInstallButton } from "@/components/pwa/pwa-install-button";
 
 interface AppHeaderProps {
@@ -50,6 +50,16 @@ export function AppHeader({
           >
             <Tablet className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-700 shrink-0" />
             <span className="hidden sm:inline">Modo Tablet</span>
+          </Link>
+
+          {/* Link para o Modo TV (Tela Cheia Fabril) */}
+          <Link
+            href="/tv"
+            className="glossy-pill glossy-pill-white px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs text-slate-900 gap-1.5"
+            title="Abrir Modo TV em Tela Cheia (Chão de Fábrica)"
+          >
+            <Tv className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-700 shrink-0" />
+            <span className="hidden sm:inline">Modo TV</span>
           </Link>
 
           {/* Botao Baixar App Dashboard */}

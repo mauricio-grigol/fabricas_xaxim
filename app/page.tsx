@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import Link from "next/link";
-import { Plus, QrCode, X, Tablet, Tv } from "lucide-react";
+import { Plus, QrCode, X } from "lucide-react";
 import { AppHeader } from "@/components/navigation/app-header";
 import { KpiSummary } from "@/components/dashboard/kpi-summary";
 import { BobinaUnwindingAnimation } from "@/components/dashboard/bobina-unwinding-animation";
@@ -168,35 +167,6 @@ export default function DashboardPage() {
       />
 
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-5 flex-1">
-        {/* Banner de Acesso Direto ao Modo Tablet em Linha de Producao */}
-        <div className="chrome-card bg-gradient-to-r from-slate-950 via-slate-900 to-blue-950 text-white p-3.5 sm:p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-lg border border-slate-700">
-          <div className="flex items-center gap-3 text-xs sm:text-sm font-bold">
-            <div className="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-400/30 flex items-center justify-center shrink-0">
-              <Tablet className="w-4 h-4 stroke-[2.5]" />
-            </div>
-            <div>
-              <span className="text-white font-black block">Usando o tablet no chão de fábrica?</span>
-              <span className="text-slate-300 text-xs font-medium">Abra o terminal com botões táteis gigantes e leitura ótica.</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link
-              href="/terminal"
-              className="glossy-pill glossy-pill-blue px-3.5 sm:px-4 py-2 text-xs"
-            >
-              Abrir Modo Tablet
-            </Link>
-            <Link
-              href="/tv"
-              className="glossy-pill glossy-pill-white px-3.5 sm:px-4 py-2 text-xs gap-1.5 border border-slate-300 shadow-xs"
-              title="Abrir painel em tela cheia para TV da fábrica"
-            >
-              <Tv className="w-3.5 h-3.5 text-purple-700 shrink-0" />
-              <span>Modo TV</span>
-            </Link>
-          </div>
-        </div>
-
         {/* Barra de Filtro Global de Bobina */}
         <section className="chrome-card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 text-xs font-black text-slate-950">

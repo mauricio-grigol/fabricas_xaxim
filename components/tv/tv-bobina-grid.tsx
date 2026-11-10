@@ -143,7 +143,7 @@ export function TvBobinaGrid({ records, machines, dwMap }: TvBobinaGridProps) {
                     {b.machineName}
                   </span>
                   <span className="font-mono shrink-0">
-                    {formatTime(b.lastLoggedAt)} ({formatDate(b.lastLoggedAt)})
+                    {formatTime(b.lastLoggedAt)} {formatDate(b.lastLoggedAt)}
                   </span>
                 </div>
 

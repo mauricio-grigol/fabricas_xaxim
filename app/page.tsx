@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Plus, QrCode, X, Tablet } from "lucide-react";
 import { AppHeader } from "@/components/navigation/app-header";
 import { KpiSummary } from "@/components/dashboard/kpi-summary";
+import { BobinaUnwindingAnimation } from "@/components/dashboard/bobina-unwinding-animation";
 import { BobinaOverviewPanel } from "@/components/dashboard/bobina-overview-panel";
 import { WasteMatrixTable } from "@/components/dashboard/waste-matrix-table";
 import { TimelineChart } from "@/components/dashboard/timeline-chart";
@@ -222,6 +223,11 @@ export default function DashboardPage() {
         {/* Totalizadores e KPIs Principais */}
         <section>
           <KpiSummary records={displayedRecords} isRealtimeActive={true} />
+        </section>
+
+        {/* Animação de Desbobinamento: Falhas a cada 1000 metros */}
+        <section>
+          <BobinaUnwindingAnimation records={displayedRecords} dwMap={dwMap} />
         </section>
 
         {/* Painel Executivo: Quantidade de Bobinas com Visão Expandida de Falhas */}

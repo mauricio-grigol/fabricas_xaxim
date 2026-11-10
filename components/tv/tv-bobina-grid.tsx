@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { QrCode, Factory, Cpu, AlertTriangle, ShieldAlert } from "lucide-react";
+import { QrCode, Factory, Cpu, AlertTriangle, ShieldAlert, Calendar } from "lucide-react";
 import { WasteRecord, Machine } from "@/types/waste";
 import { DwBobinaTearRecord } from "@/types/dw";
 import { normalizeManualBobinaInput } from "@/lib/utils";
@@ -71,14 +71,16 @@ export function TvBobinaGrid({ records, machines, dwMap }: TvBobinaGridProps) {
       .slice(0, 10);
   }, [records, machines]);
 
-  const formatTime = (iso: string) => {
+  const formatTime = (iso?: string | null) => {
+    if (!iso) return "--:--";
     const d = new Date(iso);
-    return d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    return isNaN(d.getTime()) ? "--:--" : d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
   };
 
-  const formatDate = (iso: string) => {
+  const formatDate = (iso?: string | null) => {
+    if (!iso) return "--/--";
     const d = new Date(iso);
-    return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+    return isNaN(d.getTime()) ? "--/--" : d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
   };
 
   return (
@@ -136,15 +138,36 @@ export function TvBobinaGrid({ records, machines, dwMap }: TvBobinaGridProps) {
                   )}
                 </div>
 
-                {/* Linha 2: Máquina + Horário + Alerta */}
-                <div className="flex items-center justify-between text-[9px] font-bold text-slate-600 mb-1.5">
+                {/* Linha 2: Máquina + Horário do Corte */}
+                <div className="flex items-center justify-between text-[9px] font-bold text-slate-600 mb-1">
                   <span className="inline-flex items-center gap-0.5 text-slate-950 font-black truncate">
                     <Cpu className="w-2.5 h-2.5 text-sky-700 shrink-0" />
                     {b.machineName}
                   </span>
-                  <span className="font-mono shrink-0">
-                    {formatTime(b.lastLoggedAt)} {formatDate(b.lastLoggedAt)}
+                  <span className="font-mono shrink-0 text-slate-500" title="Data e hora do último apontamento no corte">
+                    {formatTime(b.lastLoggedAt)} ({formatDate(b.lastLoggedAt)})
                   </span>
+                </div>
+
+                {/* Linha 2.5: Data e Hora da Tecelagem no Tear (DW) */}
+                <div className="mb-1.5 flex items-center">
+                  {dwInfo?.dataTecelagem ? (
+                    <span
+                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-900 border border-slate-200 font-mono text-[9px] font-black shadow-2xs"
+                      title="Data e hora em que a bobina foi tecida no tear"
+                    >
+                      <Calendar className="w-2.5 h-2.5 text-sky-600 shrink-0" />
+                      Tecelagem: {formatDate(dwInfo.dataTecelagem)} {formatTime(dwInfo.dataTecelagem)}
+                    </span>
+                  ) : (
+                    <span
+                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-slate-100/60 text-slate-400 border border-slate-200/60 font-mono text-[8.5px] font-medium"
+                      title="Data da tecelagem pendente no DW"
+                    >
+                      <Calendar className="w-2.5 h-2.5 text-slate-300 shrink-0" />
+                      Tecelagem: Pendente DW
+                    </span>
+                  )}
                 </div>
 
                 {b.isCritical && (

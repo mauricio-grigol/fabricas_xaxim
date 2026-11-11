@@ -27,7 +27,11 @@ export function WasteEntryModal({
   initialMachineId = "m1",
   onSubmit,
 }: WasteEntryModalProps) {
-  const [selectedMachineId, setSelectedMachineId] = useState(initialMachineId);
+  const [selectedMachineId, setSelectedMachineId] = useState(
+    machines.find((m) => m.id === initialMachineId && m.isActive)?.id ||
+      machines.find((m) => m.isActive)?.id ||
+      "m1"
+  );
   const [wasteType, setWasteType] = useState<WasteType>("falha_tecelagem");
   const [quantity, setQuantity] = useState<number>(1);
   const [bobinaNumero, setBobinaNumero] = useState<string>("");
@@ -135,20 +139,29 @@ export function WasteEntryModal({
             <div className="grid grid-cols-3 gap-2">
               {machines.map((m) => {
                 const isSelected = m.id === selectedMachineId;
+                const isDisabled = !m.isActive;
                 return (
                   <button
                     key={m.id}
                     type="button"
-                    onClick={() => setSelectedMachineId(m.id)}
+                    disabled={isDisabled}
+                    onClick={() => !isDisabled && setSelectedMachineId(m.id)}
                     className={cn(
-                      "p-2.5 rounded-xl border-2 text-center transition-all cursor-pointer flex flex-col items-center gap-1",
-                      isSelected
-                        ? "bg-cyan-50 border-cyan-600 text-cyan-950 shadow-sm ring-1 ring-cyan-500 font-black"
-                        : "bg-slate-50 border-slate-200 text-slate-800 hover:border-slate-300 hover:bg-slate-100 font-bold"
+                      "p-2.5 rounded-xl border-2 text-center transition-all flex flex-col items-center gap-1",
+                      isDisabled
+                        ? "bg-slate-100/70 border-slate-200 text-slate-400 cursor-not-allowed opacity-50 shadow-none pointer-events-none"
+                        : isSelected
+                        ? "bg-cyan-50 border-cyan-600 text-cyan-950 shadow-sm ring-1 ring-cyan-500 font-black cursor-pointer"
+                        : "bg-slate-50 border-slate-200 text-slate-800 hover:border-slate-300 hover:bg-slate-100 font-bold cursor-pointer"
                     )}
+                    title={isDisabled ? `${m.name} (Desabilitada temporariamente)` : m.name}
                   >
-                    <span className="font-heading font-black text-xs text-slate-900">{m.name}</span>
-                    <span className="text-[10px] text-slate-600 font-bold">{m.code}</span>
+                    <span className={cn("font-heading font-black text-xs", isDisabled ? "text-slate-400" : "text-slate-900")}>
+                      {m.name}
+                    </span>
+                    <span className="text-[10px] text-slate-500 font-bold">
+                      {isDisabled ? "Inativa" : m.code}
+                    </span>
                   </button>
                 );
               })}

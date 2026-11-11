@@ -57,7 +57,12 @@ export default function TabletTerminalPage() {
   useEffect(() => {
     const savedMachine = localStorage.getItem(STORAGE_MACHINE_KEY) || "m1";
     const savedBobina = localStorage.getItem(STORAGE_BOBINA_KEY) || "";
-    setSelectedMachineId(savedMachine);
+    // Garante que apenas máquinas ativas sejam selecionadas
+    const validMachine = DEFAULT_MACHINES.find((m) => m.id === savedMachine && m.isActive)?.id || "m1";
+    setSelectedMachineId(validMachine);
+    if (validMachine !== savedMachine) {
+      localStorage.setItem(STORAGE_MACHINE_KEY, validMachine);
+    }
 
     // Sanitiza Poka-Yoke caso o localStorage contenha 13 dígitos brutos
     const cleanSaved = normalizeManualBobinaInput(savedBobina).normalized;
@@ -161,6 +166,8 @@ export default function TabletTerminalPage() {
 
   // Troca de maquina: se houver pecas pendentes, salva antes de mudar
   const handleSelectMachine = async (id: string) => {
+    const target = DEFAULT_MACHINES.find((m) => m.id === id);
+    if (!target || !target.isActive) return;
     if (id === selectedMachineId) return;
     const total = counts.falha_tecelagem + counts.falha_corte + counts.emenda;
     if (total > 0 && activeBobina) {
@@ -427,20 +434,30 @@ export default function TabletTerminalPage() {
         <div className="flex items-center gap-1 shrink-0">
           {DEFAULT_MACHINES.map((m) => {
             const isSelected = m.id === selectedMachineId;
+            const isDisabled = !m.isActive;
             return (
               <button
                 key={m.id}
                 type="button"
-                onClick={() => handleSelectMachine(m.id)}
+                disabled={isDisabled}
+                onClick={() => !isDisabled && handleSelectMachine(m.id)}
+                title={isDisabled ? `${m.name} (Desabilitada temporariamente)` : m.name}
                 className={cn(
-                  "glossy-pill px-2.5 sm:px-3 py-1 text-center transition-all cursor-pointer font-heading font-black text-xs whitespace-nowrap shadow-xs",
-                  isSelected
-                    ? "glossy-pill-blue"
-                    : "glossy-pill-white text-slate-900 hover:text-slate-950"
+                  "glossy-pill px-2.5 sm:px-3 py-1 text-center transition-all font-heading font-black text-xs whitespace-nowrap shadow-xs",
+                  isDisabled
+                    ? "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed opacity-40 shadow-none pointer-events-none"
+                    : isSelected
+                    ? "glossy-pill-blue cursor-pointer"
+                    : "glossy-pill-white text-slate-900 hover:text-slate-950 cursor-pointer"
                 )}
               >
                 <span className="hidden xl:inline">{m.name}</span>
                 <span className="xl:hidden">{m.name.replace("Máquina ", "Máq. ")}</span>
+                {isDisabled && (
+                  <span className="hidden 2xl:inline text-[9px] text-slate-400 font-bold ml-1">
+                    (Inativa)
+                  </span>
+                )}
               </button>
             );
           })}

@@ -64,13 +64,13 @@ export const DEFAULT_MACHINES: Machine[] = [
     name: "Máquina 02",
     code: "MQ-02",
     description: "Linha Principal 02",
-    isActive: true,
+    isActive: false,
   },
   {
     id: "m3",
     name: "Máquina 03",
     code: "MQ-03",
     description: "Linha Principal 03",
-    isActive: true,
+    isActive: false,
   },
 ];

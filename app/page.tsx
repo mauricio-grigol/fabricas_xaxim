@@ -81,7 +81,19 @@ export default function DashboardPage() {
 
   const loadData = useCallback(async () => {
     const data = await fetchWasteRecords();
-    setRecords(data);
+    setRecords((prev) => {
+      if (
+        prev.length === data.length &&
+        prev.length > 0 &&
+        prev[0]?.id === data[0]?.id &&
+        prev[0]?.createdAt === data[0]?.createdAt &&
+        prev[prev.length - 1]?.id === data[data.length - 1]?.id &&
+        prev[prev.length - 1]?.createdAt === data[data.length - 1]?.createdAt
+      ) {
+        return prev;
+      }
+      return data;
+    });
     setIsCloud(isSupabaseConfigured());
     loadDwData(data);
   }, [loadDwData]);

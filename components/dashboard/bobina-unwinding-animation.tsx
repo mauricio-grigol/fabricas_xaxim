@@ -1208,9 +1208,9 @@ export function BobinaUnwindingAnimation({
   const caixaRef = useRef<HTMLDivElement | null>(null);
   const sobreposicaoRef = useRef<HTMLDivElement | null>(null);
   const barraRef = useRef<HTMLDivElement | null>(null);
+  const textoRef = useRef<HTMLSpanElement | null>(null);
   const motorRef = useRef<TourController | null>(null);
 
-  const [texto, setTexto] = useState("Inicializando cena 3D...");
   const [modo, setModo] = useState({ tocando: true, fim: false });
   const [erro, setErro] = useState(false);
 
@@ -1287,6 +1287,13 @@ export function BobinaUnwindingAnimation({
     ];
   }, [monthlyList, totalMetrosValid, totalFalhasTecelagem]);
 
+  // Serializa uma chave representativa do conjunto de dados para evitar re-montagens da cena 3D enquanto os números não mudarem
+  const dadosKey = useMemo(() => {
+    return dados
+      .map((d) => `${d.mes}:${d.metros}:${d.falhas}:${d.metrosPorFalha}`)
+      .join("|");
+  }, [dados]);
+
   const ultimoMes = dados[dados.length - 1];
   const mediaUltimo =
     ultimoMes.metros > 0 ? (ultimoMes.falhas / ultimoMes.metros) * 1000 : 0;
@@ -1302,7 +1309,11 @@ export function BobinaUnwindingAnimation({
         sobreposicaoRef.current,
         dados,
         {
-          texto: setTexto,
+          texto: (t) => {
+            if (textoRef.current) {
+              textoRef.current.textContent = t;
+            }
+          },
           progresso: (p, tocando, fim) => {
             if (barraRef.current) {
               barraRef.current.style.transform = `scaleX(${p})`;
@@ -1332,7 +1343,7 @@ export function BobinaUnwindingAnimation({
         motorRef.current = null;
       }
     };
-  }, [dados]);
+  }, [dadosKey]);
 
   return (
     <div
@@ -1379,7 +1390,7 @@ export function BobinaUnwindingAnimation({
               }`}
               aria-live="polite"
             >
-              {texto} • {formatar(totalMetrosValid, 0)} m acumulados ({validBobinasCount} bobinas DW)
+              <span ref={textoRef}>Desenrolando a bobina de ráfia</span> • {formatar(totalMetrosValid, 0)} m acumulados ({validBobinasCount} bobinas DW)
             </p>
           </div>
         </div>

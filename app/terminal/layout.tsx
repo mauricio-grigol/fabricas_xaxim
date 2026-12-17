@@ -1,14 +1,28 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 export const metadata: Metadata = {
-  title: "Terminal F1 - Apontamento de Resíduos",
-  description: "Terminal industrial para registro rápido de resíduos por bobina",
+  title: "Rafitec Terminal - Apontamento Industrial",
+  description: "Terminal industrial para registro rápido de produção e resíduos",
   manifest: "/manifest-terminal.json",
+  icons: {
+    icon: "/pwa-terminal-icon.svg",
+    apple: "/pwa-terminal-icon.svg",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Terminal F1",
+    title: "Rafitec Terminal",
   },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: "cover",
+  themeColor: "#0284c7",
+  colorScheme: "light",
 };
 
 export default function TerminalLayout({
@@ -16,17 +30,5 @@ export default function TerminalLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <>
-      <head>
-        <meta name="color-scheme" content="light" />
-        <link rel="manifest" href="/manifest-terminal.json" />
-        <meta name="theme-color" content="#0284c7" />
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-        <link rel="icon" href="/pwa-terminal-icon.svg" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="/pwa-terminal-icon.svg" />
-      </head>
-      {children}
-    </>
-  );
+  return <>{children}</>;
 }

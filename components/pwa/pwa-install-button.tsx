@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Download, Smartphone, Monitor, X, Check, Tablet } from "lucide-react";
+import { Download, Smartphone, Monitor, X, Tablet } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -18,20 +18,17 @@ interface PwaInstallButtonProps {
 export function PwaInstallButton({
   mode,
   className,
-  variant = "pill",
 }: PwaInstallButtonProps) {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isInstalled, setIsInstalled] = useState(false);
 
   useEffect(() => {
-    // Detecta se ja esta em modo standalone (PWA instalado e aberto como app)
-    if (
+    const standaloneTimer =
       window.matchMedia("(display-mode: standalone)").matches ||
       (window.navigator as unknown as { standalone?: boolean }).standalone === true
-    ) {
-      setIsInstalled(true);
-    }
+        ? setTimeout(() => setIsInstalled(true), 0)
+        : null;
 
     const handler = (e: Event) => {
       e.preventDefault();
@@ -39,7 +36,10 @@ export function PwaInstallButton({
     };
 
     window.addEventListener("beforeinstallprompt", handler);
-    return () => window.removeEventListener("beforeinstallprompt", handler);
+    return () => {
+      if (standaloneTimer) clearTimeout(standaloneTimer);
+      window.removeEventListener("beforeinstallprompt", handler);
+    };
   }, []);
 
   const handleInstallClick = async () => {
@@ -57,8 +57,7 @@ export function PwaInstallButton({
   };
 
   const isTerminal = mode === "terminal";
-  const appTitle = isTerminal ? "Terminal Tablet F1" : "Dashboard F1";
-  const targetUrl = isTerminal ? "/terminal" : "/";
+  const appTitle = isTerminal ? "Rafitec Terminal" : "Rafitec";
 
   if (isInstalled) {
     return null; // Nao precisa mostrar o botao se o operador ja esta dentro do PWA instalado

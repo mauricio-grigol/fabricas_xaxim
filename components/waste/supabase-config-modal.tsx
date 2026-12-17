@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, Check, Copy, Database, ExternalLink } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { X, Check, Copy, Database } from "lucide-react";
 
 interface SupabaseConfigModalProps {
   isOpen: boolean;
@@ -19,7 +18,7 @@ export function SupabaseConfigModal({
 
   if (!isOpen) return null;
 
-  const sqlCode = `-- Executar no SQL Editor do Supabase (Organizacao F1):
+  const sqlCode = `-- Executar no SQL Editor do Supabase (Rafitec):
 CREATE TABLE IF NOT EXISTS public.machines (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
@@ -61,7 +60,7 @@ ON CONFLICT (id) DO NOTHING;`;
           <div className="flex items-center gap-2.5">
             <Database className="w-5 h-5 text-cyan-700" />
             <h3 className="font-heading font-black text-base text-slate-950">
-              Conexão com Supabase (Organização F1)
+              Conexão com Supabase (Rafitec)
             </h3>
           </div>
           <button
@@ -83,7 +82,7 @@ ON CONFLICT (id) DO NOTHING;`;
             </strong>
           </p>
           <p className="text-slate-700">
-            Assim que seu projeto for criado na organização F1, adicione as variáveis no arquivo{" "}
+            Assim que seu projeto for criado para a Rafitec, adicione as variáveis no arquivo{" "}
             <code className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-900 font-mono text-[11px] border border-slate-300 font-bold">
               .env.local
             </code>

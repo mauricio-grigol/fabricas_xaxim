@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import { normalizeManualBobinaInput, validateAndFilterBobinaRaw, validateBobinaCode } from "@/lib/utils";
 import { wasteRecordSchema } from "@/lib/validation/waste";
+import { createWasteRecord, createBatchWasteRecords } from "@/lib/supabase/waste-service";
 
 console.log("Iniciando testes automatizados do Poka-Yoke de Bobina...");
 
@@ -143,4 +144,34 @@ console.log("Iniciando testes automatizados do Poka-Yoke de Bobina...");
   console.log("OK: normalizeManualBobinaInput passou em todos os testes de digitação manual.");
 }
 
-console.log("TODOS OS TESTES DO POKA-YOKE FORAM APROVADOS COM SUCESSO!");
+// 5. Barreira de Serviço (bloqueio antes de qualquer escrita local ou Supabase)
+(async () => {
+  await assert.rejects(
+    () =>
+      createWasteRecord({
+        machineId: "m1",
+        wasteType: "falha_tecelagem",
+        quantity: 2,
+        bobinaNumero: "024150157896",
+      }),
+    /começar obrigatoriamente por 1000/i,
+    "createWasteRecord deve rejeitar código real anômalo 024150157896 antes do banco"
+  );
+
+  await assert.rejects(
+    () =>
+      createBatchWasteRecords([
+        {
+          machineId: "m1",
+          wasteType: "falha_corte",
+          quantity: 1,
+          bobinaNumero: "024150157896",
+        },
+      ]),
+    /começar obrigatoriamente por 1000/i,
+    "createBatchWasteRecords deve rejeitar código real anômalo 024150157896 antes do banco"
+  );
+
+  console.log("OK: barreira de serviço bloqueou 024150157896 em createWasteRecord e createBatchWasteRecords.");
+  console.log("TODOS OS TESTES DO POKA-YOKE FORAM APROVADOS COM SUCESSO!");
+})();

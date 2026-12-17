@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { AlertTriangle, Trash2, ArrowLeft, ShieldAlert, Scissors, Layers } from "lucide-react";
+import { AlertTriangle, Trash2, ArrowLeft } from "lucide-react";
 
 interface CancelBobinaModalProps {
   isOpen: boolean;
@@ -120,7 +120,7 @@ export function CancelBobinaModal({
 
         {/* Rodape Institucional */}
         <div className="text-center pt-1 text-[11px] font-bold text-slate-600">
-          ResíduoBag F1 • Desenvolvido por <span className="text-slate-950 font-black">Mauricio Grigol</span>
+          Rafitec • Desenvolvido por <span className="text-slate-950 font-black">Mauricio Grigol</span>
         </div>
       </div>
     </div>

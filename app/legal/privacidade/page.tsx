@@ -24,7 +24,7 @@ export default function PrivacyPolicyPage() {
         <div className="space-y-4 text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">
           <p>
             Esta política rege o tratamento de dados operacionais e de acesso na plataforma{" "}
-            <strong className="text-slate-950 font-black">ResíduoBag F1</strong>, em estrita conformidade com a Lei Geral de Proteção de
+            <strong className="text-slate-950 font-black">Rafitec</strong>, em estrita conformidade com a Lei Geral de Proteção de
             Dados Pessoais (LGPD) e Marco Civil da Internet.
           </p>
           <h2 className="font-heading font-black text-base text-slate-950 pt-2">
@@ -45,7 +45,7 @@ export default function PrivacyPolicyPage() {
         </div>
 
         <div className="pt-4 border-t-2 border-slate-200 text-xs text-slate-600 font-bold">
-          ResíduoBag F1 • Desenvolvido por <strong className="text-slate-950 font-black">Mauricio Grigol</strong>
+          Rafitec • Desenvolvido por <strong className="text-slate-950 font-black">Mauricio Grigol</strong>
         </div>
       </div>
     </div>

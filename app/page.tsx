@@ -1,40 +1,229 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { Plus, QrCode, X } from "lucide-react";
+import dynamic from "next/dynamic";
+import { Plus } from "lucide-react";
 import { AppHeader } from "@/components/navigation/app-header";
-import { KpiSummary } from "@/components/dashboard/kpi-summary";
-import { BobinaUnwindingAnimation } from "@/components/dashboard/bobina-unwinding-animation";
-import { BobinaOverviewPanel } from "@/components/dashboard/bobina-overview-panel";
-import { WasteMatrixTable } from "@/components/dashboard/waste-matrix-table";
-import { TimelineChart } from "@/components/dashboard/timeline-chart";
-import { WasteTrendLineChart } from "@/components/dashboard/waste-trend-line-chart";
-import { TearRankingChart } from "@/components/dashboard/tear-ranking-chart";
-import { RealtimeFeedBoard } from "@/components/dashboard/realtime-feed-board";
+import { SectorToolbar } from "@/components/dashboard/sectors/sector-toolbar";
+import { TecelagemDashboardView } from "@/components/dashboard/sectors/tecelagem-dashboard-view";
+import { CorteDashboardView } from "@/components/dashboard/sectors/corte-dashboard-view";
+import { ExtrusaoDashboardView } from "@/components/dashboard/sectors/extrusao-dashboard-view";
+import { ExpansionSectorDashboardView } from "@/components/dashboard/sectors/expansion-sector-view";
 import { WasteEntryModal } from "@/components/waste/waste-entry-modal";
 import { PowerBiModal } from "@/components/dashboard/powerbi-modal";
 import { SupabaseConfigModal } from "@/components/waste/supabase-config-modal";
 import { DEFAULT_MACHINES, WasteRecord, WasteType } from "@/types/waste";
 import { DwBobinaTearRecord } from "@/types/dw";
-import { fetchWasteRecords, createWasteRecord, deleteWasteRecord } from "@/lib/supabase/waste-service";
+import {
+  FactoryId,
+  OpBobinaCortada,
+  OrdemProducao,
+  SectorId,
+} from "@/types/pcp";
+import { getSectorById } from "@/lib/pcp/plant-hierarchy-catalog";
+import {
+  fetchWasteRecords,
+  createWasteRecord,
+  deleteWasteRecord,
+} from "@/lib/supabase/waste-service";
+import { fetchPcpState, subscribePcpChanges } from "@/lib/supabase/pcp-service";
+import {
+  fetchExtrusaoState,
+  subscribeExtrusaoChanges,
+} from "@/lib/supabase/extrusao-service";
+import { resolveExtrusoraSpec } from "@/lib/pcp/extrusao-catalog";
+import { ExtrusaoStateSnapshot } from "@/types/extrusao";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { normalizeManualBobinaInput } from "@/lib/utils";
 
+const CampusFabricas3D = dynamic(
+  () =>
+    import("@/components/factory/campus-fabricas-3d").then(
+      (mod) => mod.CampusFabricas3D
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-[100dvh] bg-[#dce6f2] text-slate-800 font-mono text-xs flex items-center justify-center">
+        Carregando Complexo Industrial 3D (3 Fábricas)...
+      </div>
+    ),
+  }
+);
+
+const SetorTecelagem3D = dynamic(
+  () =>
+    import("@/components/dashboard/sectors/setor-tecelagem-3d").then(
+      (mod) => mod.SetorTecelagem3D
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[540px] rounded-2xl bg-[#141b22] text-sky-300 font-mono text-xs flex items-center justify-center border border-slate-700">
+        Carregando Galpão 3D da Tecelagem Big Bag...
+      </div>
+    ),
+  }
+);
+
+const SetorCorte3D = dynamic(
+  () =>
+    import("@/components/terminal/setor-corte-3d").then(
+      (mod) => mod.SetorCorte3D
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[600px] rounded-2xl bg-[#141b22] text-sky-300 font-mono text-xs flex items-center justify-center border border-slate-700">
+        Carregando Galpão 3D do Setor de Corte BB...
+      </div>
+    ),
+  }
+);
+
+const SetorExtrusao3D = dynamic(
+  () =>
+    import("@/components/dashboard/sectors/setor-extrusao-3d").then(
+      (mod) => mod.SetorExtrusao3D
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[580px] rounded-2xl bg-[#111827] text-amber-300 font-mono text-xs flex items-center justify-center border border-slate-700">
+        Carregando Linhas de Extrusão 3D...
+      </div>
+    ),
+  }
+);
+
+const SetorExpansao3D = dynamic(
+  () =>
+    import("@/components/dashboard/sectors/setor-expansao-3d").then(
+      (mod) => mod.SetorExpansao3D
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[540px] rounded-2xl bg-[#111827] text-amber-300 font-mono text-xs flex items-center justify-center border border-slate-700">
+        Carregando Estrutura 3D em Expansão...
+      </div>
+    ),
+  }
+);
+
 export default function DashboardPage() {
   const [machines] = useState(DEFAULT_MACHINES);
+  const [selectedFactoryId, setSelectedFactoryId] = useState<FactoryId | null>(null);
+  const [selectedSectorId, setSelectedSectorId] = useState<SectorId | null>(null);
+  const [sectorViewMode, setSectorViewMode] = useState<"3d" | "dashboard">("3d");
+  const [selectedCorteMachine3d, setSelectedCorteMachine3d] = useState<string | null>("m1");
+  const [selectedExtruder3d, setSelectedExtruder3d] = useState<number | null>(null);
+
   const [records, setRecords] = useState<WasteRecord[]>([]);
+  const [pcpOps, setPcpOps] = useState<OrdemProducao[]>([]);
+  const [pcpCuts, setPcpCuts] = useState<OpBobinaCortada[]>([]);
+  const [pcpLocalWaste, setPcpLocalWaste] = useState<WasteRecord[]>([]);
+  const [extrusaoState, setExtrusaoState] = useState<ExtrusaoStateSnapshot>({
+    activeStoppages: [],
+    stoppages: [],
+    storageMode: "local_api",
+  });
+
   const [selectedBobina, setSelectedBobina] = useState<string>("all");
   const [isEntryModalOpen, setIsEntryModalOpen] = useState(false);
   const [isPowerBiModalOpen, setIsPowerBiModalOpen] = useState(false);
   const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
   const [isCloud, setIsCloud] = useState(false);
   const [dwMap, setDwMap] = useState<Map<string, DwBobinaTearRecord>>(new Map());
-  const [dwSource, setDwSource] = useState<"direct_dw" | "supabase_cache" | "fallback_mock">("fallback_mock");
+  const [dwSource, setDwSource] = useState<"direct_dw" | "supabase_cache" | "fallback_mock">(
+    "fallback_mock"
+  );
   const [dwMessage, setDwMessage] = useState<string>("");
 
   const lastBobinasHashRef = useRef<string>("");
   const isFetchingDwRef = useRef<boolean>(false);
   const lastDwFetchTimeRef = useRef<number>(0);
+
+  // Restaura navegacao inicial via URL (?fabrica=f1&setor=tecelagem&visao=dashboard) sem recarregar pagina
+  useEffect(() => {
+    const syncTimer = setTimeout(() => {
+      if (typeof window === "undefined") return;
+      const params = new URLSearchParams(window.location.search);
+      const sec = getSectorById(params.get("setor"));
+      const visao = params.get("visao");
+      const extParam = params.get("extrusora");
+
+      if (sec) {
+        setSelectedFactoryId(sec.factoryId);
+        setSelectedSectorId(sec.id);
+      } else {
+        setSelectedFactoryId(null);
+        setSelectedSectorId(null);
+      }
+      if (extParam) {
+        setSelectedExtruder3d(resolveExtrusoraSpec(extParam).numero);
+      }
+      if (visao === "dashboard") {
+        setSectorViewMode("dashboard");
+      } else {
+        setSectorViewMode("3d");
+      }
+    }, 0);
+    return () => clearTimeout(syncTimer);
+  }, []);
+
+  const syncUrlParams = useCallback(
+    (fab: FactoryId | null, sec: SectorId | null, mode?: "3d" | "dashboard") => {
+      if (typeof window === "undefined") return;
+      const params = new URLSearchParams();
+      if (fab && sec) {
+        params.set("fabrica", fab);
+        params.set("setor", sec);
+        if (mode === "dashboard") params.set("visao", "dashboard");
+      }
+      const qs = params.toString();
+      const targetUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+      window.history.replaceState(null, "", targetUrl);
+    },
+    []
+  );
+
+  const navigateToCampus = useCallback(() => {
+    setSelectedFactoryId(null);
+    setSelectedSectorId(null);
+    setSectorViewMode("3d");
+    syncUrlParams(null, null, "3d");
+  }, [syncUrlParams]);
+
+  const navigateToSector = useCallback(
+    (factoryId: FactoryId, sectorId: SectorId) => {
+      setSelectedFactoryId(factoryId);
+      setSelectedSectorId(sectorId);
+      setSectorViewMode("3d");
+      syncUrlParams(factoryId, sectorId, "3d");
+    },
+    [syncUrlParams]
+  );
+
+  const handleCampusFactorySelect = useCallback(
+    (
+      factoryId: FactoryId,
+      initialSectorId: SectorId,
+      initialExtruder?: number | null
+    ) => {
+      setSelectedExtruder3d(initialExtruder ?? null);
+      navigateToSector(factoryId, initialSectorId);
+    },
+    [navigateToSector]
+  );
+
+  const handleSectorViewModeChange = useCallback(
+    (nextMode: "3d" | "dashboard") => {
+      setSectorViewMode(nextMode);
+      syncUrlParams(selectedFactoryId, selectedSectorId, nextMode);
+    },
+    [selectedFactoryId, selectedSectorId, syncUrlParams]
+  );
 
   const loadDwData = useCallback(async (currentRecords: WasteRecord[], force = false) => {
     const bobinasList = Array.from(
@@ -43,8 +232,12 @@ export default function DashboardPage() {
     const hash = bobinasList.sort().join("|");
     const now = Date.now();
 
-    // Se o hash é idêntico, não foi forçado e faz menos de 25 segundos desde a última busca, evita chamada repetitiva
-    if (!force && hash === lastBobinasHashRef.current && lastBobinasHashRef.current !== "" && now - lastDwFetchTimeRef.current < 25000) {
+    if (
+      !force &&
+      hash === lastBobinasHashRef.current &&
+      lastBobinasHashRef.current !== "" &&
+      now - lastDwFetchTimeRef.current < 25000
+    ) {
       return;
     }
     if (isFetchingDwRef.current) return;
@@ -53,7 +246,9 @@ export default function DashboardPage() {
 
     try {
       const queryParam = bobinasList.slice(0, 150).join(",");
-      const url = queryParam ? `/api/dw/teares?bobinas=${encodeURIComponent(queryParam)}` : "/api/dw/teares";
+      const url = queryParam
+        ? `/api/dw/teares?bobinas=${encodeURIComponent(queryParam)}`
+        : "/api/dw/teares";
       const res = await fetch(url);
       if (res.ok) {
         const json = await res.json();
@@ -79,6 +274,26 @@ export default function DashboardPage() {
     }
   }, []);
 
+  const loadPcpData = useCallback(async () => {
+    try {
+      const snap = await fetchPcpState();
+      setPcpOps(snap.ops);
+      setPcpCuts(snap.bobinaCuts);
+      setPcpLocalWaste(snap.localWasteRecords || []);
+    } catch (err) {
+      console.warn("Aviso ao carregar dados Corte BB na Home:", err);
+    }
+  }, []);
+
+  const loadExtrusaoData = useCallback(async () => {
+    try {
+      const snap = await fetchExtrusaoState();
+      setExtrusaoState(snap);
+    } catch (err) {
+      console.warn("Aviso ao carregar paradas da Extrusão na Home:", err);
+    }
+  }, []);
+
   const loadData = useCallback(async () => {
     const data = await fetchWasteRecords();
     setRecords((prev) => {
@@ -95,44 +310,51 @@ export default function DashboardPage() {
       return data;
     });
     setIsCloud(isSupabaseConfigured());
-    loadDwData(data);
-  }, [loadDwData]);
+    void loadDwData(data);
+    void loadPcpData();
+    void loadExtrusaoData();
+  }, [loadDwData, loadPcpData, loadExtrusaoData]);
 
   useEffect(() => {
-    loadData();
+    const initTimer = setTimeout(() => {
+      void loadData();
+    }, 0);
 
-    // 1. Escuta eventos customizados de atualização na mesma aba
     const handleLocalUpdate = () => {
-      loadData();
+      void loadData();
     };
     window.addEventListener("waste-records-updated", handleLocalUpdate);
 
-    // 2. Escuta eventos do localStorage entre abas e terminais no mesmo navegador
+    const unsubPcp = subscribePcpChanges(loadPcpData);
+    const unsubExtrusao = subscribeExtrusaoChanges(loadExtrusaoData);
+
     const handleStorage = (e: StorageEvent) => {
       if (!e.key || e.key === "residuo_bag_records_v1") {
-        loadData();
+        void loadData();
       }
     };
     window.addEventListener("storage", handleStorage);
 
-    // 3. Supabase Realtime: Sincronização instantânea na nuvem multi-dispositivos
-    let channel: ReturnType<NonNullable<ReturnType<typeof getSupabaseClient>>["channel"]> | null = null;
+    let channel: ReturnType<NonNullable<ReturnType<typeof getSupabaseClient>>["channel"]> | null =
+      null;
     const client = getSupabaseClient();
     if (client && isSupabaseConfigured()) {
       channel = client
         .channel("realtime-waste-records")
         .on("postgres_changes", { event: "*", schema: "public", table: "waste_records" }, () => {
-          loadData();
+          void loadData();
         })
         .subscribe();
     }
 
-    // 4. Polling heartbeat periódico a cada 3 segundos como redundância garantida
     const interval = setInterval(() => {
-      loadData();
+      void loadData();
     }, 3000);
 
     return () => {
+      clearTimeout(initTimer);
+      unsubPcp();
+      unsubExtrusao();
       window.removeEventListener("waste-records-updated", handleLocalUpdate);
       window.removeEventListener("storage", handleStorage);
       clearInterval(interval);
@@ -140,7 +362,7 @@ export default function DashboardPage() {
         client.removeChannel(channel);
       }
     };
-  }, [loadData]);
+  }, [loadData, loadPcpData, loadExtrusaoData]);
 
   const handleCreateRecord = async (data: {
     machineId: string;
@@ -160,144 +382,165 @@ export default function DashboardPage() {
     }
   };
 
-  const distinctBobinas = Array.from(
-    new Set(records.map((r) => r.bobinaNumero).filter(Boolean) as string[])
-  ).sort();
-
-  const displayedRecords =
-    selectedBobina === "all"
-      ? records
-      : records.filter((r) => r.bobinaNumero === selectedBobina);
+  const activeSectorSpec = getSectorById(selectedSectorId);
 
   return (
     <div className="min-h-screen flex flex-col justify-between">
-      <AppHeader
-        isCloudConnected={isCloud}
-        onOpenConfig={() => setIsConfigModalOpen(true)}
-        onOpenEntryModal={() => setIsEntryModalOpen(true)}
-        onOpenPowerBiModal={() => setIsPowerBiModalOpen(true)}
-      />
+      {/* HOME PRINCIPAL: CANVAS 3D EXPANDIDO DAS 3 FABRICAS E SEUS SETORES INTERNOS */}
+      {(!selectedSectorId || !activeSectorSpec) && (
+        <main className="w-full h-[100dvh]">
+          <CampusFabricas3D onSelectFactory={handleCampusFactorySelect} />
+        </main>
+      )}
 
-      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-5 flex-1">
-        {/* Barra de Filtro Global de Bobina */}
-        <section className="chrome-card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-black text-slate-950">
-            <div className="w-7 h-7 rounded-lg bg-sky-100 text-sky-800 border border-sky-300 flex items-center justify-center shrink-0">
-              <QrCode className="w-4 h-4" />
+      {/* DENTRO DE UM SETOR: CABECALHO GLOBAL + SETOR 3D / DASHBOARD + RODAPE */}
+      {selectedSectorId && activeSectorSpec && (
+        <>
+          <AppHeader
+            isCloudConnected={isCloud}
+            selectedFactoryId={selectedFactoryId}
+            selectedSectorId={selectedSectorId}
+            onNavigateCampus={navigateToCampus}
+            onNavigateSector={navigateToSector}
+            onOpenConfig={() => setIsConfigModalOpen(true)}
+          />
+
+          <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 flex-1">
+            <div className="space-y-5">
+              <SectorToolbar
+                sector={activeSectorSpec}
+                activeView={sectorViewMode}
+                onChangeView={handleSectorViewModeChange}
+                onBackToCampus={navigateToCampus}
+                onOpenPowerBiModal={
+                  selectedSectorId === "tecelagem" ? () => setIsPowerBiModalOpen(true) : undefined
+                }
+                onOpenEntryModal={
+                  selectedSectorId === "tecelagem" ? () => setIsEntryModalOpen(true) : undefined
+                }
+              />
+
+              {/* VISAO PRIMARIA: SETOR 3D (somente 1 cena WebGL ativa por vez) */}
+              {sectorViewMode === "3d" && (
+                <>
+                  {selectedSectorId === "tecelagem" && (
+                    <SetorTecelagem3D
+                      records={records}
+                      dwMap={dwMap}
+                      onOpenDashboard={() => handleSectorViewModeChange("dashboard")}
+                    />
+                  )}
+
+                  {selectedSectorId === "corte" && (
+                    <div className="h-[600px] flex flex-col">
+                      <SetorCorte3D
+                        mode="supervisor"
+                        ops={pcpOps}
+                        bobinaCuts={pcpCuts}
+                        selectedMachineId={selectedCorteMachine3d}
+                        safetyCompletedMap={{}}
+                        onSelectMachine={(id) => setSelectedCorteMachine3d(id || null)}
+                        onConfirmMachine={() => {}}
+                      />
+                    </div>
+                  )}
+
+                  {selectedSectorId === "extrusao" && (
+                    <SetorExtrusao3D
+                      initialExtruder={selectedExtruder3d}
+                      onOpenDashboard={() => handleSectorViewModeChange("dashboard")}
+                    />
+                  )}
+                  {selectedSectorId !== "extrusao" &&
+                    activeSectorSpec.status === "em_expansao" && (
+                      <SetorExpansao3D
+                        sector={activeSectorSpec}
+                        onOpenDashboard={() => handleSectorViewModeChange("dashboard")}
+                      />
+                    )}
+                </>
+              )}
+
+              {/* VISAO ANALITICA SOB DEMANDA: DASHBOARD (0% GPU) */}
+              {sectorViewMode === "dashboard" && (
+                <>
+                  {selectedSectorId === "tecelagem" && (
+                    <TecelagemDashboardView
+                      records={records}
+                      machines={machines}
+                      dwMap={dwMap}
+                      dwSource={dwSource}
+                      dwMessage={dwMessage}
+                      selectedBobina={selectedBobina}
+                      onSelectBobina={setSelectedBobina}
+                      onDeleteRecord={handleDeleteRecord}
+                      onRefreshDw={() => loadDwData(records, true)}
+                    />
+                  )}
+
+                  {selectedSectorId === "corte" && (
+                    <CorteDashboardView
+                      ops={pcpOps}
+                      bobinaCuts={pcpCuts}
+                      localWasteRecords={pcpLocalWaste}
+                    />
+                  )}
+
+                  {selectedSectorId === "extrusao" && (
+                    <ExtrusaoDashboardView
+                      extrusaoState={extrusaoState}
+                      onRefreshState={loadExtrusaoData}
+                    />
+                  )}
+
+                  {selectedSectorId !== "extrusao" &&
+                    activeSectorSpec.status === "em_expansao" && (
+                      <ExpansionSectorDashboardView
+                        sector={activeSectorSpec}
+                        onBackToCampus={navigateToCampus}
+                      />
+                    )}
+                </>
+              )}
             </div>
-            <span>Filtro Geral por Bobina:</span>
-            <select
-              value={selectedBobina}
-              onChange={(e) => setSelectedBobina(e.target.value)}
-              className="text-xs px-3 py-1.5 rounded-full border-2 border-slate-300 bg-white text-slate-950 font-mono font-black focus:outline-none focus:ring-2 focus:ring-sky-500 shadow-xs"
-            >
-              <option value="all">Todas as Bobinas ({distinctBobinas.length} bobinas)</option>
-              {distinctBobinas.map((b) => (
-                <option key={b} value={b}>
-                  Bobina: {b}
-                </option>
-              ))}
-            </select>
-          </div>
+          </main>
 
-          {selectedBobina !== "all" && (
-            <button
-              type="button"
-              onClick={() => setSelectedBobina("all")}
-              className="glossy-pill glossy-pill-red px-3 py-1 text-xs gap-1.5"
-            >
-              <X className="w-3.5 h-3.5 stroke-[3]" />
-              <span>Limpar Filtro ({selectedBobina})</span>
-            </button>
+          {/* Floating Action Button (Mobile apenas na Tecelagem) */}
+          {selectedSectorId === "tecelagem" && (
+            <div className="sm:hidden fixed bottom-6 right-6 z-40">
+              <button
+                type="button"
+                onClick={() => setIsEntryModalOpen(true)}
+                className="w-14 h-14 rounded-full bg-cyan-600 text-white shadow-xl shadow-cyan-500/30 flex items-center justify-center cursor-pointer active:scale-95"
+                aria-label="Novo Apontamento"
+              >
+                <Plus className="w-6 h-6 stroke-[3]" />
+              </button>
+            </div>
           )}
-        </section>
 
-        {/* Totalizadores e KPIs Principais */}
-        <section>
-          <KpiSummary records={displayedRecords} isRealtimeActive={true} />
-        </section>
-
-        {/* Animação de Desbobinamento: Falhas a cada 1000 metros */}
-        <section>
-          <BobinaUnwindingAnimation records={displayedRecords} dwMap={dwMap} />
-        </section>
-
-        {/* Painel Executivo: Quantidade de Bobinas com Visão Expandida de Falhas */}
-        <section>
-          <BobinaOverviewPanel
-            records={displayedRecords}
-            machines={machines}
-            dwMap={dwMap}
-            onDeleteRecord={handleDeleteRecord}
-            selectedBobinaFilter={selectedBobina}
-            onFilterByBobina={(b) => setSelectedBobina(b)}
-          />
-        </section>
-
-        {/* Nivel Operacional: Matriz Postos x Defeitos & Evolucao Diaria */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <div className="lg:col-span-6 w-full flex">
-            <WasteMatrixTable records={displayedRecords} machines={machines} className="w-full" />
-          </div>
-          <div className="lg:col-span-6 w-full flex">
-            <TimelineChart records={displayedRecords} className="w-full" />
-          </div>
-        </section>
-
-        {/* Nivel Estrategico: Evolucao Temporal em Linha (Diario, Mensal e Anual com Meta em 3 Defeitos) */}
-        <section>
-          <WasteTrendLineChart records={displayedRecords} />
-        </section>
-
-        {/* Rastreabilidade da Tecelagem: Ranking de Teares (Ordem Decrescente de Falhas) */}
-        <section>
-          <TearRankingChart
-            wasteRecords={displayedRecords}
-            dwMap={dwMap}
-            dwSource={dwSource}
-            dwMessage={dwMessage}
-            onRefreshDw={() => loadDwData(records)}
-          />
-        </section>
-
-        {/* Quadro de Acompanhamento em Tempo Real (Lançamento por Lançamento) */}
-        <section>
-          <RealtimeFeedBoard
-            records={displayedRecords}
-            machines={machines}
-            dwMap={dwMap}
-            onDeleteRecord={handleDeleteRecord}
-            onFilterByBobina={(b) => setSelectedBobina(b)}
-          />
-        </section>
-      </main>
-
-      {/* Floating Action Button (Mobile) */}
-      <div className="sm:hidden fixed bottom-6 right-6 z-40">
-        <button
-          type="button"
-          onClick={() => setIsEntryModalOpen(true)}
-          className="w-14 h-14 rounded-full bg-cyan-600 text-white shadow-xl shadow-cyan-500/30 flex items-center justify-center cursor-pointer active:scale-95"
-          aria-label="Novo Apontamento"
-        >
-          <Plus className="w-6 h-6 stroke-[3]" />
-        </button>
-      </div>
-
-      {/* Rodape Institucional com Assinatura */}
-      <footer className="border-t border-slate-200 py-5 text-center text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
-            <span className="font-semibold text-slate-700">ResíduoBag F1</span>
-            <span className="hidden sm:inline text-slate-300">•</span>
-            <span>Desenvolvido por <strong className="text-slate-900 font-black">Mauricio Grigol</strong></span>
-          </div>
-          <div className="flex items-center gap-4 text-slate-500 font-medium">
-            <a href="/legal/termos" className="hover:text-cyan-600 transition-colors">Termos de Uso</a>
-            <a href="/legal/privacidade" className="hover:text-cyan-600 transition-colors">Privacidade LGPD</a>
-          </div>
-        </div>
-      </footer>
+          {/* Rodape Institucional */}
+          <footer className="border-t border-slate-200 py-5 text-center text-xs text-slate-500">
+            <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
+                <span className="font-semibold text-slate-700">Rafitec • Complexo Industrial</span>
+                <span className="hidden sm:inline text-slate-300">•</span>
+                <span>
+                  Desenvolvido por <strong className="text-slate-900 font-black">Mauricio Grigol</strong>
+                </span>
+              </div>
+              <div className="flex items-center gap-4 text-slate-500 font-medium">
+                <a href="/legal/termos" className="hover:text-cyan-600 transition-colors">
+                  Termos de Uso
+                </a>
+                <a href="/legal/privacidade" className="hover:text-cyan-600 transition-colors">
+                  Privacidade LGPD
+                </a>
+              </div>
+            </div>
+          </footer>
+        </>
+      )}
 
       {/* Modais Operacionais */}
       <WasteEntryModal

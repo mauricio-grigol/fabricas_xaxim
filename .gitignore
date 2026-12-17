@@ -41,3 +41,7 @@ logs/*.log
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# planilhas e referencias locais (dados da empresa)
+/planilha/
+/ref/

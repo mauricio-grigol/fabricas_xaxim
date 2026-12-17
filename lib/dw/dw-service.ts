@@ -1,7 +1,75 @@
 import { Client } from "pg";
-import { DwBobinaTearRecord, DwConnectionConfig, DwSyncResult } from "@/types/dw";
+import {
+  DwBobinaTearRecord,
+  DwConnectionConfig,
+  DwOpPaleteRecord,
+  DwOpPaletesLookupResult,
+  DwSyncResult,
+} from "@/types/dw";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { normalizeManualBobinaInput } from "@/lib/utils";
+import { parseComponenteSpecs } from "@/lib/pcp/componente-parser";
+
+function formatTearCode(rawTear: string): string {
+  let cleanTear = rawTear.trim();
+  if (/^T-?\s*(\d+)$/i.test(cleanTear)) {
+    cleanTear = `Tear ${cleanTear.replace(/^T-?\s*/i, "")}`;
+  } else if (/^\d+$/.test(cleanTear)) {
+    cleanTear = `Tear ${cleanTear.padStart(2, "0")}`;
+  } else if (!cleanTear.toLowerCase().startsWith("tear")) {
+    cleanTear = `Tear ${cleanTear}`;
+  }
+  return cleanTear;
+}
+
+function mapRawDwRowToRecord(row: Record<string, unknown>, cleanBobina: string): DwBobinaTearRecord {
+  const rawTear = String(
+    row.codigo_tear ||
+      row.tear ||
+      row.tear_codigo ||
+      row.cd_tear ||
+      row.maquina_origem ||
+      ""
+  );
+  const rawPeso = row.peso_kg ?? row.peso_bobina ?? row.peso;
+  const parsedPeso =
+    rawPeso !== null && rawPeso !== undefined && Number.isFinite(Number(rawPeso))
+      ? Number(Number(rawPeso).toFixed(2))
+      : null;
+
+  const rawMetros = row.metros_bobina ?? row.metros;
+  const parsedMetros =
+    rawMetros !== null && rawMetros !== undefined && Number.isFinite(Number(rawMetros))
+      ? Number(Number(rawMetros).toFixed(2))
+      : null;
+
+  return {
+    numeroBobina: cleanBobina,
+    codigoTear: rawTear.trim() ? formatTearCode(rawTear) : "Não inf.",
+    empresaId: (row.empresa_id || row.empresa || row.cod_empresa || null) as string | null,
+    setorOrigem: (row.setor_origem || row.setor || null) as string | null,
+    dataTecelagem: row.data_tecelagem
+      ? new Date(row.data_tecelagem as string | number | Date).toISOString()
+      : null,
+    artigoTecido: (row.artigo_tecido || row.artigo || null) as string | null,
+    metrosBobina: parsedMetros,
+    pesoKg: parsedPeso,
+    operadorTecelao: (row.operador_tecelao || row.operador || null) as string | null,
+  };
+}
+
+function estimatePesoKgFromArtigoMetros(
+  artigoTecido: string | null | undefined,
+  metrosBobina: number | null | undefined
+): number | null {
+  if (!artigoTecido || !metrosBobina || metrosBobina <= 0) return null;
+  const specs = parseComponenteSpecs("", artigoTecido);
+  const match = artigoTecido.toUpperCase().match(/(\d+(?:[.,]\d+)?)\s*X\s*(\d+(?:[.,]\d+)?)\s*GR/i);
+  const largCm = specs.larguraCm || (match ? Number(match[1].replace(",", ".")) : null);
+  const gramGm2 = specs.gramaturaGm2 || (match ? Number(match[2].replace(",", ".")) : null);
+  if (!largCm || !gramGm2 || largCm <= 0 || gramGm2 <= 0) return null;
+  return Number((((largCm / 100) * metrosBobina * gramGm2) / 1000).toFixed(2));
+}
 
 // Configuracao padrao corporativa fornecida pela TI Rafitec
 export function getDwConfig(): DwConnectionConfig {
@@ -125,31 +193,11 @@ export async function queryDwDirectly(options?: {
 
       if (!rawBobina.trim() || !rawTear.trim()) continue;
 
-      // Normaliza o codigo da bobina para o padrao estrito de 12 digitos
       const cleanBobina = normalizeManualBobinaInput(rawBobina).normalized;
       if (seen.has(cleanBobina)) continue;
       seen.add(cleanBobina);
 
-      // Padroniza a exibicao do tear (ex: "T-222" -> "Tear 222", "14" -> "Tear 14")
-      let cleanTear = rawTear.trim();
-      if (/^T-?\s*(\d+)$/i.test(cleanTear)) {
-        cleanTear = `Tear ${cleanTear.replace(/^T-?\s*/i, "")}`;
-      } else if (/^\d+$/.test(cleanTear)) {
-        cleanTear = `Tear ${cleanTear.padStart(2, "0")}`;
-      } else if (!cleanTear.toLowerCase().startsWith("tear")) {
-        cleanTear = `Tear ${cleanTear}`;
-      }
-
-      records.push({
-        numeroBobina: cleanBobina,
-        codigoTear: cleanTear,
-        empresaId: (row.empresa_id || row.empresa || row.cod_empresa || null) as string | null,
-        setorOrigem: (row.setor_origem || row.setor || null) as string | null,
-        dataTecelagem: row.data_tecelagem ? new Date(row.data_tecelagem as string | number | Date).toISOString() : null,
-        artigoTecido: (row.artigo_tecido || row.artigo || null) as string | null,
-        metrosBobina: row.metros_bobina || row.metros ? Number(row.metros_bobina || row.metros) : null,
-        operadorTecelao: (row.operador_tecelao || row.operador || null) as string | null,
-      });
+      records.push(mapRawDwRowToRecord(row, cleanBobina));
     }
 
     return records;
@@ -219,17 +267,23 @@ export async function getDwRecordsFromSupabase(
     return [];
   }
 
-  const mapRow = (row: Record<string, unknown>): DwBobinaTearRecord => ({
-    numeroBobina: String(row.numero_bobina || ""),
-    codigoTear: String(row.codigo_tear || ""),
-    empresaId: (row.empresa_id as string) || null,
-    setorOrigem: (row.setor_origem as string) || null,
-    dataTecelagem: (row.data_tecelagem as string) || null,
-    artigoTecido: (row.artigo_tecido as string) || null,
-    metrosBobina: row.metros_bobina ? Number(row.metros_bobina) : null,
-    operadorTecelao: (row.operador_tecelao as string) || null,
-    syncedAt: (row.synced_at as string) || undefined,
-  });
+  const mapRow = (row: Record<string, unknown>): DwBobinaTearRecord => {
+    const metros = row.metros_bobina ? Number(row.metros_bobina) : null;
+    const artigo = (row.artigo_tecido as string) || null;
+    const rawPeso = row.peso_kg !== null && row.peso_kg !== undefined ? Number(row.peso_kg) : null;
+    return {
+      numeroBobina: String(row.numero_bobina || ""),
+      codigoTear: String(row.codigo_tear || ""),
+      empresaId: (row.empresa_id as string) || null,
+      setorOrigem: (row.setor_origem as string) || null,
+      dataTecelagem: (row.data_tecelagem as string) || null,
+      artigoTecido: artigo,
+      metrosBobina: metros,
+      pesoKg: rawPeso ?? estimatePesoKgFromArtigoMetros(artigo, metros),
+      operadorTecelao: (row.operador_tecelao as string) || null,
+      syncedAt: (row.synced_at as string) || undefined,
+    };
+  };
 
   const combined = new Map<string, DwBobinaTearRecord>();
   const targetBobinasSet = new Set<string>();
@@ -440,5 +494,231 @@ export async function syncDwToSupabase(options?: {
       message: `Falha ao conectar no DW (10.127.152.32): ${errorMsg}`,
       error: errorMsg,
     };
+  }
+}
+
+/**
+ * Consulta rapida unitaria de uma bobina diretamente no DW (para obter peso_kg real em tempo real)
+ * com fallback automatico para o espelho Supabase.
+ */
+export async function lookupBobinaDwByCode(bobinaNumero: string): Promise<{
+  exists: boolean;
+  record: DwBobinaTearRecord | null;
+  source: "direct_dw" | "supabase_cache" | "none";
+}> {
+  const clean = normalizeManualBobinaInput(bobinaNumero).normalized;
+  if (!clean) {
+    return { exists: false, record: null, source: "none" };
+  }
+
+  const config = getDwConfig();
+  if (config.user && config.password) {
+    const client = new Client({
+      host: config.host,
+      port: config.port,
+      database: config.database,
+      user: config.user,
+      password: config.password,
+      connectionTimeoutMillis: 2500,
+      statement_timeout: 5000,
+    });
+
+    try {
+      await client.connect();
+      const fullViewName = `"${config.schema}"."${config.view}"`;
+      // Primeiro consulta pelo indice direto numero_bobina_tecida (~114ms), sem OR nem sort caro
+      let res = await client.query(
+        `SELECT * FROM ${fullViewName}
+         WHERE numero_bobina_tecida = $1
+         LIMIT 1`,
+        [clean]
+      );
+      // Fallback para numero_bobina filtrado por janela de 90 dias (~218ms)
+      if (res.rows.length === 0) {
+        res = await client.query(
+          `SELECT * FROM ${fullViewName}
+           WHERE data_tecelagem >= CURRENT_DATE - INTERVAL '90 days'
+             AND numero_bobina = $1
+           LIMIT 1`,
+          [clean]
+        );
+      }
+      if (res.rows.length > 0) {
+        const record = mapRawDwRowToRecord(res.rows[0] as Record<string, unknown>, clean);
+        return { exists: true, record, source: "direct_dw" };
+      }
+    } catch (err) {
+      console.warn(
+        "Lookup unitario no DW indisponivel (usando espelho Supabase):",
+        err instanceof Error ? err.message : err
+      );
+    } finally {
+      try {
+        await client.end();
+      } catch {
+        // Ignora erro ao fechar conexao
+      }
+    }
+  }
+
+  const supabase = getSupabaseClient();
+  if (isSupabaseConfigured() && supabase) {
+    try {
+      const { data } = await supabase
+        .from("dw_teares_bobinas")
+        .select("*")
+        .eq("numero_bobina", clean)
+        .maybeSingle();
+
+      if (data && data.numero_bobina) {
+        const metros = data.metros_bobina ? Number(data.metros_bobina) : null;
+        const artigo = (data.artigo_tecido as string) || null;
+        const rawPeso =
+          data.peso_kg !== null && data.peso_kg !== undefined ? Number(data.peso_kg) : null;
+        return {
+          exists: true,
+          record: {
+            numeroBobina: String(data.numero_bobina),
+            codigoTear: String(data.codigo_tear || ""),
+            empresaId: (data.empresa_id as string) || null,
+            setorOrigem: (data.setor_origem as string) || null,
+            dataTecelagem: (data.data_tecelagem as string) || null,
+            artigoTecido: artigo,
+            metrosBobina: metros,
+            pesoKg: rawPeso ?? estimatePesoKgFromArtigoMetros(artigo, metros),
+            operadorTecelao: (data.operador_tecelao as string) || null,
+          },
+          source: "supabase_cache",
+        };
+      }
+    } catch (err) {
+      console.warn("Falha ao consultar bobina no espelho Supabase:", err);
+    }
+  }
+
+  return { exists: false, record: null, source: "none" };
+}
+
+/**
+ * Conector DW para pesagem real dos paletes cortados por OP (view pendente da TI).
+ * Quando DW_PALETES_VIEW ainda nao estiver configurada no ambiente, retorna vazio
+ * com status "pending_ti" sem bloquear nem gerar timeout.
+ */
+export async function fetchDwPaletesByOps(
+  numeroOps: string[]
+): Promise<DwOpPaletesLookupResult> {
+  const uniqueOps = Array.from(
+    new Set(numeroOps.map((op) => op.trim()).filter((op) => op.length > 0))
+  );
+  if (uniqueOps.length === 0) {
+    return {
+      paletesByOp: {},
+      source: "pending_ti",
+      message: "Nenhuma OP informada para consulta de paletes.",
+    };
+  }
+
+  const rawView = (
+    process.env.DW_PALETES_VIEW ||
+    process.env.dw_paletes_view ||
+    ""
+  ).trim();
+  const config = getDwConfig();
+
+  if (!rawView || !config.user || !config.password) {
+    return {
+      paletesByOp: {},
+      source: "pending_ti",
+      message: "View DW de pesagem de paletes pendente de liberacao pela TI (DW_PALETES_VIEW).",
+    };
+  }
+
+  const cleanSchema = config.schema.replace(/[^a-zA-Z0-9_]/g, "");
+  const cleanView = rawView.replace(/[^a-zA-Z0-9_.]/g, "");
+  const fullViewName = cleanView.includes(".") ? cleanView : `${cleanSchema}.${cleanView}`;
+  const opColumn = (process.env.DW_PALETES_OP_COL || "numero_op").replace(/[^a-zA-Z0-9_]/g, "");
+
+  const client = new Client({
+    host: config.host,
+    port: config.port,
+    database: config.database,
+    user: config.user,
+    password: config.password,
+    connectionTimeoutMillis: 2500,
+    statement_timeout: 4000,
+    query_timeout: 4000,
+    ssl: process.env.DW_SSL === "true" ? { rejectUnauthorized: false } : false,
+  });
+
+  try {
+    await client.connect();
+    const res = await client.query(
+      `SELECT * FROM ${fullViewName} WHERE TRIM(CAST(${opColumn} AS TEXT)) = ANY($1::text[])`,
+      [uniqueOps]
+    );
+
+    const paletesByOp: Record<string, DwOpPaleteRecord> = {};
+    for (const rawRow of res.rows as Array<Record<string, unknown>>) {
+      const opNum = String(
+        rawRow[opColumn] ?? rawRow.numero_op ?? rawRow.op ?? rawRow.ordem_producao ?? ""
+      ).trim();
+      if (!opNum) continue;
+
+      const rawPeso =
+        rawRow.peso_total_kg ??
+        rawRow.peso_balanca_kg ??
+        rawRow.peso_palete_kg ??
+        rawRow.peso_liquido_kg ??
+        rawRow.peso_kg ??
+        rawRow.peso ??
+        0;
+      const pesoKg = Number.isFinite(Number(rawPeso)) ? Number(rawPeso) : 0;
+
+      const rawQtdPaletes = rawRow.total_paletes ?? rawRow.qtd_paletes ?? rawRow.paletes;
+      const qtdPaletes =
+        rawQtdPaletes !== null &&
+        rawQtdPaletes !== undefined &&
+        Number.isFinite(Number(rawQtdPaletes))
+          ? Math.max(1, Math.round(Number(rawQtdPaletes)))
+          : 1;
+
+      const rawDate = rawRow.ultima_pesagem_at ?? rawRow.data_pesagem ?? rawRow.logged_at ?? null;
+      const ultimaPesagemAt = rawDate ? new Date(rawDate as string | number | Date).toISOString() : null;
+
+      const existing = paletesByOp[opNum];
+      if (!existing) {
+        paletesByOp[opNum] = {
+          numeroOp: opNum,
+          totalPaletes: qtdPaletes,
+          pesoTotalBalancaKg: Number(pesoKg.toFixed(2)),
+          ultimaPesagemAt,
+          fonte: "dw",
+        };
+      } else {
+        existing.totalPaletes += qtdPaletes;
+        existing.pesoTotalBalancaKg = Number((existing.pesoTotalBalancaKg + pesoKg).toFixed(2));
+        if (ultimaPesagemAt && (!existing.ultimaPesagemAt || ultimaPesagemAt > existing.ultimaPesagemAt)) {
+          existing.ultimaPesagemAt = ultimaPesagemAt;
+        }
+      }
+    }
+
+    return {
+      paletesByOp,
+      source: "direct_dw",
+      message: `${Object.keys(paletesByOp).length} OP(s) com pesagem real de paletes retornada do DW.`,
+    };
+  } catch (err) {
+    return {
+      paletesByOp: {},
+      source: "error",
+      message: err instanceof Error ? err.message : "Erro ao consultar pesagem de paletes no DW.",
+    };
+  } finally {
+    try {
+      await client.end();
+    } catch {
+      // Ignora erro ao fechar conexao
+    }
   }
 }

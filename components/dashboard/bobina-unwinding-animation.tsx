@@ -1447,7 +1447,7 @@ export function BobinaUnwindingAnimation({
         ref={caixaRef}
         className={`tr-palco relative w-full rounded-xl overflow-hidden bg-[#141a1f] border border-slate-800/80 shadow-inner ${
           isTvMode
-            ? "h-[42vh] min-h-[260px] max-h-[540px]"
+            ? "h-[33vh] xl:h-[36vh] min-h-[205px] max-h-[460px]"
             : "h-[300px] sm:h-[360px] lg:h-[410px]"
         }`}
       >

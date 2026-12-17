@@ -1,11 +1,24 @@
 import { NextResponse } from "next/server";
-import { getDwBobinasTeares, syncDwToSupabase } from "@/lib/dw/dw-service";
+import {
+  getDwBobinasTeares,
+  lookupBobinaDwByCode,
+  syncDwToSupabase,
+} from "@/lib/dw/dw-service";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
+    const singleBobina = searchParams.get("bobina");
+    if (singleBobina) {
+      const lookup = await lookupBobinaDwByCode(singleBobina);
+      return NextResponse.json({
+        success: true,
+        ...lookup,
+      });
+    }
+
     const bobinasParam = searchParams.get("bobinas");
     const knownBobinas = bobinasParam ? bobinasParam.split(",").map((b) => b.trim()) : [];
 

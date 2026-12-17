@@ -1,6 +1,6 @@
 {
-  "name": "Terminal Tablet F1 - Apontamento de Resíduos",
-  "short_name": "Terminal F1",
+  "name": "Rafitec Terminal - Apontamento Industrial",
+  "short_name": "Rafitec Terminal",
   "description": "Terminal industrial tátil para registro rápido de resíduos por bobina",
   "start_url": "/terminal",
   "scope": "/terminal",

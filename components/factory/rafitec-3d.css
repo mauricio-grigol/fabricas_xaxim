@@ -1,0 +1,287 @@
+/* Estilos isolados apenas para o diorama interativo Rafitec 3D na Home */
+.rafitec-3d-shell {
+  --r3d-bg: #0d141b;
+  --r3d-glass: rgba(14, 21, 29, 0.78);
+  --r3d-glass-strong: rgba(14, 21, 29, 0.92);
+  --r3d-line: rgba(255, 255, 255, 0.12);
+  --r3d-text: #e7edf2;
+  --r3d-muted: #a9b6c2;
+  --r3d-accent: #f59e0b;
+  --r3d-radius: 14px;
+  color: var(--r3d-text);
+  background: var(--r3d-bg);
+}
+
+.rafitec-3d-shell .viewport {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.rafitec-3d-shell .viewport canvas {
+  display: block;
+  outline: none;
+  touch-action: none;
+}
+
+.rafitec-3d-shell .css2d-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.rafitec-3d-shell .r3d-glass {
+  background: var(--r3d-glass);
+  border: 1px solid var(--r3d-line);
+  border-radius: var(--r3d-radius);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+
+/* Rotulos 3D gerados pelo CSS2DRenderer */
+.rafitec-3d-shell .pin {
+  pointer-events: auto;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  border: 0;
+  padding: 0;
+  background: var(--r3d-glass-strong);
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  transform: translateY(-6px);
+  transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+  position: relative;
+}
+
+.rafitec-3d-shell .pin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 2px;
+  height: 8px;
+  background: var(--c);
+  transform: translateX(-50%);
+}
+
+.rafitec-3d-shell .pin:hover {
+  transform: translateY(-9px);
+}
+
+.rafitec-3d-shell .pin-chip {
+  background: var(--c);
+  color: #0b1117;
+  font-weight: 800;
+  font-size: 13px;
+  padding: 5px 9px;
+  border-radius: 999px;
+}
+
+.rafitec-3d-shell .pin-name {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0 12px 0 8px;
+  white-space: nowrap;
+  color: var(--r3d-text);
+}
+
+.rafitec-3d-shell .pin.active {
+  box-shadow: 0 0 0 2px var(--c), 0 0 22px var(--c), 0 6px 18px rgba(0, 0, 0, 0.35);
+  transform: translateY(-8px) scale(1.12);
+}
+
+.rafitec-3d-shell .pin.faded {
+  opacity: 0.52;
+  transform: translateY(-6px) scale(0.92);
+}
+
+.rafitec-3d-shell .pin.faded:hover {
+  opacity: 1;
+}
+
+.rafitec-3d-shell .pin-sede .pin-chip {
+  background: #e2e8f0;
+}
+
+.rafitec-3d-shell .dim {
+  pointer-events: none;
+  font: 700 11px system-ui, sans-serif;
+  color: #0b1117;
+  background: var(--c);
+  padding: 2px 6px;
+  border-radius: 6px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.rafitec-3d-shell .dim-h {
+  background: rgba(14, 21, 29, 0.92);
+  color: var(--c);
+  border: 1px solid var(--c);
+}
+
+/* Tooltip de hover nas construcoes */
+.rafitec-3d-shell .r3d-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+  background: var(--r3d-glass-strong);
+  border: 1px solid var(--r3d-line);
+  border-radius: 10px;
+  padding: 7px 11px;
+  font-size: 12.5px;
+  max-width: 280px;
+  color: var(--r3d-text);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+}
+
+.rafitec-3d-shell .r3d-tt-sub {
+  color: #c7d1d9;
+  font-size: 11.5px;
+}
+
+.rafitec-3d-shell .r3d-tt-hint {
+  color: var(--r3d-muted);
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+/* Setores internos (CSS2D no piso de Fabrica 01) */
+.rafitec-3d-shell .sector-label {
+  pointer-events: none;
+  font: 800 13px system-ui, sans-serif;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #fff;
+  background: color-mix(in srgb, var(--c) 80%, #000);
+  padding: 5px 12px;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  opacity: 0.88;
+}
+
+.rafitec-3d-shell .sector-label.active {
+  opacity: 1;
+  transform: scale(1.12);
+  box-shadow: 0 0 0 2px #fff, 0 0 24px var(--c);
+}
+
+/* Botoes entrar/acoes e setores no galpao */
+.rafitec-3d-shell .r3d-enter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px 10px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  border: 2px solid var(--c);
+  background: rgba(10, 16, 22, 0.9);
+  color: #fff;
+  text-align: left;
+  box-shadow: 0 0 0 0 var(--c), 0 12px 30px rgba(0, 0, 0, 0.42);
+  animation: r3d-enter-pulse 2s ease-in-out infinite;
+  transition: background 0.15s, color 0.15s, transform 0.15s;
+}
+
+.rafitec-3d-shell .r3d-enter-btn:hover {
+  background: var(--c);
+  color: #0b1117;
+  transform: translateY(-1px);
+}
+
+.rafitec-3d-shell .r3d-enter-btn:hover .r3d-enter-sub {
+  color: #0b1117;
+}
+
+.rafitec-3d-shell .r3d-enter-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--c);
+  color: #0b1117;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.rafitec-3d-shell .r3d-enter-title {
+  display: block;
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1.15;
+}
+
+.rafitec-3d-shell .r3d-enter-sub {
+  display: block;
+  font-size: 11px;
+  color: #c7d1d9;
+}
+
+@keyframes r3d-enter-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 55%, transparent),
+      0 12px 30px rgba(0, 0, 0, 0.42);
+  }
+  50% {
+    box-shadow: 0 0 0 9px color-mix(in srgb, var(--c) 0%, transparent),
+      0 12px 30px rgba(0, 0, 0, 0.42);
+  }
+}
+
+.rafitec-3d-shell .r3d-spinner {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.18);
+  border-top-color: var(--r3d-accent);
+  animation: r3d-spin 0.8s linear infinite;
+}
+
+.rafitec-3d-shell .r3d-spinner.small {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+}
+
+@keyframes r3d-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Switch compacto do painel de exibicao */
+.rafitec-3d-shell .r3d-switch {
+  width: 30px;
+  height: 17px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.18);
+  position: relative;
+  flex: none;
+  transition: background 0.15s;
+}
+
+.rafitec-3d-shell .r3d-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+
+.rafitec-3d-shell input:checked + .r3d-switch {
+  background: var(--r3d-accent);
+}
+
+.rafitec-3d-shell input:checked + .r3d-switch::after {
+  transform: translateX(13px);
+}

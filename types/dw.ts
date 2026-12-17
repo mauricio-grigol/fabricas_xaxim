@@ -6,6 +6,7 @@ export interface DwBobinaTearRecord {
   dataTecelagem?: string | null;
   artigoTecido?: string | null;
   metrosBobina?: number | null;
+  pesoKg?: number | null;
   operadorTecelao?: string | null;
   syncedAt?: string | null;
 }
@@ -37,4 +38,18 @@ export interface DwSyncResult {
   syncedCount?: number;
   message: string;
   error?: string | null;
+}
+
+export interface DwOpPaleteRecord {
+  numeroOp: string;
+  totalPaletes: number;
+  pesoTotalBalancaKg: number;
+  ultimaPesagemAt?: string | null;
+  fonte?: "dw" | "simulacao_local";
+}
+
+export interface DwOpPaletesLookupResult {
+  paletesByOp: Record<string, DwOpPaleteRecord>;
+  source: "direct_dw" | "pending_ti" | "error";
+  message: string;
 }

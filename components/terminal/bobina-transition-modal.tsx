@@ -6,6 +6,7 @@ import { CheckCircle2, ArrowDown, QrCode, ShieldAlert, Scissors, Layers, Check }
 export interface BobinaTransitionData {
   previousBobina: string;
   previousTotal: number;
+  previousCutPieces?: number;
   previousBreakdown: {
     falha_tecelagem: number;
     falha_corte: number;
@@ -76,7 +77,12 @@ export function BobinaTransitionModal({
             </div>
 
             <p className="text-xs text-emerald-950 font-black">
-              Total de <span className="text-sm font-black text-emerald-950 underline">{data.previousTotal} peças</span> com defeito gravadas com sucesso:
+              {typeof data.previousCutPieces === "number" && (
+                <span className="inline-block mr-2 px-2 py-0.5 rounded-md bg-emerald-200/80 text-emerald-950 font-mono">
+                  +{data.previousCutPieces.toLocaleString("pt-BR")} peças boas na OP
+                </span>
+              )}
+              Total de <span className="text-sm font-black text-emerald-950 underline">{data.previousTotal} peças</span> com defeito gravadas:
             </p>
 
             <div className="grid grid-cols-3 gap-2 pt-1 text-[11px] font-bold">
@@ -109,34 +115,39 @@ export function BobinaTransitionModal({
 
         {hadPreviousBobina && !hadSavedRecords && (
           <div className="p-3 rounded-2xl border border-slate-200 bg-slate-50 text-xs text-slate-800 font-bold">
-            Bobina anterior <strong className="font-mono text-slate-950 font-black">{data.previousBobina}</strong> finalizada sem nenhum defeito apontado (0 peças).
+            Bobina anterior <strong className="font-mono text-slate-950 font-black">{data.previousBobina}</strong> finalizada com{" "}
+            <strong className="text-emerald-800">{(data.previousCutPieces ?? 0).toLocaleString("pt-BR")} peças cortadas</strong> e 0 defeitos apontados.
           </div>
         )}
 
         {/* Indicador de Transição Visual */}
-        <div className="flex items-center justify-center -my-1 text-sky-700">
-          <div className="p-1.5 rounded-full bg-sky-100 border border-sky-300">
-            <ArrowDown className="w-4 h-4 stroke-[3]" />
-          </div>
-        </div>
+        {data.newBobina && (
+          <>
+            <div className="flex items-center justify-center -my-1 text-sky-700">
+              <div className="p-1.5 rounded-full bg-sky-100 border border-sky-300">
+                <ArrowDown className="w-4 h-4 stroke-[3]" />
+              </div>
+            </div>
 
-        {/* Card de Destaque da Nova Bobina */}
-        <div className="p-4 sm:p-5 rounded-2xl border border-sky-300/80 bg-gradient-to-br from-sky-50 via-white to-sky-100/60 shadow-xs space-y-2 text-center">
-          <span className="text-xs font-extrabold uppercase tracking-wider text-sky-900 block">
-            A partir de agora, as informações pertencem à:
-          </span>
+            {/* Card de Destaque da Nova Bobina */}
+            <div className="p-4 sm:p-5 rounded-2xl border border-sky-300/80 bg-gradient-to-br from-sky-50 via-white to-sky-100/60 shadow-xs space-y-2 text-center">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-sky-900 block">
+                A partir de agora, as informações pertencem à:
+              </span>
 
-          <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full glossy-pill glossy-pill-blue text-white shadow-lg">
-            <QrCode className="w-6 h-6 stroke-[2.5]" />
-            <span className="text-xl sm:text-2xl font-mono font-black tracking-wide">
-              Bobina nº {data.newBobina}
-            </span>
-          </div>
+              <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full glossy-pill glossy-pill-blue text-white shadow-lg">
+                <QrCode className="w-6 h-6 stroke-[2.5]" />
+                <span className="text-xl sm:text-2xl font-mono font-black tracking-wide">
+                  Bobina nº {data.newBobina}
+                </span>
+              </div>
 
-          <p className="text-xs text-slate-700 font-bold leading-relaxed pt-1">
-            Contadores zerados. Todos os novos apontamentos serão registrados exclusivamente nesta bobina.
-          </p>
-        </div>
+              <p className="text-xs text-slate-700 font-bold leading-relaxed pt-1">
+                Contadores zerados. Todos os novos apontamentos serão registrados exclusivamente nesta bobina.
+              </p>
+            </div>
+          </>
+        )}
 
         {/* Botão de Confirmação Tátil */}
         <div className="pt-2">
@@ -153,7 +164,7 @@ export function BobinaTransitionModal({
 
         {/* Rodapé com Assinatura */}
         <div className="text-center pt-1 text-[11px] font-bold text-slate-600">
-          ResíduoBag F1 • Desenvolvido por <span className="text-slate-950 font-black">Mauricio Grigol</span>
+          Rafitec • Desenvolvido por <span className="text-slate-950 font-black">Mauricio Grigol</span>
         </div>
       </div>
     </div>

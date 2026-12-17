@@ -7,23 +7,31 @@ import {
   Maximize2,
   Minimize2,
   ArrowLeft,
-  Activity,
   Clock,
-  Radio,
 } from "lucide-react";
 import { DEFAULT_MACHINES, WasteRecord } from "@/types/waste";
 import { DwBobinaTearRecord } from "@/types/dw";
+import { OpBobinaCortada, OrdemProducao } from "@/types/pcp";
 import { fetchWasteRecords } from "@/lib/supabase/waste-service";
+import { fetchPcpState, subscribePcpChanges } from "@/lib/supabase/pcp-service";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
-import { normalizeManualBobinaInput } from "@/lib/utils";
+import { cn, normalizeManualBobinaInput } from "@/lib/utils";
 import { TvKpiBar } from "@/components/tv/tv-kpi-bar";
 import { BobinaUnwindingAnimation } from "@/components/dashboard/bobina-unwinding-animation";
 import { TvBobinaGrid } from "@/components/tv/tv-bobina-grid";
+import { TvCorteView } from "@/components/tv/tv-corte-view";
+
+type TvSectorMode = "tecelagem" | "corte" | "laminacao";
+const STORAGE_TV_SECTOR_KEY = "f1_tv_sector_mode";
 
 export default function TvModePage() {
+  const [sectorMode, setSectorMode] = useState<TvSectorMode>("tecelagem");
   const [machines] = useState(DEFAULT_MACHINES);
   const [records, setRecords] = useState<WasteRecord[]>([]);
   const [dwMap, setDwMap] = useState<Map<string, DwBobinaTearRecord>>(new Map());
+  const [pcpOps, setPcpOps] = useState<OrdemProducao[]>([]);
+  const [pcpCuts, setPcpCuts] = useState<OpBobinaCortada[]>([]);
+  const [pcpLocalWaste, setPcpLocalWaste] = useState<WasteRecord[]>([]);
   const [currentTime, setCurrentTime] = useState<string>("");
   const [currentDate, setCurrentDate] = useState<string>("");
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -142,6 +150,17 @@ export default function TvModePage() {
     []
   );
 
+  const loadPcpData = useCallback(async () => {
+    try {
+      const snap = await fetchPcpState();
+      setPcpOps(snap.ops);
+      setPcpCuts(snap.bobinaCuts);
+      setPcpLocalWaste(snap.localWasteRecords || []);
+    } catch (err) {
+      console.warn("Falha ao carregar dados Corte BB no Modo TV:", err);
+    }
+  }, []);
+
   const loadData = useCallback(async () => {
     const data = await fetchWasteRecords();
     setRecords((prev) => {
@@ -158,12 +177,40 @@ export default function TvModePage() {
       return data;
     });
     loadDwData(data);
-  }, [loadDwData]);
+    loadPcpData();
+  }, [loadDwData, loadPcpData]);
+
+  // Carrega setor salvo no navegador da TV (ou via ?setor=...)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const urlSetor =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("setor")
+          : null;
+      const candidate = urlSetor || localStorage.getItem(STORAGE_TV_SECTOR_KEY);
+      if (
+        candidate === "tecelagem" ||
+        candidate === "corte" ||
+        candidate === "laminacao"
+      ) {
+        setSectorMode(candidate);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const handleChangeSector = (mode: TvSectorMode) => {
+    setSectorMode(mode);
+    localStorage.setItem(STORAGE_TV_SECTOR_KEY, mode);
+  };
 
   // Sincronização em tempo real multi-dispositivos
   useEffect(() => {
-    loadData();
+    const initTimer = setTimeout(() => {
+      void loadData();
+    }, 0);
 
+    const unsubPcp = subscribePcpChanges(loadPcpData);
     const handleLocalUpdate = () => loadData();
     window.addEventListener("waste-records-updated", handleLocalUpdate);
 
@@ -195,6 +242,8 @@ export default function TvModePage() {
     }, 3000);
 
     return () => {
+      clearTimeout(initTimer);
+      unsubPcp();
       window.removeEventListener("waste-records-updated", handleLocalUpdate);
       window.removeEventListener("storage", handleStorage);
       clearInterval(interval);
@@ -202,7 +251,7 @@ export default function TvModePage() {
         client.removeChannel(channel);
       }
     };
-  }, [loadData]);
+  }, [loadData, loadPcpData]);
 
   return (
     <div className="fixed inset-0 w-full h-full overflow-hidden flex flex-col p-2 sm:p-2.5 gap-2 select-none bg-slate-100/95 text-slate-950 font-sans">
@@ -217,28 +266,75 @@ export default function TvModePage() {
           <div>
             <div className="flex items-center gap-1.5">
               <span className="font-heading font-black text-xs sm:text-sm text-slate-950 leading-none">
-                ResíduoBag <span className="text-sky-600">F1</span>
+                Rafitec
               </span>
               <span className="glossy-pill glossy-pill-white px-2 py-0.5 text-[9px] font-mono font-black border border-slate-300">
                 MODO TV
               </span>
             </div>
             <div className="flex items-center gap-2 text-[10px] font-bold text-slate-600 mt-0.5">
-              <span>Tecelagem • Corte • Emenda</span>
+              <span>
+                {sectorMode === "tecelagem"
+                  ? "Fábrica 1 • Tecelagem Big Bag"
+                  : sectorMode === "corte"
+                  ? "Fábrica 2 • Corte BB (CB-01..03 Ao Vivo)"
+                  : "Fábrica 2 • Laminação (Vaga em Expansão)"}
+              </span>
             </div>
           </div>
         </div>
 
-        {/* Centro: Relógio Fabril de Grande Visibilidade */}
-        <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 font-mono shadow-2xs">
-          <Clock className="w-3.5 h-3.5 text-slate-500" />
-          <span className="text-xs font-black text-slate-900 tracking-wider">
-            {currentTime}
-          </span>
-          <span className="text-slate-300">•</span>
-          <span className="text-[10px] font-bold text-slate-600 uppercase">
-            {currentDate}
-          </span>
+        {/* Centro: Seletor de Setor + Relógio Fabril */}
+        <div className="flex items-center gap-2 flex-wrap justify-center">
+          <div className="flex items-center gap-1 p-1 rounded-full bg-slate-100 border border-slate-200 shadow-inner">
+            <button
+              type="button"
+              onClick={() => handleChangeSector("tecelagem")}
+              className={cn(
+                "glossy-pill px-3 py-1 text-[11px] font-black cursor-pointer",
+                sectorMode === "tecelagem"
+                  ? "glossy-pill-blue text-white"
+                  : "bg-transparent text-slate-700 hover:text-slate-950"
+              )}
+            >
+              Tecelagem Big Bag
+            </button>
+            <button
+              type="button"
+              onClick={() => handleChangeSector("corte")}
+              className={cn(
+                "glossy-pill px-3 py-1 text-[11px] font-black cursor-pointer",
+                sectorMode === "corte"
+                  ? "glossy-pill-blue text-white"
+                  : "bg-transparent text-slate-700 hover:text-slate-950"
+              )}
+            >
+              Corte BB
+            </button>
+            <button
+              type="button"
+              onClick={() => handleChangeSector("laminacao")}
+              className={cn(
+                "glossy-pill px-3 py-1 text-[11px] font-black cursor-pointer",
+                sectorMode === "laminacao"
+                  ? "glossy-pill-blue text-white"
+                  : "bg-transparent text-slate-700 hover:text-slate-950"
+              )}
+            >
+              Laminação (Expansão)
+            </button>
+          </div>
+
+          <div className="hidden lg:flex items-center gap-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 font-mono shadow-2xs">
+            <Clock className="w-3.5 h-3.5 text-slate-500" />
+            <span className="text-xs font-black text-slate-900 tracking-wider">
+              {currentTime}
+            </span>
+            <span className="text-slate-300">•</span>
+            <span className="text-[10px] font-bold text-slate-600 uppercase">
+              {currentDate}
+            </span>
+          </div>
         </div>
 
         {/* Direita: Status Tempo Real + Botão Tela Cheia + Voltar */}
@@ -280,25 +376,45 @@ export default function TvModePage() {
         </div>
       </header>
 
-      {/* 2. Cards com Indicadores (KPIs do Dia, Mês, Turnos e Médias) */}
-      <section className="shrink-0">
-        <TvKpiBar records={records} />
-      </section>
+      {sectorMode === "tecelagem" ? (
+        <>
+          {/* 2. Cards com Indicadores (KPIs do Dia, Mês, Turnos e Médias) */}
+          <section className="shrink-0">
+            <TvKpiBar records={records} />
+          </section>
 
-      {/* 3. Animação Mecânica de Desbobinamento com Indicador "1 falha a cada X metros" */}
-      <section className="shrink-0">
-        <BobinaUnwindingAnimation records={records} dwMap={dwMap} isTvMode={true} />
-      </section>
+          {/* 3. Animação Mecânica de Desbobinamento com Indicador "1 falha a cada X metros" */}
+          <section className="shrink-0">
+            <BobinaUnwindingAnimation records={records} dwMap={dwMap} isTvMode={true} />
+          </section>
 
-      {/* 4. Gestão e Desempenho por Bobina: Limitado aos Últimos 10 Lançamentos em Grade Sem Rolagem */}
-      <main className="flex-1 min-h-0 flex flex-col">
-        <TvBobinaGrid records={records} machines={machines} dwMap={dwMap} />
-      </main>
+          {/* 4. Gestão e Desempenho por Bobina: Limitado aos Últimos 10 Lançamentos em Grade Sem Rolagem */}
+          <main className="flex-1 min-h-0 flex flex-col">
+            <TvBobinaGrid records={records} machines={machines} dwMap={dwMap} />
+          </main>
+        </>
+      ) : sectorMode === "corte" ? (
+        <TvCorteView ops={pcpOps} bobinaCuts={pcpCuts} wasteRecords={pcpLocalWaste} />
+      ) : (
+        <main className="flex-1 min-h-0 flex items-center justify-center">
+          <div className="chrome-card bg-white p-8 sm:p-10 max-w-2xl w-full border-2 border-dashed border-violet-300 text-center space-y-3">
+            <span className="inline-block px-3 py-1 rounded-full bg-violet-100 border border-violet-300 text-violet-950 text-xs font-black uppercase tracking-wider">
+              Setor em Expansão • Vaga Reservada (Fábrica 2)
+            </span>
+            <h2 className="font-heading font-black text-2xl sm:text-3xl text-slate-950">
+              Modo TV — Setor de Laminação
+            </h2>
+            <p className="text-sm font-bold text-slate-600">
+              Tela reservada para acompanhamento em tempo real das Laminadoras (consumo de bobinas cruas do DW vs. filme PP/PE, gramatura e perdas).
+            </p>
+          </div>
+        </main>
+      )}
 
       {/* 5. Rodapé Sutil do Modo TV */}
       <footer className="shrink-0 px-2 flex items-center justify-between text-[9px] font-bold text-slate-500">
         <div className="flex items-center gap-1.5">
-          <span>ResíduoBag F1</span>
+          <span>Rafitec</span>
           <span>•</span>
           <span>Painel TV Chão de Fábrica</span>
           <span>•</span>

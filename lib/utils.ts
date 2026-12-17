@@ -393,3 +393,78 @@ export function formatRelativeTime(dateInput: string | Date, now: Date = new Dat
   const diffDays = Math.floor(diffHours / 24);
   return `Há ${diffDays}d`;
 }
+
+/**
+ * Valida se uma string representa uma data calendario valida no formato ISO YYYY-MM-DD.
+ */
+export function isValidIsoDate(value?: string | null): value is string {
+  if (!value) return false;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const probe = new Date(year, month - 1, day);
+  return (
+    probe.getFullYear() === year &&
+    probe.getMonth() === month - 1 &&
+    probe.getDate() === day
+  );
+}
+
+/**
+ * Formata uma data ISO YYYY-MM-DD para DD/MM/YYYY (ou DD/MM se short = true) sem desvio de fuso UTC.
+ */
+export function formatIsoDatePtBr(isoDate?: string | null, short = false): string {
+  if (!isoDate) return short ? "--/--" : "--/--/----";
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
+  if (!match) return isoDate;
+  return short ? `${match[3]}/${match[2]}` : `${match[3]}/${match[2]}/${match[1]}`;
+}
+
+/**
+ * Soma ou subtrai dias em uma data ISO local YYYY-MM-DD.
+ */
+export function addDaysIsoDate(isoDate: string, days: number): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
+  const base = match
+    ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+    : new Date();
+  base.setDate(base.getDate() + days);
+  return getLocalDateKey(base);
+}
+
+/**
+ * Tenta detectar uma data de programacao no nome do arquivo Excel (ex: "... -13.11.xlsx" ou "... 2026-11-16.xlsx").
+ */
+export function detectProgramDateFromFileName(
+  fileName: string,
+  referenceDate: Date = new Date()
+): string | null {
+  if (!fileName) return null;
+  const isoMatch = /(?:^|[^\d])(\d{4})[-_](\d{2})[-_](\d{2})(?=[^\d]|$)/.exec(fileName);
+  if (isoMatch) {
+    const candidate = `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+    if (isValidIsoDate(candidate)) return candidate;
+  }
+
+  const fullBrMatch = /(?:^|[^\d])(\d{2})[.\-_](\d{2})[.\-_](\d{2,4})(?=[^\d]|$)/.exec(fileName);
+  if (fullBrMatch) {
+    const dd = fullBrMatch[1];
+    const mm = fullBrMatch[2];
+    const rawY = fullBrMatch[3];
+    const yyyy = rawY.length === 2 ? `20${rawY}` : rawY;
+    const candidate = `${yyyy}-${mm}-${dd}`;
+    if (isValidIsoDate(candidate)) return candidate;
+  }
+
+  const shortMatch = /(?:^|[\s_-])(\d{1,2})[./](\d{1,2})(?=\.xlsx|\s|$)/i.exec(fileName);
+  if (shortMatch) {
+    const dd = shortMatch[1].padStart(2, "0");
+    const mm = shortMatch[2].padStart(2, "0");
+    const candidate = `${referenceDate.getFullYear()}-${mm}-${dd}`;
+    if (isValidIsoDate(candidate)) return candidate;
+  }
+
+  return null;
+}

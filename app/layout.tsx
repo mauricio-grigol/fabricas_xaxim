@@ -16,14 +16,14 @@ const inter = Inter({
 });
 
 export const metadata = {
-  title: "Gestão de Resíduos F1 | Monitoramento em Tempo Real",
+  title: "Rafitec | Complexo Industrial em Tempo Real",
   description:
-    "Sistema de lançamento e controle operacional de resíduos de tecelagem, corte e emenda por máquina.",
+    "Plataforma industrial Rafitec para monitoramento de produção, resíduos e qualidade em tempo real.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "ResíduoBag F1",
+    title: "Rafitec",
   },
 };
 

@@ -17,15 +17,14 @@ export default function TermsOfServicePage() {
         <div className="flex items-center gap-3 border-b-2 border-slate-200 pb-4">
           <Shield className="w-6 h-6 text-cyan-600" />
           <h1 className="font-heading font-black text-2xl text-slate-950">
-            Termos de Uso • ResíduoBag F1
+            Termos de Uso • Rafitec
           </h1>
         </div>
 
         <div className="space-y-4 text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">
           <p>
-            O <strong className="text-slate-950 font-black">ResíduoBag F1</strong> é uma plataforma industrial corporativa destinada
-            ao apontamento, mensuração e análise de perdas operacionais nos processos de
-            tecelagem, corte e emenda.
+            O sistema <strong className="text-slate-950 font-black">Rafitec</strong> é uma plataforma industrial corporativa destinada
+            ao apontamento, mensuração e análise de produção e perdas operacionais por fábrica e setor.
           </p>
           <h2 className="font-heading font-black text-base text-slate-950 pt-2">
             1. Finalidade Operacional
@@ -38,8 +37,8 @@ export default function TermsOfServicePage() {
             2. Propriedade Intelectual e Autoria
           </h2>
           <p>
-            O sistema <strong className="text-slate-950 font-black">ResíduoBag F1</strong> foi concebido, arquitetado e desenvolvido por <strong className="text-slate-950 font-black">Mauricio Grigol</strong>.
-            Todos os direitos de código-fonte, arquitetura e interfaces pertencem à organização F1.
+            O sistema <strong className="text-slate-950 font-black">Rafitec</strong> foi concebido, arquitetado e desenvolvido por <strong className="text-slate-950 font-black">Mauricio Grigol</strong>.
+            Todos os direitos de código-fonte, arquitetura e interfaces pertencem à Rafitec.
             As bibliotecas de terceiros utilizadas encontram-se devidamente licenciadas sob
             termos permissivos (MIT / ISC / Apache-2.0).
           </p>

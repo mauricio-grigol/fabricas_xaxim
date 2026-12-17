@@ -1,7 +1,7 @@
 {
-  "name": "ResíduoBag F1 - Dashboard Gerencial",
-  "short_name": "Dashboard F1",
-  "description": "Painel gerencial e analítico de controle de resíduos industriais F1",
+  "name": "Rafitec - Complexo Industrial",
+  "short_name": "Rafitec",
+  "description": "Plataforma gerencial e operacional Rafitec em tempo real",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -18,8 +18,8 @@
   ],
   "shortcuts": [
     {
-      "name": "Terminal Tablet F1",
-      "short_name": "Terminal F1",
+      "name": "Rafitec Terminal",
+      "short_name": "Terminal",
       "description": "Abrir tela de apontamentos para tablet",
       "url": "/terminal",
       "icons": [{ "src": "/pwa-terminal-icon.svg", "sizes": "any" }]
